@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uputstvo — Chroma pretraga | Poglavlje 7 Projekat 1</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --primary: #3b82f6;
+            --accent: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --border: #334155;
+            --fun: #8b5cf6;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            padding: 0 0 40px;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 40px 20px; }
+
+        .badge {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        h1 { font-size: 2.2em; margin-bottom: 8px; }
+        .subtitle { color: var(--text-dim); font-size: 1.1em; margin-bottom: 30px; }
+
+        h2 {
+            font-size: 1.5em;
+            margin: 40px 0 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+            color: var(--primary);
+            scroll-margin-top: 80px;
+        }
+
+        h3 { font-size: 1.15em; margin: 24px 0 10px; color: #fff; }
+        h4 { font-size: 1.05em; margin: 16px 0 8px; color: #bfdbfe; }
+        p { margin-bottom: 12px; }
+        ul, ol { margin: 0 0 16px 24px; }
+        li { margin-bottom: 6px; }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        kbd {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+        }
+
+        pre {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin: 12px 0 16px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88em;
+            line-height: 1.6;
+        }
+
+        pre code { background: none; padding: 0; }
+
+        nav.top-nav {
+            background: #0f172a;
+            border-bottom: 1px solid var(--border);
+            padding: 10px 20px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav.top-nav a { color: var(--primary); text-decoration: none; }
+        nav.top-nav a:hover { text-decoration: underline; }
+        nav.top-nav .sep { color: var(--border); }
+
+        nav.toc {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin: 24px 0;
+        }
+
+        nav.toc h3 { margin-top: 0; font-size: 1em; color: var(--primary); }
+        nav.toc ol { margin-bottom: 0; columns: 2; column-gap: 30px; }
+        nav.toc a { color: var(--primary); text-decoration: none; font-size: 0.95em; }
+        nav.toc a:hover { text-decoration: underline; }
+
+        .step {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 16px 0;
+            border-left: 4px solid var(--primary);
+        }
+
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 0.9em;
+            margin-right: 10px;
+        }
+
+        .step h3 { display: inline; margin: 0; }
+
+        .sub-step {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 12px 0;
+            border: 1px solid var(--border);
+        }
+
+        .sub-step-label {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--primary);
+            padding: 2px 10px;
+            border-radius: 8px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .tip {
+            background: rgba(16, 185, 129, 0.08);
+            border-left: 3px solid var(--accent);
+            border-radius: 0 8px 8px 0;
+            padding: 14px 18px;
+            margin: 14px 0;
+            font-size: 0.95em;
+        }
+
+        .tip strong { color: var(--accent); }
+
+        .warning {
+            background: rgba(245, 158, 11, 0.08);
+            border-left: 3px solid var(--warning);
+            border-radius: 0 8px 8px 0;
+            padding: 14px 18px;
+            margin: 14px 0;
+            font-size: 0.95em;
+        }
+
+        .warning strong { color: var(--warning); }
+
+        .checkpoint {
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin: 16px 0;
+            font-size: 0.95em;
+        }
+
+        .checkpoint strong { color: var(--primary); }
+
+        .concept {
+            background: rgba(139, 92, 246, 0.08);
+            border-left: 3px solid var(--fun);
+            border-radius: 0 8px 8px 0;
+            padding: 14px 18px;
+            margin: 14px 0;
+            font-size: 0.95em;
+        }
+
+        .concept strong { color: #a78bfa; }
+
+        .alert-info {
+            background: rgba(59, 130, 246, 0.08);
+            border-left: 3px solid var(--primary);
+            border-radius: 0 8px 8px 0;
+            padding: 14px 18px;
+            margin: 14px 0;
+        }
+
+        .alert-info strong { color: var(--primary); }
+
+        .expected-output {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin: 14px 0;
+        }
+
+        .expected-output::before {
+            content: "Očekivani output:";
+            display: block;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+
+        .expected-output pre {
+            margin: 0;
+            border: none;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .ascii-box {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin: 12px 0 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            line-height: 1.5;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0 16px;
+            font-size: 0.92em;
+        }
+
+        th {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 8px 14px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+        .exp {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 16px 0;
+            border-left: 4px solid var(--warning);
+        }
+
+        .exp-label {
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .checklist { list-style: none; margin-left: 0; }
+        .checklist li::before { content: "✓ "; color: var(--primary); font-weight: bold; }
+
+        a { color: var(--primary); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        @media (max-width: 700px) {
+            nav.toc ol { columns: 1; }
+            .step, .exp { padding: 16px; }
+            pre { font-size: 0.78em; }
+        }
+        .govori-predavac {
+            background: rgba(236, 72, 153, 0.08);
+            border-left: 3px solid #ec4899;
+            border-radius: 0 8px 8px 0;
+            padding: 14px 18px;
+            margin: 14px 0;
+            font-size: 0.95em;
+        }
+        .govori-predavac strong { color: #f472b6; }
+        .govori-predavac p { margin: 8px 0 0; }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.92em;
+        }
+        .comparison-table th, .comparison-table td {
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            vertical-align: top;
+        }
+        .comparison-table th {
+            background: rgba(0, 0, 0, 0.35);
+            color: var(--primary);
+        }
+        .comparison-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+        .docker-step {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin: 16px 0;
+            border-left: 4px solid #06b6d4;
+        }
+        .docker-step h3 { margin: 0 0 12px; }
+        .docker-step pre { margin-top: 10px; }
+
+
+        .govori-predavac {
+            background: rgba(236, 72, 153, 0.08);
+            border-left: 3px solid #ec4899;
+            border-radius: 0 8px 8px 0;
+            padding: 14px 18px;
+            margin: 14px 0;
+            font-size: 0.95em;
+        }
+        .govori-predavac strong { color: #f472b6; }
+        .govori-predavac p { margin: 8px 0 0; }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.92em;
+        }
+        .comparison-table th, .comparison-table td {
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            vertical-align: top;
+        }
+        .comparison-table th {
+            background: rgba(0, 0, 0, 0.35);
+            color: var(--primary);
+        }
+        .comparison-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+        .docker-step {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin: 16px 0;
+            border-left: 4px solid #06b6d4;
+        }
+        .docker-step h3 { margin: 0 0 12px; }
+        .docker-step pre { margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+    <nav class="top-nav">
+        <a href="../../docs/index.html">AI u praksi Dokumentacija</a>
+        <span class="sep">&rsaquo;</span>
+        <a href="../../docs/dan7.html">Poglavlje 7</a>
+        <span class="sep">&rsaquo;</span>
+        <span style="color: var(--text-dim);">Chroma pretraga</span>
+        <span class="sep">&rsaquo;</span>
+        <a href="../dan7-rag-chroma/uputstvo.html">Projekat 2</a>
+    </nav>
+
+    <div class="container">
+        <div class="badge">Poglavlje 7 — Projekat 1</div>
+        <h1>Uputstvo: Semanticka pretraga — Resursi BiH</h1>
+        <p class="subtitle">ChromaDB + multilingual embeddings nad <code>bih_resursi.txt</code>.
+        Port <strong>8007</strong>. Bez LLM-a — fokus na vektorizaciju i pretragu.</p>
+
+        
+<nav class="toc">
+<h3>Sadrzaj</h3>
+<ol>
+<li><a href="#dio-0">DIO 0 — Kako koristiti uputstvo</a></li>
+<li><a href="#dio-1">DIO 1 — Teorija</a></li>
+<li><a href="#dio-2">DIO 2 — Chroma Docker</a></li>
+<li><a href="#dio-3">DIO 3 — Postavljanje</a></li>
+<li><a href="#dio-4">DIO 4 — Kod linija po linija</a></li>
+<li><a href="#dio-5">DIO 5 — Eksperimenti</a></li>
+<li><a href="#dio-6">DIO 6 — Troubleshooting</a></li>
+</ol>
+</nav>
+
+
+        
+<h2 id="dio-0">DIO 0 — Kako koristiti ovo uputstvo</h2>
+
+<div class="alert-info">
+<strong>Za koga je ovaj vodic?</strong>
+<p>Ovo uputstvo pokriva <strong>Poglavlje 7 — Projekat 1: Chroma semanticka pretraga</strong>
+(<code>projekti/dan7-chroma-pretraga/</code>). Namijenjeno je predavacima (live coding u ucionici)
+i studentima (samostalno ucenje, linija-po-linija kroz kod).</p>
+</div>
+
+<div class="step">
+<span class="step-num">1</span><h3>Predavaci — kako voditi sesiju</h3>
+<ul>
+<li>Provjerite <strong>Chroma Docker</strong> prije sata (DIO 2).</li>
+<li>Procitajte naglas blokove <code>govori-predavac</code>.</li>
+<li><strong>DIO 4</strong> — zajednicko pisanje koda (60–90 min).</li>
+<li>Wow moment: upit <em>"elektrane na vodi"</em> bez rijeci "hidro" u dokumentu.</li>
+</ul>
+</div>
+
+<div class="step">
+<span class="step-num">2</span><h3>Studenti — kako uciti</h3>
+<ul>
+<li>Kurikulum: <a href="../../docs/dan7.html">docs/dan7.html</a></li>
+<li>Preduslov: zavrsen <a href="../dan6-rag/uputstvo.html">Poglavlje 6 RAG</a> (keyword)</li>
+<li>Drzite IDE otvoren paralelno s HTML vodicem.</li>
+</ul>
+</div>
+
+<div class="warning">
+<strong>Bez LLM-a u ovom projektu:</strong>
+<p>Projekat 1 namjerno <em>ne</em> poziva DeepSeek/Ollama. Fokus je na vektorizaciji i pretrazi.
+Projekat 2 (<code>dan7-rag-chroma</code>) dodaje LLM.</p>
+</div>
+
+<p><strong>Povezani materijali:</strong></p>
+<ul>
+<li><a href="../../docs/dan7.html">docs/dan7.html</a> — kurikulum Poglavlja 7</li>
+<li><a href="../dan6-rag/uputstvo.html">dan6-rag/uputstvo.html</a> — keyword RAG</li>
+<li><a href="../dan7-rag-chroma/uputstvo.html">dan7-rag-chroma/uputstvo.html</a> — Projekat 2</li>
+</ul>
+
+<h2 id="dio-1">DIO 1 — Teorija: Od keyword do semantike</h2>
+<div class="govori-predavac"><strong>🎤 Predavač (pročitaj naglas):</strong><p>U Poglavlju 6 ste pretrazivali dokument po <strong>istim rijecima</strong>. Danas ucimo <strong>semanticku pretragu</strong>: racunar pretvara tekst u brojeve (embedding), a ChromaDB trazi odlomke sa slicnim znacenjem — cak i kad rijeci nisu iste.</p></div>
+<div class="concept"><strong>Analogija: mapa umjesto indeksa knjige</strong><p>Keyword pretraga je kao traziti rijec 'hidro' u kazalu. Semanticka pretraga je kao traziti mjesta na mapi blizu rijeke — pronadjete i 'Neretvu', i 'hidroelektranu', i 'vodeni potencijal'.</p></div>
+<table class="comparison-table"><thead><tr><th>Aspekt</th><th>Poglavlje 6 (keyword)</th><th>Poglavlje 7 Projekat 1 (Chroma)</th></tr></thead><tbody><tr><td>Dokument</td><td>bih_turizam.txt</td><td>bih_resursi.txt</td></tr><tr><td>Indeks</td><td>lista stringova u RAM-u</td><td>vektori u ChromaDB</td></tr><tr><td>Upit</td><td>zajednicke rijeci</td><td>embedding upita vs chunkova</td></tr><tr><td>Skor</td><td>bod (broj match rijeci)</td><td>udaljenost (manja = slicnije)</td></tr><tr><td>LLM</td><td>da (RAG)</td><td>ne — samo pretraga</td></tr><tr><td>Port</td><td>8006</td><td>8007</td></tr></tbody></table>
+
+<h3>Dijagram — tok Projekta 1</h3>
+<div class="ascii-box">
+  STARTUP (jednom):
+  bih_resursi.txt --> dokument.py (chunkovi) --> chroma_indeks.indeksiraj()
+                                                      |
+                                                      v
+                                              Chroma kolekcija "bih_resursi"
+                                              (svaki chunk = vektor)
+
+  SVAKI UPIT:
+  Korisnik: "elektrane na vodi" --> embedding upita --> Chroma.query()
+                                                              |
+                                                              v
+                                              top 3 najbliza chunka + udaljenost
+</div>
+
+<div class="govori-predavac"><strong>🎤 Predavač (pročitaj naglas):</strong><p>Pratite dijagram: indeksiranje se desava pri pokretanju servera. Svaki novi upit samo trazi u vec spremljenim vektorima — brzo je.</p></div>
+<div class="checkpoint"><strong>✓ Checkpoint:</strong> Zasto multilingual embedding model za bosanski tekst?<br><em>Default engleski model lose hvata cczszd i sinonime na bs.</em></div>
+<h4>Embedding</h4><p>Tekst postaje niz brojeva (npr. 384 dimenzije). Slican smisao = bliski vektori.</p>
+<h4>Udaljenost</h4><p>Chroma vraca distance; manja vrijednost = relevantniji odlomak (ovisno o metriki).</p>
+<h4>Chunking</h4><p>Isti paragraf-split kao Poglavlje 6 — jednostavno i dovoljno za demo.</p>
+<h4>top_k</h4><p>Koliko odlomaka vracamo (default 3).</p>
+<h4>HttpClient</h4><p>Python aplikacija se spaja na Chroma server u Dockeru — port 8000.</p>
+<h4>Upsert</h4><p>Ponovno pokretanje ne duplira podatke — azurira po ID-u.</p>
+<h2 id="dio-2">DIO 2 — ChromaDB u Dockeru</h2>
+<div class="govori-predavac"><strong>🎤 Predavač (pročitaj naglas):</strong><p>Prije nego otvorite Python, pokrenite Chroma server. Bez njega aplikacija vraca gresku 503 sa jasnom porukom.</p></div>
+<div class="docker-step">
+<span class="step-num">1</span><h3 style="display:inline">Otvorite terminal u repou</h3>
+
+<p>Putanja: <code>docker/chroma/</code></p>
+
+</div>
+<div class="docker-step">
+<span class="step-num">2</span><h3 style="display:inline">Pokrenite Chroma</h3>
+<pre><code class="language-bash">cd docker/chroma
+docker compose up -d
+docker compose ps</code></pre>
+</div>
+<div class="docker-step">
+<span class="step-num">3</span><h3 style="display:inline">Provjera heartbeat</h3>
+<pre><code class="language-bash">curl http://localhost:8000/api/v1/heartbeat</code></pre>
+</div>
+<div class="tip"><strong>Savjet:</strong> Prvi put Docker preuzima image — moze potrajati 2–5 min. Studenti neka pokrenu ovo u pauzi ili prije pocetka sata.</div>
+<div class="warning"><strong>Pažnja:</strong> Port 8000 mora biti slobodan. Ako je zauzet, promijenite mapiranje u docker-compose i CHROMA_PORT u .env.</div>
+
+<h3>.env konfiguracija</h3>
+<p>Kopirajte <code>.env.example</code> u <code>.env</code>:</p>
+
+<pre><code class="language-bash">CHROMA_HOST=localhost
+CHROMA_PORT=8000</code></pre>
+<div class="checkpoint"><strong>✓ Checkpoint:</strong> Sta vraca heartbeat ako Chroma radi?<br><em>JSON sa statusom — npr. nanosecond timestamp.</em></div>
+<h2 id="dio-3">DIO 3 — Postavljanje projekta</h2>
+
+<div class="step">
+<span class="step-num">1</span><h3>Struktura foldera</h3>
+<pre><code>dan7-chroma-pretraga/
+├── main.py
+├── dokument.py
+├── chroma_indeks.py
+├── static/index.html
+├── cli/pretraga.py
+├── notebooks/chroma_pretraga.ipynb
+├── requirements.txt
+└── .env</code></pre>
+</div>
+
+<div class="docker-step">
+<span class="step-num">1</span><h3 style="display:inline">venv i paketi</h3>
+<pre><code class="language-powershell">cd projekti\dan7-chroma-pretraga
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt</code></pre>
+</div>
+<div class="warning"><strong>Pažnja:</strong> pip install preuzima sentence-transformers model (~400 MB) pri prvom indeksiranju. Planirajte 5–15 min na sporijoj mrezi.</div>
+<div class="docker-step">
+<span class="step-num">2</span><h3 style="display:inline">Pokretanje servera</h3>
+<pre><code class="language-powershell">uvicorn main:app --reload --port 8007</code></pre>
+</div>
+<div class="tip"><strong>Savjet:</strong> Ocekivani log: 'Indeksiranje N odlomaka u Chroma... Gotovo.'</div>
+<div class="checkpoint"><strong>✓ Checkpoint:</strong> Koji port koristi FastAPI, a koji Chroma?<br><em>FastAPI 8007, Chroma 8000.</em></div>
+<h2 id="dio-4">DIO 4 — Kod linija po linija</h2>
+<div class="govori-predavac"><strong>🎤 Predavač (pročitaj naglas):</strong><p>Sada prolazimo kroz svaki fajl projekta. Predavac kuca ili studenti prate i prekucavaju. Svaka linija ima objasnjenje ispod.</p></div>
+<h3 id="dokument-py">dokument.py — ucitavanje i chunking</h3>
+<p>Puni izvorni kod fajla <code>dokument.py</code> (32 linija). Ispod: <strong>svaka linija zasebno</strong> s objašnjenjem.</p>
+<pre><code class="language-python">"""Učitavanje i dijeljenje dokumenta za semantičku pretragu."""
+
+from pathlib import Path
+
+DOKUMENT_PATH = (
+    Path(__file__).resolve().parent.parent.parent / "podaci" / "bih_resursi.txt"
+)
+
+
+def ucitaj_dokument(putanja: Path = DOKUMENT_PATH) -&gt; str:
+    """Čita tekst dokumenta (UTF-8)."""
+    if not putanja.exists():
+        raise FileNotFoundError(f"Dokument nije pronađen: {putanja}")
+    return putanja.read_text(encoding="utf-8")
+
+
+def podijeli_na_dijelove(tekst: str) -&gt; list[str]:
+    """
+    Dijeli tekst na paragrafe (prazni redovi).
+    Preskače NAPOMENU na početku i prazne odlomke.
+    """
+    dijelovi: list[str] = []
+    for blok in tekst.split("\n\n"):
+        blok = blok.strip()
+        if not blok:
+            continue
+        if blok.startswith("NAPOMENA:"):
+            continue
+        if len(blok) &lt; 30:
+            continue
+        dijelovi.append(blok)
+    return dijelovi</code></pre>
+<div class="step"><h4>Linija po linija — detaljna analiza</h4>
+<div class="sub-step"><span class="sub-step-label">Linija 1</span>
+<pre><code>"""Učitavanje i dijeljenje dokumenta za semantičku pretragu."""</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 1 fajla <code>dokument.py</code>: Docstring modula — opisuje svrhu: učitavanje i chunking dokumenta za RAG pipeline. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 2</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 2 fajla <code>dokument.py</code>: Prazna linija za čitljivost. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 3</span>
+<pre><code>from pathlib import Path</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 3 fajla <code>dokument.py</code>: Import Path iz pathlib — moderni način rada s putanjama (cross-platform). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 4</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 4 fajla <code>dokument.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 5</span>
+<pre><code>DOKUMENT_PATH = (</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 5 fajla <code>dokument.py</code>: Konstanta DOKUMENT_PATH — apsolutna putanja do izvornog teksta o turizmu BiH. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu. Bez ispravne putanje cijeli RAG pipeline pada pri startu — DIJELOVI ostaje prazan.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 6</span>
+<pre><code>    Path(__file__).resolve().parent.parent.parent / "podaci" / "bih_resursi.txt"</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 6 fajla <code>dokument.py</code>: Path(__file__) — lokacija ovog fajla; .resolve() daje apsolutnu putanju. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 7</span>
+<pre><code>)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 7 fajla <code>dokument.py</code>: .parent tri puta: dan6-rag → projekti → root repozitorija, zatim podaci/bih_turizam.txt. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 8</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 8 fajla <code>dokument.py</code>: Zatvaranje zagrade konstante. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 9</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 9 fajla <code>dokument.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 10</span>
+<pre><code>def ucitaj_dokument(putanja: Path = DOKUMENT_PATH) -&gt; str:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 10 fajla <code>dokument.py</code>: Definicija funkcije ucitaj_dokument — prima opcionalnu putanju (default DOKUMENT_PATH). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu. Odvajanje čitanja od chunkinga omogućava testiranje s mock putanjama.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 11</span>
+<pre><code>    """Čita tekst dokumenta (UTF-8)."""</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 11 fajla <code>dokument.py</code>: Docstring: čita tekst dokumenta u UTF-8 kodiranju (važno za čćžšđ). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 12</span>
+<pre><code>    if not putanja.exists():</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 12 fajla <code>dokument.py</code>: Provjera postojanja fajla prije čitanja — jasna greška umjesto tihog faila. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 13</span>
+<pre><code>        raise FileNotFoundError(f"Dokument nije pronađen: {putanja}")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 13 fajla <code>dokument.py</code>: FileNotFoundError s porukom koja uključuje punu putanju — olakšava debug. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 14</span>
+<pre><code>    return putanja.read_text(encoding="utf-8")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 14 fajla <code>dokument.py</code>: read_text(encoding='utf-8') — vraća cijeli sadržaj kao jedan string. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 15</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 15 fajla <code>dokument.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 16</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 16 fajla <code>dokument.py</code>: Funkcija podijeli_na_dijelove — pretvara cijeli tekst u listu odlomaka (chunkova). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 17</span>
+<pre><code>def podijeli_na_dijelove(tekst: str) -&gt; list[str]:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 17 fajla <code>dokument.py</code>: Otvaranje docstringa. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu. Paragraf-chunking je najjednostavnija strategija; Poglavlje 7 uvodi sliding window.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 18</span>
+<pre><code>    """</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 18 fajla <code>dokument.py</code>: Strategija chunkinga: split po praznim redovima (\n\n) = paragrafi. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 19</span>
+<pre><code>    Dijeli tekst na paragrafe (prazni redovi).</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 19 fajla <code>dokument.py</code>: Preskače NAPOMENU na početku dokumenta (meta-tekst, ne sadržaj za RAG). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 20</span>
+<pre><code>    Preskače NAPOMENU na početku i prazne odlomke.</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 20 fajla <code>dokument.py</code>: Preskače prazne odlomke nakon strip(). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 21</span>
+<pre><code>    """</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 21 fajla <code>dokument.py</code>: Zatvaranje docstringa. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 22</span>
+<pre><code>    dijelovi: list[str] = []</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 22 fajla <code>dokument.py</code>: Inicijalizacija prazne liste dijelovi. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 23</span>
+<pre><code>    for blok in tekst.split("\n\n"):</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 23 fajla <code>dokument.py</code>: Iteracija kroz blokove odvojene dvostrukim newline-om. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 24</span>
+<pre><code>        blok = blok.strip()</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 24 fajla <code>dokument.py</code>: strip() uklanja whitespace s rubova bloka. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 25</span>
+<pre><code>        if not blok:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 25 fajla <code>dokument.py</code>: continue ako je blok prazan nakon strip. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 26</span>
+<pre><code>            continue</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 26 fajla <code>dokument.py</code>: if blok.startswith('NAPOMENA:') — preskoči disclaimer na vrhu fajla. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 27</span>
+<pre><code>        if blok.startswith("NAPOMENA:"):</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 27 fajla <code>dokument.py</code>: continue — ne dodaj NAPOMENU u RAG indeks. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 28</span>
+<pre><code>            continue</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 28 fajla <code>dokument.py</code>: if len(blok) < 30 — preskoči prekratke fragmente (šum, naslovi jedne riječi). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 29</span>
+<pre><code>        if len(blok) &lt; 30:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 29 fajla <code>dokument.py</code>: continue — prekratak blok nije koristan za retrieval. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 30</span>
+<pre><code>            continue</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 30 fajla <code>dokument.py</code>: dijelovi.append(blok) — validan odlomak ide u listu za pretragu. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 31</span>
+<pre><code>        dijelovi.append(blok)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 31 fajla <code>dokument.py</code>: Kraj petlje for. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 32</span>
+<pre><code>    return dijelovi</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 32 fajla <code>dokument.py</code>: return dijelovi — lista stringova spremna za pronadi_relevantne(). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+</div>
+<div class="checkpoint"><strong>✓ Checkpoint:</strong> Možeš li objasniti svaku funkciju u <code>dokument.py</code> bez gledanja u kod?<br><em>Ako ne — pročitaj ponovo sekciju linija po linija iznad.</em></div>
+<h3 id="chroma_indeks-py">chroma_indeks.py — Chroma + embeddings</h3>
+<p>Puni izvorni kod fajla <code>chroma_indeks.py</code> (73 linija). Ispod: <strong>svaka linija zasebno</strong> s objašnjenjem.</p>
+<pre><code class="language-python">"""ChromaDB indeksiranje i semantička pretraga (HttpClient + embeddings)."""
+
+import os
+
+import chromadb
+from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction
+
+KOLEKCIJA_IME = "bih_resursi"
+EMBEDDING_MODEL = "paraphrase-multilingual-MiniLM-L12-v2"
+
+_embedding_fn: SentenceTransformerEmbeddingFunction | None = None
+_kolekcija = None
+
+
+def get_embedding_function() -&gt; SentenceTransformerEmbeddingFunction:
+    """Jedna instanca embedding funkcije (multilingual — bolje za bosanski)."""
+    global _embedding_fn
+    if _embedding_fn is None:
+        _embedding_fn = SentenceTransformerEmbeddingFunction(model_name=EMBEDDING_MODEL)
+    return _embedding_fn
+
+
+def get_client() -&gt; chromadb.HttpClient:
+    """Povezuje se na ChromaDB server (Docker, port 8000)."""
+    host = os.getenv("CHROMA_HOST", "localhost")
+    port = int(os.getenv("CHROMA_PORT", "8000"))
+    try:
+        client = chromadb.HttpClient(host=host, port=port)
+        client.heartbeat()
+        return client
+    except Exception as exc:
+        raise RuntimeError(
+            f"ChromaDB nije dostupan na {host}:{port}. "
+            f"Pokrenite: cd docker/chroma &amp;&amp; docker compose up -d"
+        ) from exc
+
+
+def get_kolekcija():
+    """Vraća Chroma kolekciju (kreira ako ne postoji)."""
+    global _kolekcija
+    if _kolekcija is None:
+        client = get_client()
+        _kolekcija = client.get_or_create_collection(
+            name=KOLEKCIJA_IME,
+            embedding_function=get_embedding_function(),
+        )
+    return _kolekcija
+
+
+def indeksiraj(dijelovi: list[str]) -&gt; int:
+    """Vektorizira odlomke i sprema u Chroma (upsert — idempotentno)."""
+    col = get_kolekcija()
+    ids = [str(i) for i in range(len(dijelovi))]
+    col.upsert(ids=ids, documents=dijelovi)
+    return len(dijelovi)
+
+
+def pretrazi(upit: str, top_k: int = 3) -&gt; list[dict]:
+    """
+    Semantička pretraga po značenju (ne po ključnim riječima).
+    Vraća listu dict: tekst, udaljenost (manja = sličnije).
+    """
+    col = get_kolekcija()
+    rez = col.query(query_texts=[upit], n_results=top_k)
+
+    pronadeni: list[dict] = []
+    docs = rez.get("documents", [[]])[0]
+    distances = rez.get("distances", [[]])[0]
+
+    for tekst, udaljenost in zip(docs, distances):
+        pronadeni.append({"tekst": tekst, "udaljenost": round(udaljenost, 4)})
+
+    return pronadeni</code></pre>
+<div class="step"><h4>Linija po linija — detaljna analiza</h4>
+<div class="sub-step"><span class="sub-step-label">Linija 1</span>
+<pre><code>"""ChromaDB indeksiranje i semantička pretraga (HttpClient + embeddings)."""</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 1 fajla <code>chroma_indeks.py</code>: Docstring — dokumentacija modula ili funkcije. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 2</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 2 fajla <code>chroma_indeks.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 3</span>
+<pre><code>import os</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 3 fajla <code>chroma_indeks.py</code>: Uvoz: import os. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 4</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 4 fajla <code>chroma_indeks.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 5</span>
+<pre><code>import chromadb</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 5 fajla <code>chroma_indeks.py</code>: Uvoz: import chromadb. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 6</span>
+<pre><code>from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 6 fajla <code>chroma_indeks.py</code>: Uvoz: from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 7</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 7 fajla <code>chroma_indeks.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 8</span>
+<pre><code>KOLEKCIJA_IME = "bih_resursi"</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 8 fajla <code>chroma_indeks.py</code>: Izvršava: <code>KOLEKCIJA_IME = "bih_resursi"</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 9</span>
+<pre><code>EMBEDDING_MODEL = "paraphrase-multilingual-MiniLM-L12-v2"</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 9 fajla <code>chroma_indeks.py</code>: Izvršava: <code>EMBEDDING_MODEL = "paraphrase-multilingual-MiniLM-L12-v2"</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 10</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 10 fajla <code>chroma_indeks.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 11</span>
+<pre><code>_embedding_fn: SentenceTransformerEmbeddingFunction | None = None</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 11 fajla <code>chroma_indeks.py</code>: Izvršava: <code>_embedding_fn: SentenceTransformerEmbeddingFunction | None = None</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 12</span>
+<pre><code>_kolekcija = None</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 12 fajla <code>chroma_indeks.py</code>: Izvršava: <code>_kolekcija = None</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 13</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 13 fajla <code>chroma_indeks.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 14</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 14 fajla <code>chroma_indeks.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 15</span>
+<pre><code>def get_embedding_function() -&gt; SentenceTransformerEmbeddingFunction:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 15 fajla <code>chroma_indeks.py</code>: Definicija funkcije: def get_embedding_function. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 16</span>
+<pre><code>    """Jedna instanca embedding funkcije (multilingual — bolje za bosanski)."""</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 16 fajla <code>chroma_indeks.py</code>: Docstring — dokumentacija modula ili funkcije. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 17</span>
+<pre><code>    global _embedding_fn</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 17 fajla <code>chroma_indeks.py</code>: Izvršava: <code>global _embedding_fn</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 18</span>
+<pre><code>    if _embedding_fn is None:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 18 fajla <code>chroma_indeks.py</code>: Uvjetna grana: if _embedding_fn is None:. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 19</span>
+<pre><code>        _embedding_fn = SentenceTransformerEmbeddingFunction(model_name=EMBEDDING_MODEL)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 19 fajla <code>chroma_indeks.py</code>: Izvršava: <code>_embedding_fn = SentenceTransformerEmbeddingFunction(model_name=EMBEDDING_MODEL)</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 20</span>
+<pre><code>    return _embedding_fn</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 20 fajla <code>chroma_indeks.py</code>: Povratna vrijedina funkcije. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 21</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 21 fajla <code>chroma_indeks.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 22</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 22 fajla <code>chroma_indeks.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 23</span>
+<pre><code>def get_client() -&gt; chromadb.HttpClient:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 23 fajla <code>chroma_indeks.py</code>: Definicija funkcije: def get_client. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 24</span>
+<pre><code>    """Povezuje se na ChromaDB server (Docker, port 8000)."""</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 24 fajla <code>chroma_indeks.py</code>: Docstring — dokumentacija modula ili funkcije. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 25</span>
+<pre><code>    host = os.getenv("CHROMA_HOST", "localhost")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 25 fajla <code>chroma_indeks.py</code>: Izvršava: <code>host = os.getenv("CHROMA_HOST", "localhost")</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 26</span>
+<pre><code>    port = int(os.getenv("CHROMA_PORT", "8000"))</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 26 fajla <code>chroma_indeks.py</code>: Izvršava: <code>port = int(os.getenv("CHROMA_PORT", "8000"))</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 27</span>
+<pre><code>    try:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 27 fajla <code>chroma_indeks.py</code>: Izvršava: <code>try:</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 28</span>
+<pre><code>        client = chromadb.HttpClient(host=host, port=port)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 28 fajla <code>chroma_indeks.py</code>: Izvršava: <code>client = chromadb.HttpClient(host=host, port=port)</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 29</span>
+<pre><code>        client.heartbeat()</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 29 fajla <code>chroma_indeks.py</code>: Izvršava: <code>client.heartbeat()</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 30</span>
+<pre><code>        return client</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 30 fajla <code>chroma_indeks.py</code>: Povratna vrijedina funkcije. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 31</span>
+<pre><code>    except Exception as exc:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 31 fajla <code>chroma_indeks.py</code>: Izvršava: <code>except Exception as exc:</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 32</span>
+<pre><code>        raise RuntimeError(</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 32 fajla <code>chroma_indeks.py</code>: Izvršava: <code>raise RuntimeError(</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 33</span>
+<pre><code>            f"ChromaDB nije dostupan na {host}:{port}. "</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 33 fajla <code>chroma_indeks.py</code>: Izvršava: <code>f"ChromaDB nije dostupan na {host}:{port}. "</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 34</span>
+<pre><code>            f"Pokrenite: cd docker/chroma &amp;&amp; docker compose up -d"</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 34 fajla <code>chroma_indeks.py</code>: Izvršava: <code>f"Pokrenite: cd docker/chroma &amp;&amp; docker compose up -d"</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 35</span>
+<pre><code>        ) from exc</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 35 fajla <code>chroma_indeks.py</code>: Izvršava: <code>) from exc</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 36</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 36 fajla <code>chroma_indeks.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 37</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 37 fajla <code>chroma_indeks.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 38</span>
+<pre><code>def get_kolekcija():</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 38 fajla <code>chroma_indeks.py</code>: Definicija funkcije: def get_kolekcija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 39</span>
+<pre><code>    """Vraća Chroma kolekciju (kreira ako ne postoji)."""</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 39 fajla <code>chroma_indeks.py</code>: Docstring — dokumentacija modula ili funkcije. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 40</span>
+<pre><code>    global _kolekcija</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 40 fajla <code>chroma_indeks.py</code>: Izvršava: <code>global _kolekcija</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 41</span>
+<pre><code>    if _kolekcija is None:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 41 fajla <code>chroma_indeks.py</code>: Uvjetna grana: if _kolekcija is None:. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 42</span>
+<pre><code>        client = get_client()</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 42 fajla <code>chroma_indeks.py</code>: Izvršava: <code>client = get_client()</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 43</span>
+<pre><code>        _kolekcija = client.get_or_create_collection(</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 43 fajla <code>chroma_indeks.py</code>: Izvršava: <code>_kolekcija = client.get_or_create_collection(</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 44</span>
+<pre><code>            name=KOLEKCIJA_IME,</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 44 fajla <code>chroma_indeks.py</code>: Izvršava: <code>name=KOLEKCIJA_IME,</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 45</span>
+<pre><code>            embedding_function=get_embedding_function(),</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 45 fajla <code>chroma_indeks.py</code>: Izvršava: <code>embedding_function=get_embedding_function(),</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 46</span>
+<pre><code>        )</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 46 fajla <code>chroma_indeks.py</code>: Izvršava: <code>)</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 47</span>
+<pre><code>    return _kolekcija</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 47 fajla <code>chroma_indeks.py</code>: Povratna vrijedina funkcije. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 48</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 48 fajla <code>chroma_indeks.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 49</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 49 fajla <code>chroma_indeks.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 50</span>
+<pre><code>def indeksiraj(dijelovi: list[str]) -&gt; int:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 50 fajla <code>chroma_indeks.py</code>: Definicija funkcije: def indeksiraj. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 51</span>
+<pre><code>    """Vektorizira odlomke i sprema u Chroma (upsert — idempotentno)."""</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 51 fajla <code>chroma_indeks.py</code>: Docstring — dokumentacija modula ili funkcije. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 52</span>
+<pre><code>    col = get_kolekcija()</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 52 fajla <code>chroma_indeks.py</code>: Izvršava: <code>col = get_kolekcija()</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 53</span>
+<pre><code>    ids = [str(i) for i in range(len(dijelovi))]</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 53 fajla <code>chroma_indeks.py</code>: Izvršava: <code>ids = [str(i) for i in range(len(dijelovi))]</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 54</span>
+<pre><code>    col.upsert(ids=ids, documents=dijelovi)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 54 fajla <code>chroma_indeks.py</code>: Izvršava: <code>col.upsert(ids=ids, documents=dijelovi)</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 55</span>
+<pre><code>    return len(dijelovi)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 55 fajla <code>chroma_indeks.py</code>: Povratna vrijedina funkcije. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 56</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 56 fajla <code>chroma_indeks.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 57</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 57 fajla <code>chroma_indeks.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 58</span>
+<pre><code>def pretrazi(upit: str, top_k: int = 3) -&gt; list[dict]:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 58 fajla <code>chroma_indeks.py</code>: Definicija funkcije: def pretrazi. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 59</span>
+<pre><code>    """</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 59 fajla <code>chroma_indeks.py</code>: Docstring — dokumentacija modula ili funkcije. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 60</span>
+<pre><code>    Semantička pretraga po značenju (ne po ključnim riječima).</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 60 fajla <code>chroma_indeks.py</code>: Izvršava: <code>Semantička pretraga po značenju (ne po ključnim riječima).</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 61</span>
+<pre><code>    Vraća listu dict: tekst, udaljenost (manja = sličnije).</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 61 fajla <code>chroma_indeks.py</code>: Izvršava: <code>Vraća listu dict: tekst, udaljenost (manja = sličnije).</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 62</span>
+<pre><code>    """</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 62 fajla <code>chroma_indeks.py</code>: Docstring — dokumentacija modula ili funkcije. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 63</span>
+<pre><code>    col = get_kolekcija()</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 63 fajla <code>chroma_indeks.py</code>: Izvršava: <code>col = get_kolekcija()</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 64</span>
+<pre><code>    rez = col.query(query_texts=[upit], n_results=top_k)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 64 fajla <code>chroma_indeks.py</code>: Izvršava: <code>rez = col.query(query_texts=[upit], n_results=top_k)</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 65</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 65 fajla <code>chroma_indeks.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 66</span>
+<pre><code>    pronadeni: list[dict] = []</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 66 fajla <code>chroma_indeks.py</code>: Izvršava: <code>pronadeni: list[dict] = []</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 67</span>
+<pre><code>    docs = rez.get("documents", [[]])[0]</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 67 fajla <code>chroma_indeks.py</code>: Izvršava: <code>docs = rez.get("documents", [[]])[0]</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 68</span>
+<pre><code>    distances = rez.get("distances", [[]])[0]</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 68 fajla <code>chroma_indeks.py</code>: Izvršava: <code>distances = rez.get("distances", [[]])[0]</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 69</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 69 fajla <code>chroma_indeks.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 70</span>
+<pre><code>    for tekst, udaljenost in zip(docs, distances):</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 70 fajla <code>chroma_indeks.py</code>: Petlja: for tekst, udaljenost in zip(docs, distances):. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 71</span>
+<pre><code>        pronadeni.append({"tekst": tekst, "udaljenost": round(udaljenost, 4)})</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 71 fajla <code>chroma_indeks.py</code>: Izvršava: <code>pronadeni.append({"tekst": tekst, "udaljenost": round(udaljenost, 4)})</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 72</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 72 fajla <code>chroma_indeks.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 73</span>
+<pre><code>    return pronadeni</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 73 fajla <code>chroma_indeks.py</code>: Povratna vrijedina funkcije. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+</div>
+<div class="checkpoint"><strong>✓ Checkpoint:</strong> Možeš li objasniti svaku funkciju u <code>chroma_indeks.py</code> bez gledanja u kod?<br><em>Ako ne — pročitaj ponovo sekciju linija po linija iznad.</em></div>
+<h3 id="main-py">main.py — FastAPI i startup indeks</h3>
+<p>Puni izvorni kod fajla <code>main.py</code> (61 linija). Ispod: <strong>svaka linija zasebno</strong> s objašnjenjem.</p>
+<pre><code class="language-python">"""
+Poglavlje 7 — Projekat 1: Semantička pretraga (ChromaDB + embeddings)
+
+Tok:
+  1. Pri startu: chunkovi iz bih_resursi.txt → Chroma kolekcija
+  2. Korisnik pošalje upit
+  3. Chroma pronađe najsličnije odlomke po značenju (bez LLM-a)
+
+Pokretanje: uvicorn main:app --reload --port 8007
+Preduslov: docker/chroma (port 8000)
+"""
+
+from contextlib import asynccontextmanager
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
+
+from chroma_indeks import indeksiraj, pretrazi
+from dokument import DOKUMENT_PATH, podijeli_na_dijelove, ucitaj_dokument
+
+load_dotenv()
+
+TOP_K = 3
+BROJ_DIJELOVA = 0
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Pri pokretanju: učitaj dokument i indeksiraj u Chroma."""
+    global BROJ_DIJELOVA
+    dijelovi = podijeli_na_dijelove(ucitaj_dokument(DOKUMENT_PATH))
+    print(f"Indeksiranje {len(dijelovi)} odlomaka u Chroma...")
+    BROJ_DIJELOVA = indeksiraj(dijelovi)
+    print(f"Gotovo — {BROJ_DIJELOVA} odlomaka u kolekciji 'bih_resursi'.")
+    yield
+
+
+app = FastAPI(
+    title="Poglavlje 7 — Chroma pretraga",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+
+@app.get("/")
+async def root():
+    return FileResponse("static/index.html")
+
+
+@app.get("/api/pretraga")
+async def api_pretraga(q: str = Query(..., min_length=1)):
+    """Semantička pretraga — vraća odlomke i udaljenost (manja = sličnije)."""
+    try:
+        pronadeni = pretrazi(q, top_k=TOP_K)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Chroma greška: {exc}") from exc
+
+    return {"upit": q, "pronadeni_dijelovi": pronadeni}</code></pre>
+<div class="step"><h4>Linija po linija — detaljna analiza</h4>
+<div class="sub-step"><span class="sub-step-label">Linija 1</span>
+<pre><code>"""</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 1 fajla <code>main.py</code>: Otvaranje module docstringa — opis Poglavlja 6 RAG pipelinea. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 2</span>
+<pre><code>Poglavlje 7 — Projekat 1: Semantička pretraga (ChromaDB + embeddings)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 2 fajla <code>main.py</code>: Poglavlje 6 — RAG (keyword pretraga + LLM). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 3</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 3 fajla <code>main.py</code>: Prazna linija u docstringu. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 4</span>
+<pre><code>Tok:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 4 fajla <code>main.py</code>: Tok: 1. Korisnik postavi pitanje. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 5</span>
+<pre><code>  1. Pri startu: chunkovi iz bih_resursi.txt → Chroma kolekcija</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 5 fajla <code>main.py</code>: 2. Python pronađe relevantne odlomke iz bih_turizam.txt. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 6</span>
+<pre><code>  2. Korisnik pošalje upit</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 6 fajla <code>main.py</code>: 3. LLM odgovori samo na osnovu pronađenog konteksta. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 7</span>
+<pre><code>  3. Chroma pronađe najsličnije odlomke po značenju (bez LLM-a)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 7 fajla <code>main.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 8</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 8 fajla <code>main.py</code>: Pokretanje: uvicorn main:app --reload --port 8006. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 9</span>
+<pre><code>Pokretanje: uvicorn main:app --reload --port 8007</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 9 fajla <code>main.py</code>: Zatvaranje docstringa. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 10</span>
+<pre><code>Preduslov: docker/chroma (port 8000)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 10 fajla <code>main.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 11</span>
+<pre><code>"""</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 11 fajla <code>main.py</code>: import os — čitanje LLM_PROVIDER i API ključeva. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 12</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 12 fajla <code>main.py</code>: from pathlib import Path — za DOKUMENT_PATH (import iz dokument.py). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 13</span>
+<pre><code>from contextlib import asynccontextmanager</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 13 fajla <code>main.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 14</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 14 fajla <code>main.py</code>: load_dotenv iz python-dotenv — učitava .env prije getenv poziva. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 15</span>
+<pre><code>from dotenv import load_dotenv</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 15 fajla <code>main.py</code>: FastAPI — web framework; HTTPException za 502/503 greške. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 16</span>
+<pre><code>from fastapi import FastAPI, HTTPException, Query</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 16 fajla <code>main.py</code>: Query — validacija query parametara na /api/pretraga. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 17</span>
+<pre><code>from fastapi.responses import FileResponse</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 17 fajla <code>main.py</code>: FileResponse — servira static/index.html na GET /. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 18</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 18 fajla <code>main.py</code>: AsyncOpenAI — asinkroni SDK (DeepSeek i Ollama preko OpenAI-compatible API). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 19</span>
+<pre><code>from chroma_indeks import indeksiraj, pretrazi</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 19 fajla <code>main.py</code>: BaseModel, Field — Pydantic validacija JSON tijela /api/chat. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 20</span>
+<pre><code>from dokument import DOKUMENT_PATH, podijeli_na_dijelove, ucitaj_dokument</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 20 fajla <code>main.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 21</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 21 fajla <code>main.py</code>: Import iz lokalnog modula dokument: putanja, chunking, učitavanje. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 22</span>
+<pre><code>load_dotenv()</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 22 fajla <code>main.py</code>: Import pronadi_relevantne iz pretraga.py. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 23</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 23 fajla <code>main.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 24</span>
+<pre><code>TOP_K = 3</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 24 fajla <code>main.py</code>: load_dotenv() — mora biti prije os.getenv u get_llm_client. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 25</span>
+<pre><code>BROJ_DIJELOVA = 0</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 25 fajla <code>main.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 26</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 26 fajla <code>main.py</code>: TOP_K = 2 — koliko odlomaka ide u LLM kontekst (Augmentation). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 27</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 27 fajla <code>main.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 28</span>
+<pre><code>@asynccontextmanager</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 28 fajla <code>main.py</code>: SYSTEM prompt — instrukcija LLM-u: odgovaraj SAMO iz konteksta. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 29</span>
+<pre><code>async def lifespan(app: FastAPI):</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 29 fajla <code>main.py</code>: Uloga: asistent na univerzitetskom kursu o AI. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 30</span>
+<pre><code>    """Pri pokretanju: učitaj dokument i indeksiraj u Chroma."""</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 30 fajla <code>main.py</code>: Strogo ograničenje: samo KONTEKST ispod u user poruci. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 31</span>
+<pre><code>    global BROJ_DIJELOVA</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 31 fajla <code>main.py</code>: Fallback fraza ako odgovor nije u dokumentu. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 32</span>
+<pre><code>    dijelovi = podijeli_na_dijelove(ucitaj_dokument(DOKUMENT_PATH))</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 32 fajla <code>main.py</code>: Jezik i dužina: kratko na bosanskom, max 4 rečenice. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 33</span>
+<pre><code>    print(f"Indeksiranje {len(dijelovi)} odlomaka u Chroma...")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 33 fajla <code>main.py</code>: Zatvaranje SYSTEM stringa. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 34</span>
+<pre><code>    BROJ_DIJELOVA = indeksiraj(dijelovi)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 34 fajla <code>main.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 35</span>
+<pre><code>    print(f"Gotovo — {BROJ_DIJELOVA} odlomaka u kolekciji 'bih_resursi'.")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 35 fajla <code>main.py</code>: app = FastAPI(title="Poglavlje 6 — RAG", version="1.0.0"). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 36</span>
+<pre><code>    yield</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 36 fajla <code>main.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 37</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 37 fajla <code>main.py</code>: DIJELOVI — učitava i chunkuje dokument JEDNOM pri startu servera. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu. Startup učitavanje: ako dokument ima 50MB, prvi start traje duže; kasniji requesti su brzi.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 38</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 38 fajla <code>main.py</code>: Performanse: nema ponovnog čitanja diska na svaki request. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 39</span>
+<pre><code>app = FastAPI(</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 39 fajla <code>main.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 40</span>
+<pre><code>    title="Poglavlje 7 — Chroma pretraga",</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 40 fajla <code>main.py</code>: def get_llm_client() — factory za AsyncOpenAI + ime modela. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 41</span>
+<pre><code>    version="1.0.0",</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 41 fajla <code>main.py</code>: Docstring: deepseek ili ollama prema .env. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 42</span>
+<pre><code>    lifespan=lifespan,</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 42 fajla <code>main.py</code>: provider = os.getenv("LLM_PROVIDER", "deepseek").strip().lower(). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 43</span>
+<pre><code>)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 43 fajla <code>main.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 44</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 44 fajla <code>main.py</code>: if provider == "deepseek": — cloud API put. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 45</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 45 fajla <code>main.py</code>: Čitanje DEEPSEEK_API_KEY iz okruženja. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 46</span>
+<pre><code>@app.get("/")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 46 fajla <code>main.py</code>: Validacija: prazan ključ ili placeholder sk-vas-kljuc-ovdje. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 47</span>
+<pre><code>async def root():</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 47 fajla <code>main.py</code>: RuntimeError s jasnom porukom za studenata. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 48</span>
+<pre><code>    return FileResponse("static/index.html")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 48 fajla <code>main.py</code>: AsyncOpenAI s base_url DeepSeek OpenAI-compatible endpointa. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 49</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 49 fajla <code>main.py</code>: return client, "deepseek-chat" — tuple (klijent, model string). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 50</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 50 fajla <code>main.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 51</span>
+<pre><code>@app.get("/api/pretraga")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 51 fajla <code>main.py</code>: if provider == "ollama": — lokalni LLM put. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 52</span>
+<pre><code>async def api_pretraga(q: str = Query(..., min_length=1)):</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 52 fajla <code>main.py</code>: OLLAMA_BASE_URL default localhost:11434. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 53</span>
+<pre><code>    """Semantička pretraga — vraća odlomke i udaljenost (manja = sličnije)."""</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 53 fajla <code>main.py</code>: OLLAMA_MODEL default llama3.2:1b. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 54</span>
+<pre><code>    try:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 54 fajla <code>main.py</code>: api_key="ollama" — Ollama ne traži pravi ključ, ali SDK ga očekuje. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 55</span>
+<pre><code>        pronadeni = pretrazi(q, top_k=TOP_K)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 55 fajla <code>main.py</code>: base_url = {url}/v1 — Ollama OpenAI-compatible ruta. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 56</span>
+<pre><code>    except RuntimeError as exc:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 56 fajla <code>main.py</code>: return client, model. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 57</span>
+<pre><code>        raise HTTPException(status_code=503, detail=str(exc)) from exc</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 57 fajla <code>main.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 58</span>
+<pre><code>    except Exception as exc:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 58 fajla <code>main.py</code>: raise RuntimeError za nepoznat provider — fail fast. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 59</span>
+<pre><code>        raise HTTPException(status_code=502, detail=f"Chroma greška: {exc}") from exc</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 59 fajla <code>main.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 60</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 60 fajla <code>main.py</code>: async def pitaj_rag — srce RAG pipelinea (R + A + G u jednoj funkciji). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu. pitaj_rag je jedino mjesto gdje se R, A i G spajaju — dobar kandidat za unit test mock.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 61</span>
+<pre><code>    return {"upit": q, "pronadeni_dijelovi": pronadeni}</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 61 fajla <code>main.py</code>: Parametri: client, model, pitanje, temperatura. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+</div>
+<div class="checkpoint"><strong>✓ Checkpoint:</strong> Možeš li objasniti svaku funkciju u <code>main.py</code> bez gledanja u kod?<br><em>Ako ne — pročitaj ponovo sekciju linija po linija iznad.</em></div>
+<h3 id="index-html">static/index.html — web klijent</h3>
+<p>Puni izvorni kod fajla <code>static/index.html</code> (73 linija). Ispod: <strong>svaka linija zasebno</strong> s objašnjenjem.</p>
+<pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="bs"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Semantička pretraga — Resursi BiH&lt;/title&gt;
+    &lt;style&gt;
+        body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+        h1 { font-size: 1.4rem; }
+        p.meta { color: #94a3b8; font-size: 0.9rem; }
+        .box { background: #1e293b; padding: 12px; border-radius: 8px; margin: 12px 0; font-size: 0.9rem; line-height: 1.5; }
+        input[type="text"] { width: 100%; padding: 10px; box-sizing: border-box; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; }
+        button { margin-top: 10px; padding: 10px 18px; background: #3b82f6; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        button:disabled { opacity: 0.5; cursor: wait; }
+        #pronadeno { color: #a7f3d0; border: 1px dashed #10b981; display: none; }
+        #pronadeno .chunk { margin: 8px 0; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 6px; }
+        #pronadeno .dist { color: #6ee7b7; font-weight: 600; }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Semantička pretraga — Resursi BiH&lt;/h1&gt;
+    &lt;p class="meta"&gt;ChromaDB + embeddings · dokument: &lt;code&gt;bih_resursi.txt&lt;/code&gt; · top_k=3&lt;/p&gt;
+
+    &lt;div class="box"&gt;
+        Pretraga po &lt;strong&gt;značenju&lt;/strong&gt;, ne po ključnim riječima.&lt;br&gt;
+        Primjer: &lt;em&gt;"elektrane na vodi"&lt;/em&gt; može pronaći odlomak o hidroenergiji.
+    &lt;/div&gt;
+
+    &lt;input type="text" id="q" placeholder="elektrane na vodi" value="elektrane na vodi"&gt;
+    &lt;button id="search"&gt;Pretraži&lt;/button&gt;
+
+    &lt;div class="box" id="pronadeno"&gt;&lt;/div&gt;
+
+    &lt;script&gt;
+        const q = document.getElementById('q');
+        const pronadeno = document.getElementById('pronadeno');
+        const searchBtn = document.getElementById('search');
+
+        function prikaziPronadjene(lista) {
+            if (!lista || !lista.length) {
+                pronadeno.style.display = 'block';
+                pronadeno.innerHTML = '&lt;em&gt;Nema rezultata.&lt;/em&gt;';
+                return;
+            }
+            pronadeno.style.display = 'block';
+            pronadeno.innerHTML = '&lt;strong&gt;Pronađeno (' + lista.length + '):&lt;/strong&gt;' +
+                lista.map(d =&gt;
+                    '&lt;div class="chunk"&gt;&lt;span class="dist"&gt;udaljenost=' + d.udaljenost + '&lt;/span&gt; ' +
+                    d.tekst.substring(0, 220) + (d.tekst.length &gt; 220 ? '…' : '') + '&lt;/div&gt;'
+                ).join('');
+        }
+
+        searchBtn.onclick = async () =&gt; {
+            const upit = q.value.trim();
+            if (!upit) return;
+            searchBtn.disabled = true;
+            pronadeno.style.display = 'none';
+            try {
+                const r = await fetch('/api/pretraga?q=' + encodeURIComponent(upit));
+                const d = await r.json();
+                if (!r.ok) {
+                    pronadeno.style.display = 'block';
+                    pronadeno.innerHTML = '&lt;em&gt;Greška: ' + (d.detail || 'nepoznato') + '&lt;/em&gt;';
+                    return;
+                }
+                prikaziPronadjene(d.pronadeni_dijelovi);
+            } finally {
+                searchBtn.disabled = false;
+            }
+        };
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<div class="step"><h4>Linija po linija — detaljna analiza</h4>
+<div class="sub-step"><span class="sub-step-label">Linija 1</span>
+<pre><code>&lt;!DOCTYPE html&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 1 fajla <code>index.html</code>: Izvršava: <code>&lt;!DOCTYPE html&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 2</span>
+<pre><code>&lt;html lang="bs"&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 2 fajla <code>index.html</code>: Izvršava: <code>&lt;html lang="bs"&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 3</span>
+<pre><code>&lt;head&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 3 fajla <code>index.html</code>: Izvršava: <code>&lt;head&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 4</span>
+<pre><code>    &lt;meta charset="UTF-8"&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 4 fajla <code>index.html</code>: Izvršava: <code>&lt;meta charset="UTF-8"&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 5</span>
+<pre><code>    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 5 fajla <code>index.html</code>: Izvršava: <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 6</span>
+<pre><code>    &lt;title&gt;Semantička pretraga — Resursi BiH&lt;/title&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 6 fajla <code>index.html</code>: Izvršava: <code>&lt;title&gt;Semantička pretraga — Resursi BiH&lt;/title&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 7</span>
+<pre><code>    &lt;style&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 7 fajla <code>index.html</code>: Izvršava: <code>&lt;style&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 8</span>
+<pre><code>        body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; max-width: 640px; margin: 40px auto; padding: 0 16px; }</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 8 fajla <code>index.html</code>: Izvršava: <code>body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; </code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 9</span>
+<pre><code>        h1 { font-size: 1.4rem; }</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 9 fajla <code>index.html</code>: Izvršava: <code>h1 { font-size: 1.4rem; }</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 10</span>
+<pre><code>        p.meta { color: #94a3b8; font-size: 0.9rem; }</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 10 fajla <code>index.html</code>: Izvršava: <code>p.meta { color: #94a3b8; font-size: 0.9rem; }</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 11</span>
+<pre><code>        .box { background: #1e293b; padding: 12px; border-radius: 8px; margin: 12px 0; font-size: 0.9rem; line-height: 1.5; }</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 11 fajla <code>index.html</code>: Izvršava: <code>.box { background: #1e293b; padding: 12px; border-radius: 8px; margin: 12px 0; f</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 12</span>
+<pre><code>        input[type="text"] { width: 100%; padding: 10px; box-sizing: border-box; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; }</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 12 fajla <code>index.html</code>: Izvršava: <code>input[type="text"] { width: 100%; padding: 10px; box-sizing: border-box; border-</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 13</span>
+<pre><code>        button { margin-top: 10px; padding: 10px 18px; background: #3b82f6; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 13 fajla <code>index.html</code>: Izvršava: <code>button { margin-top: 10px; padding: 10px 18px; background: #3b82f6; color: #fff;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 14</span>
+<pre><code>        button:disabled { opacity: 0.5; cursor: wait; }</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 14 fajla <code>index.html</code>: Izvršava: <code>button:disabled { opacity: 0.5; cursor: wait; }</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 15</span>
+<pre><code>        #pronadeno { color: #a7f3d0; border: 1px dashed #10b981; display: none; }</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 15 fajla <code>index.html</code>: Komentar: pronadeno { color: #a7f3d0; border: 1px dashed #10b981; display: none; }. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 16</span>
+<pre><code>        #pronadeno .chunk { margin: 8px 0; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 6px; }</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 16 fajla <code>index.html</code>: Komentar: pronadeno .chunk { margin: 8px 0; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 6px; }. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 17</span>
+<pre><code>        #pronadeno .dist { color: #6ee7b7; font-weight: 600; }</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 17 fajla <code>index.html</code>: Komentar: pronadeno .dist { color: #6ee7b7; font-weight: 600; }. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 18</span>
+<pre><code>    &lt;/style&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 18 fajla <code>index.html</code>: Izvršava: <code>&lt;/style&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 19</span>
+<pre><code>&lt;/head&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 19 fajla <code>index.html</code>: Izvršava: <code>&lt;/head&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 20</span>
+<pre><code>&lt;body&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 20 fajla <code>index.html</code>: Izvršava: <code>&lt;body&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 21</span>
+<pre><code>    &lt;h1&gt;Semantička pretraga — Resursi BiH&lt;/h1&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 21 fajla <code>index.html</code>: Izvršava: <code>&lt;h1&gt;Semantička pretraga — Resursi BiH&lt;/h1&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 22</span>
+<pre><code>    &lt;p class="meta"&gt;ChromaDB + embeddings · dokument: &lt;code&gt;bih_resursi.txt&lt;/code&gt; · top_k=3&lt;/p&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 22 fajla <code>index.html</code>: Izvršava: <code>&lt;p class="meta"&gt;ChromaDB + embeddings · dokument: &lt;code&gt;bih_resursi.txt&lt;/code&gt; ·</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 23</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 23 fajla <code>index.html</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 24</span>
+<pre><code>    &lt;div class="box"&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 24 fajla <code>index.html</code>: Izvršava: <code>&lt;div class="box"&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 25</span>
+<pre><code>        Pretraga po &lt;strong&gt;značenju&lt;/strong&gt;, ne po ključnim riječima.&lt;br&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 25 fajla <code>index.html</code>: Izvršava: <code>Pretraga po &lt;strong&gt;značenju&lt;/strong&gt;, ne po ključnim riječima.&lt;br&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 26</span>
+<pre><code>        Primjer: &lt;em&gt;"elektrane na vodi"&lt;/em&gt; može pronaći odlomak o hidroenergiji.</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 26 fajla <code>index.html</code>: Izvršava: <code>Primjer: &lt;em&gt;"elektrane na vodi"&lt;/em&gt; može pronaći odlomak o hidroenergiji.</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 27</span>
+<pre><code>    &lt;/div&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 27 fajla <code>index.html</code>: Izvršava: <code>&lt;/div&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 28</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 28 fajla <code>index.html</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 29</span>
+<pre><code>    &lt;input type="text" id="q" placeholder="elektrane na vodi" value="elektrane na vodi"&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 29 fajla <code>index.html</code>: Izvršava: <code>&lt;input type="text" id="q" placeholder="elektrane na vodi" value="elektrane na vo</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 30</span>
+<pre><code>    &lt;button id="search"&gt;Pretraži&lt;/button&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 30 fajla <code>index.html</code>: Izvršava: <code>&lt;button id="search"&gt;Pretraži&lt;/button&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 31</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 31 fajla <code>index.html</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 32</span>
+<pre><code>    &lt;div class="box" id="pronadeno"&gt;&lt;/div&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 32 fajla <code>index.html</code>: Izvršava: <code>&lt;div class="box" id="pronadeno"&gt;&lt;/div&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 33</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 33 fajla <code>index.html</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 34</span>
+<pre><code>    &lt;script&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 34 fajla <code>index.html</code>: Izvršava: <code>&lt;script&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 35</span>
+<pre><code>        const q = document.getElementById('q');</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 35 fajla <code>index.html</code>: Izvršava: <code>const q = document.getElementById('q');</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 36</span>
+<pre><code>        const pronadeno = document.getElementById('pronadeno');</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 36 fajla <code>index.html</code>: Izvršava: <code>const pronadeno = document.getElementById('pronadeno');</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 37</span>
+<pre><code>        const searchBtn = document.getElementById('search');</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 37 fajla <code>index.html</code>: Izvršava: <code>const searchBtn = document.getElementById('search');</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 38</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 38 fajla <code>index.html</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 39</span>
+<pre><code>        function prikaziPronadjene(lista) {</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 39 fajla <code>index.html</code>: Izvršava: <code>function prikaziPronadjene(lista) {</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 40</span>
+<pre><code>            if (!lista || !lista.length) {</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 40 fajla <code>index.html</code>: Uvjetna grana: if (!lista || !lista.length) {. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 41</span>
+<pre><code>                pronadeno.style.display = 'block';</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 41 fajla <code>index.html</code>: Izvršava: <code>pronadeno.style.display = 'block';</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 42</span>
+<pre><code>                pronadeno.innerHTML = '&lt;em&gt;Nema rezultata.&lt;/em&gt;';</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 42 fajla <code>index.html</code>: Izvršava: <code>pronadeno.innerHTML = '&lt;em&gt;Nema rezultata.&lt;/em&gt;';</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 43</span>
+<pre><code>                return;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 43 fajla <code>index.html</code>: Povratna vrijedina funkcije. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 44</span>
+<pre><code>            }</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 44 fajla <code>index.html</code>: Izvršava: <code>}</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 45</span>
+<pre><code>            pronadeno.style.display = 'block';</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 45 fajla <code>index.html</code>: Izvršava: <code>pronadeno.style.display = 'block';</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 46</span>
+<pre><code>            pronadeno.innerHTML = '&lt;strong&gt;Pronađeno (' + lista.length + '):&lt;/strong&gt;' +</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 46 fajla <code>index.html</code>: Izvršava: <code>pronadeno.innerHTML = '&lt;strong&gt;Pronađeno (' + lista.length + '):&lt;/strong&gt;' +</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 47</span>
+<pre><code>                lista.map(d =&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 47 fajla <code>index.html</code>: Izvršava: <code>lista.map(d =&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 48</span>
+<pre><code>                    '&lt;div class="chunk"&gt;&lt;span class="dist"&gt;udaljenost=' + d.udaljenost + '&lt;/span&gt; ' +</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 48 fajla <code>index.html</code>: Izvršava: <code>'&lt;div class="chunk"&gt;&lt;span class="dist"&gt;udaljenost=' + d.udaljenost + '&lt;/span&gt; ' </code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 49</span>
+<pre><code>                    d.tekst.substring(0, 220) + (d.tekst.length &gt; 220 ? '…' : '') + '&lt;/div&gt;'</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 49 fajla <code>index.html</code>: Izvršava: <code>d.tekst.substring(0, 220) + (d.tekst.length &gt; 220 ? '…' : '') + '&lt;/div&gt;'</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 50</span>
+<pre><code>                ).join('');</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 50 fajla <code>index.html</code>: Izvršava: <code>).join('');</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 51</span>
+<pre><code>        }</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 51 fajla <code>index.html</code>: Izvršava: <code>}</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 52</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 52 fajla <code>index.html</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 53</span>
+<pre><code>        searchBtn.onclick = async () =&gt; {</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 53 fajla <code>index.html</code>: Izvršava: <code>searchBtn.onclick = async () =&gt; {</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 54</span>
+<pre><code>            const upit = q.value.trim();</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 54 fajla <code>index.html</code>: Izvršava: <code>const upit = q.value.trim();</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 55</span>
+<pre><code>            if (!upit) return;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 55 fajla <code>index.html</code>: Uvjetna grana: if (!upit) return;. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 56</span>
+<pre><code>            searchBtn.disabled = true;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 56 fajla <code>index.html</code>: Izvršava: <code>searchBtn.disabled = true;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 57</span>
+<pre><code>            pronadeno.style.display = 'none';</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 57 fajla <code>index.html</code>: Izvršava: <code>pronadeno.style.display = 'none';</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 58</span>
+<pre><code>            try {</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 58 fajla <code>index.html</code>: Izvršava: <code>try {</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 59</span>
+<pre><code>                const r = await fetch('/api/pretraga?q=' + encodeURIComponent(upit));</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 59 fajla <code>index.html</code>: Izvršava: <code>const r = await fetch('/api/pretraga?q=' + encodeURIComponent(upit));</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 60</span>
+<pre><code>                const d = await r.json();</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 60 fajla <code>index.html</code>: Izvršava: <code>const d = await r.json();</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 61</span>
+<pre><code>                if (!r.ok) {</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 61 fajla <code>index.html</code>: Uvjetna grana: if (!r.ok) {. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 62</span>
+<pre><code>                    pronadeno.style.display = 'block';</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 62 fajla <code>index.html</code>: Izvršava: <code>pronadeno.style.display = 'block';</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 63</span>
+<pre><code>                    pronadeno.innerHTML = '&lt;em&gt;Greška: ' + (d.detail || 'nepoznato') + '&lt;/em&gt;';</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 63 fajla <code>index.html</code>: Izvršava: <code>pronadeno.innerHTML = '&lt;em&gt;Greška: ' + (d.detail || 'nepoznato') + '&lt;/em&gt;';</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 64</span>
+<pre><code>                    return;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 64 fajla <code>index.html</code>: Povratna vrijedina funkcije. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 65</span>
+<pre><code>                }</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 65 fajla <code>index.html</code>: Izvršava: <code>}</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 66</span>
+<pre><code>                prikaziPronadjene(d.pronadeni_dijelovi);</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 66 fajla <code>index.html</code>: Izvršava: <code>prikaziPronadjene(d.pronadeni_dijelovi);</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 67</span>
+<pre><code>            } finally {</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 67 fajla <code>index.html</code>: Izvršava: <code>} finally {</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 68</span>
+<pre><code>                searchBtn.disabled = false;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 68 fajla <code>index.html</code>: Izvršava: <code>searchBtn.disabled = false;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 69</span>
+<pre><code>            }</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 69 fajla <code>index.html</code>: Izvršava: <code>}</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 70</span>
+<pre><code>        };</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 70 fajla <code>index.html</code>: Izvršava: <code>};</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 71</span>
+<pre><code>    &lt;/script&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 71 fajla <code>index.html</code>: Izvršava: <code>&lt;/script&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 72</span>
+<pre><code>&lt;/body&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 72 fajla <code>index.html</code>: Izvršava: <code>&lt;/body&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 73</span>
+<pre><code>&lt;/html&gt;</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 73 fajla <code>index.html</code>: Izvršava: <code>&lt;/html&gt;</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+</div>
+<div class="checkpoint"><strong>✓ Checkpoint:</strong> Možeš li objasniti svaku funkciju u <code>index.html</code> bez gledanja u kod?<br><em>Ako ne — pročitaj ponovo sekciju linija po linija iznad.</em></div>
+<h3 id="pretraga-py">cli/pretraga.py — CLI klijent</h3>
+<p>Puni izvorni kod fajla <code>cli/pretraga.py</code> (75 linija). Ispod: <strong>svaka linija zasebno</strong> s objašnjenjem.</p>
+<pre><code class="language-python">"""
+CLI za semantičku pretragu (bez web servera).
+
+Primjeri:
+  python cli/pretraga.py "elektrane na vodi"
+  python cli/pretraga.py   # interaktivni režim
+"""
+
+import argparse
+import os
+import sys
+
+from dotenv import load_dotenv
+
+load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), "..", ".env"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+from chroma_indeks import indeksiraj, pretrazi
+from dokument import DOKUMENT_PATH, podijeli_na_dijelove, ucitaj_dokument
+
+
+def ispisi_pronadjene(pronadeni: list[dict]) -&gt; None:
+    if not pronadeni:
+        print("  (nema rezultata)")
+        return
+    for d in pronadeni:
+        skraceno = d["tekst"][:120] + ("…" if len(d["tekst"]) &gt; 120 else "")
+        print(f"  udaljenost={d['udaljenost']}: {skraceno}")
+
+
+def osiguraj_indeks() -&gt; None:
+    """Indeksira dokument ako CLI radi bez pokrenutog uvicorn servera."""
+    dijelovi = podijeli_na_dijelove(ucitaj_dokument(DOKUMENT_PATH))
+    print(f"Indeksiranje {len(dijelovi)} odlomaka...")
+    indeksiraj(dijelovi)
+
+
+def main() -&gt; None:
+    parser = argparse.ArgumentParser(description="Semantička pretraga — CLI")
+    parser.add_argument("upit", nargs="?", help="Tekst upita")
+    parser.add_argument("--top-k", type=int, default=3)
+    args = parser.parse_args()
+
+    print("=== Poglavlje 7 — Chroma semantička pretraga ===\n")
+
+    try:
+        osiguraj_indeks()
+    except RuntimeError as exc:
+        print(f"Greška: {exc}")
+        sys.exit(1)
+
+    if args.upit:
+        pronadeni = pretrazi(args.upit, top_k=args.top_k)
+        print(f"Upit: {args.upit}\n[Pronađeno {len(pronadeni)} odlomka]")
+        ispisi_pronadjene(pronadeni)
+        return
+
+    print("Unesi 'izlaz' za prekid.\n")
+    while True:
+        upit = input("Upit: ").strip()
+        if not upit:
+            continue
+        if upit.lower() == "izlaz":
+            break
+        try:
+            pronadeni = pretrazi(upit, top_k=args.top_k)
+            print(f"[Pronađeno {len(pronadeni)} odlomka]")
+            ispisi_pronadjene(pronadeni)
+            print()
+        except Exception as exc:
+            print(f"Greška: {exc}\n")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+<div class="step"><h4>Linija po linija — detaljna analiza</h4>
+<div class="sub-step"><span class="sub-step-label">Linija 1</span>
+<pre><code>"""</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 1 fajla <code>pretraga.py</code>: Docstring: keyword pretraga bez embeddinga — Poglavlje 6 demo prije vektorskih baza. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 2</span>
+<pre><code>CLI za semantičku pretragu (bez web servera).</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 2 fajla <code>pretraga.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 3</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 3 fajla <code>pretraga.py</code>: import re — regularni izrazi za tokenizaciju riječi. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 4</span>
+<pre><code>Primjeri:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 4 fajla <code>pretraga.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 5</span>
+<pre><code>  python cli/pretraga.py "elektrane na vodi"</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 5 fajla <code>pretraga.py</code>: STOP_RIJECI — set riječi koje ne nose semantički signal (a, i, je, the...). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu. Stop-lista smanjuje šum: riječ 'je' ne bi trebala povezati dva nesrodna odlomka.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 6</span>
+<pre><code>  python cli/pretraga.py   # interaktivni režim</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 6 fajla <code>pretraga.py</code>: Bosanski stop riječi: a, i, u, na, je, su, za, od, do, se, da, ne. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 7</span>
+<pre><code>"""</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 7 fajla <code>pretraga.py</code>: Upitne i relativne zamjenice: li, šta, koji, kako, gdje. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 8</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 8 fajla <code>pretraga.py</code>: Engleski stop riječi za miješani tekst u dokumentu. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 9</span>
+<pre><code>import argparse</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 9 fajla <code>pretraga.py</code>: Zatvaranje seta. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 10</span>
+<pre><code>import os</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 10 fajla <code>pretraga.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 11</span>
+<pre><code>import sys</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 11 fajla <code>pretraga.py</code>: Funkcija ocisti_rijeci — pretvara tekst u set 'značajnih' tokena. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 12</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 12 fajla <code>pretraga.py</code>: Docstring: mala slova, samo slova (bez brojeva i interpunkcije). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 13</span>
+<pre><code>from dotenv import load_dotenv</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 13 fajla <code>pretraga.py</code>: re.findall s Unicode klasom za bosanska slova čćžšđ. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 14</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 14 fajla <code>pretraga.py</code>: Set comprehension: filtrira stop riječi i riječi kraće od 3 znaka. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 15</span>
+<pre><code>load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), "..", ".env"))</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 15 fajla <code>pretraga.py</code>: return set riječi — brza presjek operacija (&) kasnije. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 16</span>
+<pre><code>sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 16 fajla <code>pretraga.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 17</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 17 fajla <code>pretraga.py</code>: izracunaj_bod — broji koliko riječi pitanja se pojavljuje u odlomku. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 18</span>
+<pre><code>from chroma_indeks import indeksiraj, pretrazi</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 18 fajla <code>pretraga.py</code>: Docstring: jednostavan overlap score (BM25-light). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu. Ovo nije TF-IDF ni BM25 — namjerno minimalno za pedagoške svrhe.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 19</span>
+<pre><code>from dokument import DOKUMENT_PATH, podijeli_na_dijelove, ucitaj_dokument</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 19 fajla <code>pretraga.py</code>: Tokenizacija pitanja korisnika. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 20</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 20 fajla <code>pretraga.py</code>: Tokenizacija kandidat-odlomka. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 21</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 21 fajla <code>pretraga.py</code>: Presjek skupova — broj zajedničkih riječi = bod. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 22</span>
+<pre><code>def ispisi_pronadjene(pronadeni: list[dict]) -&gt; None:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 22 fajla <code>pretraga.py</code>: Prazna linija. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 23</span>
+<pre><code>    if not pronadeni:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 23 fajla <code>pretraga.py</code>: pronadi_relevantne — glavna retrieval funkcija, vraća top_k odlomaka. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 24</span>
+<pre><code>        print("  (nema rezultata)")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 24 fajla <code>pretraga.py</code>: Parametri: pitanje, lista dijelova, top_k (default 2). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 25</span>
+<pre><code>        return</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 25 fajla <code>pretraga.py</code>: Otvaranje docstringa. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu. Jedina funkcija koju main.py i CLI dijele za retrieval — DRY princip.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 26</span>
+<pre><code>    for d in pronadeni:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 26 fajla <code>pretraga.py</code>: Opis povratne vrijednosti: lista dict s ključevima tekst i bod. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 27</span>
+<pre><code>        skraceno = d["tekst"][:120] + ("…" if len(d["tekst"]) &gt; 120 else "")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 27 fajla <code>pretraga.py</code>: Zatvaranje docstringa. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 28</span>
+<pre><code>        print(f"  udaljenost={d['udaljenost']}: {skraceno}")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 28 fajla <code>pretraga.py</code>: Prazna linija u docstringu. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 29</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 29 fajla <code>pretraga.py</code>: Inicijalizacija liste rezultati. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 30</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 30 fajla <code>pretraga.py</code>: Petlja kroz sve odlomke iz dokument.py. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 31</span>
+<pre><code>def osiguraj_indeks() -&gt; None:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 31 fajla <code>pretraga.py</code>: Izračunaj bod za svaki odlomak. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 32</span>
+<pre><code>    """Indeksira dokument ako CLI radi bez pokrenutog uvicorn servera."""</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 32 fajla <code>pretraga.py</code>: if bod > 0 — preskoči odlomke bez ijedne zajedničke riječi. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 33</span>
+<pre><code>    dijelovi = podijeli_na_dijelove(ucitaj_dokument(DOKUMENT_PATH))</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 33 fajla <code>pretraga.py</code>: Dodaj dict s tekstom i bodom u rezultate. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 34</span>
+<pre><code>    print(f"Indeksiranje {len(dijelovi)} odlomaka...")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 34 fajla <code>pretraga.py</code>: Kraj if. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 35</span>
+<pre><code>    indeksiraj(dijelovi)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 35 fajla <code>pretraga.py</code>: Kraj for. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 36</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 36 fajla <code>pretraga.py</code>: Sortiraj po bodu silazno — najrelevantniji prvi. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 37</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 37 fajla <code>pretraga.py</code>: Vrati samo prvih top_k (slice). Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 38</span>
+<pre><code>def main() -&gt; None:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 38 fajla <code>pretraga.py</code>: Kraj funkcije. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 39</span>
+<pre><code>    parser = argparse.ArgumentParser(description="Semantička pretraga — CLI")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 39 fajla <code>pretraga.py</code>: Izvršava: <code>parser = argparse.ArgumentParser(description="Semantička pretraga — CLI")</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 40</span>
+<pre><code>    parser.add_argument("upit", nargs="?", help="Tekst upita")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 40 fajla <code>pretraga.py</code>: Izvršava: <code>parser.add_argument("upit", nargs="?", help="Tekst upita")</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 41</span>
+<pre><code>    parser.add_argument("--top-k", type=int, default=3)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 41 fajla <code>pretraga.py</code>: Izvršava: <code>parser.add_argument("--top-k", type=int, default=3)</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 42</span>
+<pre><code>    args = parser.parse_args()</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 42 fajla <code>pretraga.py</code>: Izvršava: <code>args = parser.parse_args()</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 43</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 43 fajla <code>pretraga.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 44</span>
+<pre><code>    print("=== Poglavlje 7 — Chroma semantička pretraga ===\n")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 44 fajla <code>pretraga.py</code>: Izvršava: <code>print("=== Poglavlje 7 — Chroma semantička pretraga ===\n")</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 45</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 45 fajla <code>pretraga.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 46</span>
+<pre><code>    try:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 46 fajla <code>pretraga.py</code>: Izvršava: <code>try:</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 47</span>
+<pre><code>        osiguraj_indeks()</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 47 fajla <code>pretraga.py</code>: Izvršava: <code>osiguraj_indeks()</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 48</span>
+<pre><code>    except RuntimeError as exc:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 48 fajla <code>pretraga.py</code>: Izvršava: <code>except RuntimeError as exc:</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 49</span>
+<pre><code>        print(f"Greška: {exc}")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 49 fajla <code>pretraga.py</code>: Izvršava: <code>print(f"Greška: {exc}")</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 50</span>
+<pre><code>        sys.exit(1)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 50 fajla <code>pretraga.py</code>: Izvršava: <code>sys.exit(1)</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 51</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 51 fajla <code>pretraga.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 52</span>
+<pre><code>    if args.upit:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 52 fajla <code>pretraga.py</code>: Uvjetna grana: if args.upit:. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 53</span>
+<pre><code>        pronadeni = pretrazi(args.upit, top_k=args.top_k)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 53 fajla <code>pretraga.py</code>: Izvršava: <code>pronadeni = pretrazi(args.upit, top_k=args.top_k)</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 54</span>
+<pre><code>        print(f"Upit: {args.upit}\n[Pronađeno {len(pronadeni)} odlomka]")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 54 fajla <code>pretraga.py</code>: Izvršava: <code>print(f"Upit: {args.upit}\n[Pronađeno {len(pronadeni)} odlomka]")</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 55</span>
+<pre><code>        ispisi_pronadjene(pronadeni)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 55 fajla <code>pretraga.py</code>: Izvršava: <code>ispisi_pronadjene(pronadeni)</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 56</span>
+<pre><code>        return</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 56 fajla <code>pretraga.py</code>: Povratna vrijedina funkcije. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 57</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 57 fajla <code>pretraga.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 58</span>
+<pre><code>    print("Unesi 'izlaz' za prekid.\n")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 58 fajla <code>pretraga.py</code>: Izvršava: <code>print("Unesi 'izlaz' za prekid.\n")</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 59</span>
+<pre><code>    while True:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 59 fajla <code>pretraga.py</code>: Petlja: while True:. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 60</span>
+<pre><code>        upit = input("Upit: ").strip()</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 60 fajla <code>pretraga.py</code>: Izvršava: <code>upit = input("Upit: ").strip()</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 61</span>
+<pre><code>        if not upit:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 61 fajla <code>pretraga.py</code>: Uvjetna grana: if not upit:. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 62</span>
+<pre><code>            continue</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 62 fajla <code>pretraga.py</code>: Izvršava: <code>continue</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 63</span>
+<pre><code>        if upit.lower() == "izlaz":</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 63 fajla <code>pretraga.py</code>: Uvjetna grana: if upit.lower() == "izlaz":. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 64</span>
+<pre><code>            break</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 64 fajla <code>pretraga.py</code>: Izvršava: <code>break</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 65</span>
+<pre><code>        try:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 65 fajla <code>pretraga.py</code>: Izvršava: <code>try:</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 66</span>
+<pre><code>            pronadeni = pretrazi(upit, top_k=args.top_k)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 66 fajla <code>pretraga.py</code>: Izvršava: <code>pronadeni = pretrazi(upit, top_k=args.top_k)</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 67</span>
+<pre><code>            print(f"[Pronađeno {len(pronadeni)} odlomka]")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 67 fajla <code>pretraga.py</code>: Izvršava: <code>print(f"[Pronađeno {len(pronadeni)} odlomka]")</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 68</span>
+<pre><code>            ispisi_pronadjene(pronadeni)</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 68 fajla <code>pretraga.py</code>: Izvršava: <code>ispisi_pronadjene(pronadeni)</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 69</span>
+<pre><code>            print()</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 69 fajla <code>pretraga.py</code>: Izvršava: <code>print()</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 70</span>
+<pre><code>        except Exception as exc:</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 70 fajla <code>pretraga.py</code>: Izvršava: <code>except Exception as exc:</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 71</span>
+<pre><code>            print(f"Greška: {exc}\n")</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 71 fajla <code>pretraga.py</code>: Izvršava: <code>print(f"Greška: {exc}\n")</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 72</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 72 fajla <code>pretraga.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 73</span>
+<pre><code> </code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 73 fajla <code>pretraga.py</code>: Prazna linija — vizualno razdvaja logičke cjeline koda. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 74</span>
+<pre><code>if __name__ == "__main__":</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 74 fajla <code>pretraga.py</code>: Uvjetna grana: if __name__ == "__main__":. Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+<div class="sub-step"><span class="sub-step-label">Linija 75</span>
+<pre><code>    main()</code></pre>
+<p><strong>Objašnjenje:</strong> Na liniji 75 fajla <code>pretraga.py</code>: Izvršava: <code>main()</code> Ova linija je dio toka koji studenti moraju moći objasniti usmeno na ispitu.</p>
+</div>
+</div>
+<div class="checkpoint"><strong>✓ Checkpoint:</strong> Možeš li objasniti svaku funkciju u <code>pretraga.py</code> bez gledanja u kod?<br><em>Ako ne — pročitaj ponovo sekciju linija po linija iznad.</em></div>
+<h2 id="dio-5">DIO 5 — Eksperimenti</h2>
+<div class="exp"><span class="exp-label">Eksperiment 1</span><h3>Sinonimski upit</h3><p>Probajte "elektrane na vodi", "hidroenergija", "vodenica". Usporedite udaljenosti.</p></div>
+<div class="exp"><span class="exp-label">Eksperiment 2</span><h3>Promjena top_k</h3><p>U main.py promijenite TOP_K na 1 i 5. Koliko odlomaka vidite?</p></div>
+<div class="exp"><span class="exp-label">Eksperiment 3</span><h3>Prazan rezultat</h3><p>Upit potpuno van teme — npr. recept za pizzu. Sta Chroma vrati?</p></div>
+<div class="exp"><span class="exp-label">Eksperiment 4</span><h3>CLI vs Web</h3><p>Isti upit u browseru i <code>python cli/pretraga.py "..."</code>.</p></div>
+<div class="exp"><span class="exp-label">Eksperiment 5</span><h3>Usporedba Poglavlje 6</h3><p>Isti konceptualni upit u dan6-rag keyword — koja pretraga je bolja?</p></div>
+<div class="exp"><span class="exp-label">Eksperiment 6</span><h3>Ponovni start</h3><p>Restartujte uvicorn — upsert ne duplira chunkove.</p></div>
+<h2 id="dio-6">DIO 6 — Troubleshooting i most ka Projektu 2</h2>
+<table class="comparison-table"><thead><tr><th>Simptom</th><th>Uzrok</th><th>Rjesenje</th></tr></thead><tbody><tr><td>503 Chroma nije dostupan</td><td>Docker nije pokrenut</td><td>docker compose up -d u docker/chroma</td></tr><tr><td>ModuleNotFoundError chromadb</td><td>venv / pip</td><td>Activate.ps1, pip install -r requirements.txt</td></tr><tr><td>Spor prvi start</td><td>Download embedding modela</td><td>Sacekajte; pre-download u pauzi</td></tr><tr><td>Connection refused :8000</td><td>Chroma nije listen</td><td>docker compose ps, logs</td></tr><tr><td>Prazni rezultati</td><td>Kolekcija prazna</td><td>Provjeri startup log indeksiranja</td></tr></tbody></table>
+<div class="govori-predavac"><strong>🎤 Predavač (pročitaj naglas):</strong><p>Cestitamo — razumijete semanticku pretragu. U Projektu 2 dodajemo LLM sloj: isti Chroma retrieval, ali odgovor generise AI — puni RAG kao Poglavlje 6.</p></div>
+
+<h3>Sljedeci korak</h3>
+<ul class="checklist">
+<li>Chroma radi na portu 8000</li>
+<li>Pretraga vraca odlomke s udaljenoscu</li>
+<li>Razumijem razliku keyword vs embedding</li>
+<li>Spreman/na za <a href="../dan7-rag-chroma/uputstvo.html">dan7-rag-chroma</a></li>
+</ul>
+
+<div class="checkpoint"><strong>✓ Checkpoint:</strong> Sta dodaje Projekat 2 u odnosu na Projekat 1?<br><em>LLM generacija odgovora (RAG) nad pronadenim chunkovima.</em></div>
+    </div>
+
+<footer style="max-width:960px;margin:48px auto 24px;padding:16px;border-top:1px solid rgba(128,128,128,.35);text-align:center;font-size:.85rem;opacity:.8;">AI u praksi — Primjena LLM-ova i AI alata u IT-u · Pripremio: doc. dr. Erkan Islamović</footer>
+</body>
+</html>
