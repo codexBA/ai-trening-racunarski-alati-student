@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predvježba — jednostavan Python API</title>
+    <meta name="description" content="Korak po korak: venv, FastAPI, Swagger i HTTPie. Uvod u Python prije AI poglavlja.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface2: #0f1f33;
+            --primary: #6366f1;
+            --accent: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #38bdf8;
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --border: #334155;
+            --code-bg: #020617;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+        header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 4.5rem 1.5rem 3.5rem;
+            text-align: center;
+            position: relative;
+        }
+        header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 0%, rgba(99,102,241,0.22) 0%, transparent 60%);
+        }
+        header .inner { position: relative; max-width: 860px; margin: 0 auto; }
+        .badge {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            color: #a5b4fc;
+            padding: 0.25rem 0.9rem;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 1.2rem;
+        }
+        h1 {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+        }
+        .subtitle { color: var(--text-dim); font-size: 1.1rem; margin-bottom: 1.4rem; }
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            justify-content: center;
+            margin-bottom: 1.4rem;
+        }
+        .meta span {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.25rem 0.7rem;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+        .toc-pills { display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; }
+        .toc-pills a {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 0.35rem 0.8rem;
+            border-radius: 100px;
+            font-size: 0.82rem;
+            text-decoration: none;
+        }
+        .toc-pills a:hover { border-color: var(--primary); color: #c7d2fe; }
+        .container { max-width: 900px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+        h2 {
+            font-size: 1.45rem;
+            margin: 2.8rem 0 1rem;
+            padding-bottom: 0.45rem;
+            border-bottom: 1px solid var(--border);
+            color: #c7d2fe;
+            scroll-margin-top: 1.2rem;
+        }
+        h3 { font-size: 1.12rem; margin: 1.6rem 0 0.6rem; color: #fff; }
+        h4 { font-size: 1rem; margin: 1.1rem 0 0.4rem; color: #bfdbfe; }
+        p { margin-bottom: 0.85rem; }
+        ul, ol { margin: 0 0 1rem 1.4rem; }
+        li { margin-bottom: 0.35rem; }
+        a { color: #a5b4fc; }
+        code, kbd {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88em;
+        }
+        code {
+            background: rgba(0, 0, 0, 0.35);
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+        }
+        kbd {
+            background: #020617;
+            border: 1px solid var(--border);
+            border-bottom-width: 2px;
+            border-radius: 4px;
+            padding: 0.05rem 0.4rem;
+        }
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem 1.1rem;
+            overflow-x: auto;
+            margin: 0.6rem 0 1rem;
+        }
+        pre code { background: none; padding: 0; font-size: 0.84rem; line-height: 1.55; }
+        table { width: 100%; border-collapse: collapse; margin: 0.6rem 0 1.2rem; font-size: 0.95rem; }
+        th, td { border: 1px solid var(--border); padding: 0.5rem 0.7rem; text-align: left; vertical-align: top; }
+        th { background: var(--surface); color: #c7d2fe; font-weight: 600; }
+        .info-box, .concept-box, .checkpoint-box, .expected-output, .exercise-box, .warn-box {
+            border-radius: 10px;
+            padding: 0.9rem 1rem;
+            margin: 0.8rem 0 1.1rem;
+            border: 1px solid var(--border);
+        }
+        .info-box { background: rgba(56, 189, 248, 0.08); border-color: rgba(56, 189, 248, 0.35); }
+        .concept-box { background: rgba(99, 102, 241, 0.1); border-color: rgba(99, 102, 241, 0.35); }
+        .checkpoint-box { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.4); }
+        .expected-output { background: #07111f; }
+        .expected-output strong { color: var(--accent); }
+        .exercise-box { background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.4); }
+        .warn-box { background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.4); }
+        .step-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.1rem 1.15rem 0.4rem;
+            margin: 1.2rem 0 1.4rem;
+        }
+        .step-header { display: flex; gap: 0.75rem; align-items: flex-start; margin-bottom: 0.7rem; }
+        .step-number {
+            flex: 0 0 auto;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 999px;
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+        }
+        .step-header h3 { margin: 0.15rem 0 0; }
+        .ascii-diagram {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem 1.1rem;
+            overflow-x: auto;
+            white-space: pre;
+            margin: 0.6rem 0 1.1rem;
+        }
+        .label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.3rem; }
+        footer {
+            border-top: 1px solid var(--border);
+            color: var(--text-dim);
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="inner">
+        <div class="badge">Predvježba · prije AI poglavlja</div>
+        <h1>Jednostavan Python API</h1>
+        <p class="subtitle">Za nekoga ko Python čita prvi put. Od importa i prve funkcije, preko FastAPI-ja i Uvicorna, do dvije adrese koje sami dodate.</p>
+        <div class="meta">
+            <span>Trajanje: oko 150 min</span>
+            <span>Port: 8090</span>
+            <span>Folder: projekti/predvjezba-python-api</span>
+            <span>Alati: Python, FastAPI, HTTPie</span>
+        </div>
+        <nav class="toc-pills">
+            <a href="#ciljevi">Ciljevi</a>
+            <a href="#python-prvi-put">Python prvi put</a>
+            <a href="#teorija">Teorija</a>
+            <a href="#biblioteka">Biblioteka</a>
+            <a href="#sta-je-main">Šta je main</a>
+            <a href="#env">Environment</a>
+            <a href="#preduslovi">Preduslovi</a>
+            <a href="#koraci">Koraci</a>
+            <a href="#kod">Gotov kod</a>
+            <a href="#troubleshooting">Problemi</a>
+            <a href="#vjezbe">Vježbe</a>
+            <a href="#pojmovnik">Pojmovnik</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+
+    <h2 id="ciljevi">Ciljevi</h2>
+    <div class="info-box">
+        <p>Na kraju ove predvježbe znate:</p>
+        <ul>
+            <li>šta je <code>import</code>, čemu služi, i zašto bez njega riječ <code>FastAPI</code> ne postoji</li>
+            <li>šta je HTTP zahtjev i HTTP odgovor, i kako izgleda JSON</li>
+            <li>kako u praznom folderu napraviti virtualno okruženje i instalirati pakete</li>
+            <li>kako funkcija u Pythonu postane adresa koju može pozvati drugi program</li>
+            <li>kako pokrenuti server i pročitati Swagger stranicu na <code>/docs</code></li>
+            <li>kako istu adresu pozvati iz terminala naredbom <code>http</code> (HTTPie)</li>
+            <li>šta znače statusi 200, 201, 404 i 422</li>
+            <li>zašto podaci u običnoj listi nestanu kad se program ugasi</li>
+            <li>koja biblioteka pravi API, a koji program ga drži upaljenim</li>
+            <li>šta u naredbi <code>main:app</code> znači <code>main</code>, i zašto to nije funkcija <code>main()</code></li>
+            <li>šta je environment varijabla, kako je fajl <code>.env</code> ubaci u proces i kako je pročitati</li>
+        </ul>
+    </div>
+    <p>Kratka referenca sintakse ostaje u <a href="../../docs/python-uputstvo.html">Python uputstvu</a>. Ovaj dokument je vježba koju radite redom, od praznog fajla do poziva.</p>
+
+    <div class="warn-box">
+        <strong>Ako ste otvorili gotov repozitorij.</strong>
+        U folderu već stoji riješen <code>main.py</code>. Da biste kucali korak po korak, u exploreru desni klik na <code>main.py</code> → Rename → <code>main_rijesenje.py</code>. Zatim File → New File → sačuvajte kao <code>main.py</code>. Na kraju uporedite svoj fajl s <code>main_rijesenje.py</code>. Ako samo želite vidjeti da Swagger radi, preskočite preimenovanje i krenite od <a href="#korak-6">koraka 6</a>.
+    </div>
+
+    <h2 id="python-prvi-put">Python koji čitate prvi put</h2>
+    <p>Ovaj odjeljak je dovoljan da pročitate <code>main.py</code> i da sami dodate jednu ili dvije adrese. Ne pokriva cijeli jezik. Svaki pojam koji se pojavi u prvom fajlu objašnjen je ovdje, prije nego što ga zalijepite.</p>
+
+    <h3>Fajl .py je tekst koji se čita odozgo</h3>
+    <p>Fajl <code>main.py</code> je običan tekst. Python ga čita od prve linije prema dolje. Kad naiđe na naredbu, izvrši je. Kad naiđe na <code>def</code>, zapamti funkciju i nastavi dalje — funkcija se ne pokrene sama od sebe.</p>
+    <p>Linija koja počinje s <code>#</code> je komentar. Python je preskoči. Komentari su za vas.</p>
+    <p>Razmak na početku linije ima značenje. Tijelo funkcije mora biti uvučeno, u ovom kursu četiri razmaka. Ako <code>return</code> zalijepite uz lijevi rub, Python javi grešku uvučenja i server se ne digne.</p>
+    <pre><code>def home():
+    return {"poruka": "API radi"}</code></pre>
+    <ul>
+        <li><code>def</code> — „sada definišem funkciju”. Još je niko ne zove.</li>
+        <li><code>home</code> — ime funkcije. Birate ga vi. Klijent ga ne kuca u adresu.</li>
+        <li><code>()</code> — mjesto za ulazne podatke. Prazne zagrade znače: ova funkcija ne prima ništa.</li>
+        <li><code>:</code> — tijelo počinje na sljedećim uvučenim linijama.</li>
+        <li><code>return</code> — „ovo vraćam onome ko me pozvao”. Ovdje je to rječnik: vitičaste zagrade, ime u navodnicima, dvotačka, vrijednost.</li>
+    </ul>
+
+    <h3 id="sta-je-import">Šta je import i čemu služi</h3>
+    <p><code>import</code> otvori tuđi kod i da mu ime u vašem fajlu. Vi ne prepisujete FastAPI u <code>main.py</code>. Kažete Pythonu: taj paket je već instaliran, uvedi ga ovdje da smijem koristiti njegova imena.</p>
+    <p>Dva oblika, oba ćete vidjeti:</p>
+    <pre><code>import os</code></pre>
+    <p>Poslije ove linije postoji ime <code>os</code>. Funkciju zovete kroz to ime: <code>os.getenv(...)</code>. Tačka znači „dio od <code>os</code>”. Modul <code>os</code> dolazi uz Python. Ne stoji u <code>requirements.txt</code> i ne instalira se posebno.</p>
+    <pre><code>from fastapi import FastAPI</code></pre>
+    <p>Ovo znači: iz paketa <code>fastapi</code> uzmi ime <code>FastAPI</code> i stavi ga direktno u ovaj fajl. Zato sljedeća linija smije pisati <code>FastAPI(...)</code>, bez prefiksa <code>fastapi.</code>. Ako import zaboravite, Python stane s porukom <code>NameError: name 'FastAPI' is not defined</code> — tu riječ u ovom fajlu niko nije uveo.</p>
+    <p>Ako paket nije instaliran u ovom venv-u, import stane ranije: <code>ModuleNotFoundError: No module named 'fastapi'</code>. Tada <code>pip install</code> nije prošao, ili terminal nije u <code>(.venv)</code>.</p>
+    <div class="concept-box">
+        <strong>Tri koraka, tri različite stvari.</strong>
+        <ol>
+            <li><code>pip install fastapi</code> — preuzme paket na disk, unutar <code>.venv</code>. Još niko taj kod ne izvršava.</li>
+            <li><code>from fastapi import FastAPI</code> — dok se <code>main.py</code> učitava, Python otvori paket i uvede ime.</li>
+            <li><code>app = FastAPI(...)</code> — tek sad napravite objekat. To je vaša aplikacija, prazna dok na nju ne zalijepite funkcije.</li>
+        </ol>
+    </div>
+    <p>Isti obrazac važi za ostale pakete u fajlu. <code>from dotenv import load_dotenv</code> uvede funkciju koja čita <code>.env</code>. <code>from pydantic import BaseModel</code> uvede alat za provjeru JSON-a. Ime paketa na disku i ime koje importujete ponekad se razlikuju: paket se zove <code>python-dotenv</code>, a u kodu piše <code>import dotenv</code>.</p>
+
+    <h3 id="sta-je-fastapi">Šta je FastAPI</h3>
+    <p>FastAPI je biblioteka: Python kod koji je napisao neko drugi, da vi ne pišete mrežni server od nule. Njen posao u ovoj vježbi je jedan: vašu funkciju zakači na adresu.</p>
+    <p>Jedna linija napravi prazan API:</p>
+    <pre><code>app = FastAPI()</code></pre>
+    <p><code>app</code> je ime varijable. Može se zvati drugačije, ali naredba za pokretanje mora koristiti isto ime. <code>FastAPI()</code> zove ono što ste upravo importovali i vrati objekat. U tom objektu stoji spisak ruta. Na početku je spisak prazan. Svaki <code>@app.get</code> doda jednu stavku.</p>
+    <p>FastAPI sam ne otvara port i ne čeka browser. Snimanje fajla ne pokrene ništa. Objekat <code>app</code> samo stoji u memoriji dok ga ne učita program koji sluša mrežu. Taj program je Uvicorn.</p>
+    <p>Uz to FastAPI, iz istog spiska ruta, složi stranicu <code>/docs</code>. Tu stranicu ne pišete. Čim ruta postoji na objektu <code>app</code>, pojavi se na spisku.</p>
+
+    <h3 id="recept-endpoint">Kako se doda endpoint</h3>
+    <p>Endpoint je jedna adresa: metoda (GET ili POST) plus putanja, vezana za jednu funkciju. Obrazac je uvijek isti. Prvi endpoint:</p>
+    <pre><code>@app.get("/")
+def home():
+    return {"poruka": "API radi"}</code></pre>
+    <p>Drugi endpoint, odmah ispod, isti kalup, druga putanja i drugi odgovor:</p>
+    <pre><code>@app.get("/api/zdravlje")
+def health():
+    return {"status": "ok"}</code></pre>
+    <table>
+        <thead>
+            <tr><th>Dio</th><th>Šta radi</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>@app.get("/api/zdravlje")</code></td><td>Natpis na funkciji ispod. <code>@</code> mora stajati odmah iznad <code>def</code>, bez prazne linije između. Kaže objektu <code>app</code>: kad stigne GET na ovu putanju, pozovi tu funkciju.</td></tr>
+            <tr><td><code>"/api/zdravlje"</code></td><td>Putanja. Klijent je dopiše na <code>http://127.0.0.1:8090</code>. Ime funkcije <code>health</code> u adresu ne ulazi.</td></tr>
+            <tr><td><code>def health():</code></td><td>Obična funkcija. Ime je za vas i za poruke o greškama.</td></tr>
+            <tr><td><code>return {"status": "ok"}</code></td><td>Vrijednost koju FastAPI pretvori u JSON i pošalje nazad. Status je 200 jer niste tražili drugi.</td></tr>
+        </tbody>
+    </table>
+    <p>Da dodate treću adresu, kopirate četiri linije, promijenite putanju, ime funkcije i rječnik u <code>return</code>. Sačuvate fajl. Ako Uvicorn radi sa <code>--reload</code>, sam učita fajl ponovo i nova plava traka se pojavi na <code>/docs</code> poslije osvježavanja stranice.</p>
+    <div class="warn-box">
+        <strong>Funkcija se ne zove dok pišete <code>def</code>.</strong> Python je samo zabilježi. Poziv desi tek kad neko pošalje zahtjev na tu putanju. Zato u fajlu smijete imati pet funkcija, a u jednom trenutku radi samo ona čija se adresa pogodila.
+    </div>
+
+    <h3 id="kako-uvicorn">Kako Uvicorn radi</h3>
+    <p>Uvicorn je zaseban program. Nije dio jezika. Instalirali ste ga u koraku s <code>pip</code>. Njegov posao: učitati vaš fajl, naći objekat <code>app</code> i ostati upaljen na portu.</p>
+    <p>Kad u terminalu pokrenete naredbu, redoslijed je ovaj:</p>
+    <ol>
+        <li>Uvicorn otvori <code>main.py</code> i izvrši ga odozgo: importi, <code>app = FastAPI(...)</code>, svaki <code>@app.get</code> koji registruje funkciju.</li>
+        <li>Zatim čeka. Terminal se ne vraća na prompt. To nije zaglavljivanje. Proces sluša.</li>
+        <li>Browser ili HTTPie otvori vezu na <code>127.0.0.1</code>, port <code>8090</code>, i kaže „GET /”.</li>
+        <li>Uvicorn u objektu <code>app</code> nađe funkciju označenu s <code>@app.get("/")</code>, pozove je i uzme ono što je <code>return</code> vratio.</li>
+        <li>Taj rječnik pošalje nazad kao tekst JSON, s kodom 200.</li>
+    </ol>
+    <p>Zastavica <code>--reload</code> doda još jedan sloj: Uvicorn gleda da li ste sačuvali <code>.py</code> fajl. Ako jeste, ugasi staro učitavanje i pročita fajl iznova. Nova funkcija s <code>@app.get</code> tada uđe u spisak. Bez <code>--reload</code> morali biste ručno ugasiti proces i pokrenuti naredbu opet.</p>
+    <p>Gašenje: klik u taj terminal i <kbd>Ctrl</kbd>+<kbd>C</kbd>. Port se oslobodi. Dok proces živi, drugi projekat ne može uzeti isti port.</p>
+
+    <h3 id="kako-pokrenuti">Kako se aplikacija pokrene</h3>
+    <p>Iz foldera u kojem leži <code>main.py</code>, s uključenim <code>(.venv)</code>:</p>
+    <pre><code>python -m uvicorn main:app --reload --port 8090</code></pre>
+    <table>
+        <thead>
+            <tr><th>Dio naredbe</th><th>Značenje</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>python -m uvicorn</code></td><td>Pokreni modul <code>uvicorn</code> onim Pythonom koji je sad aktivan. Zato prvo treba <code>(.venv)</code>: inače se traži uvicorn kojeg sistemski Python nema.</td></tr>
+            <tr><td><code>main:app</code></td><td>Fajl <code>main.py</code> (riječ prije dvotačke, bez <code>.py</code>) i varijabla <code>app</code> u njemu (riječ poslije dvotačke). Nije poziv funkcije.</td></tr>
+            <tr><td><code>--reload</code></td><td>Ponovo učitaj fajl kad ga sačuvate.</td></tr>
+            <tr><td><code>--port 8090</code></td><td>Na kom broju vrata slušati. U browseru je to dio adrese iza dvotačke.</td></tr>
+        </tbody>
+    </table>
+    <p>Znak da je prošlo: zadnja linija u terminalu je <code>Application startup complete.</code> Tek tada adresa <a href="http://127.0.0.1:8090/docs">http://127.0.0.1:8090/docs</a> ima koga da otvori. Ako fajl ima grešku u uvučenju ili u importu, umjesto te linije vidite crveni tekst s brojem linije. Server tada ne sluša.</p>
+
+    <h2 id="teorija">Teorija prije koda</h2>
+
+    <h3>API je konobar</h3>
+    <p>U restoranu vi ne ulazite u kuhinju. Kažete konobaru šta želite, konobar odnese narudžbu i vrati tanjir. API je taj konobar između vas (klijenta) i programa (kuhinje).</p>
+    <p>Vi ne zovete Python funkciju direktno iz drugog programa. Pošaljete poruku na adresu, na primjer <code>GET /api/biljeske/1</code>. Program koji sluša na toj adresi pozove funkciju i vrati tanjir: tekst u obliku JSON-a, plus broj koji kaže je li uspjelo.</p>
+
+    <div class="ascii-diagram">Vi (Swagger u browseru  ili  HTTPie u terminalu)
+        |
+        |  zahtjev:  GET /api/biljeske/1
+        v
+FastAPI  (main.py)  sluša na  127.0.0.1:8090
+        |
+        |  funkcija get_note traži id 1 u listi notes
+        v
+odgovor:  200  {"id": 1, "naslov": "Prva bilješka", "tekst": "..."}</div>
+
+    <h3>Zahtjev i odgovor</h3>
+    <p>Svaki poziv ima dva dijela.</p>
+    <ul>
+        <li><strong>Zahtjev</strong> — metoda, putanja i ponekad tijelo. <code>GET /api/biljeske/1</code> samo pita. <code>POST /api/biljeske</code> šalje i tijelo: novi naslov i tekst.</li>
+        <li><strong>Odgovor</strong> — statusni broj i tijelo. Tijelo u ovom projektu je uvijek JSON.</li>
+    </ul>
+    <p><code>127.0.0.1</code> znači „ovaj računar”. Port <code>8090</code> je broj vrata na tom računaru. Drugi projekti u kursu koriste druge portove da mogu raditi istovremeno.</p>
+
+    <h3>GET i POST</h3>
+    <table>
+        <thead>
+            <tr><th>Metoda</th><th>U ovoj vježbi</th><th>Tijelo zahtjeva</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>GET</code></td><td>Pročitaj početnu stranicu, zdravlje, listu ili jednu bilješku</td><td>Nema</td></tr>
+            <tr><td><code>POST</code></td><td>Dodaj novu bilješku</td><td>JSON s poljima <code>naslov</code> i <code>tekst</code></td></tr>
+        </tbody>
+    </table>
+    <p>Ista putanja <code>/api/biljeske</code> radi dvije stvari: GET vraća listu, POST dodaje stavku. Metoda je dio adrese, ne samo putanja.</p>
+
+    <h3>JSON</h3>
+    <p>JSON je tekstualni zapis objekta. Vitice drže parove ime–vrijednost. Uglate zagrade drže listu. Stringovi su u navodnicima. Ovo je jedna bilješka:</p>
+    <pre><code>{
+  "id": 1,
+  "naslov": "Prva bilješka",
+  "tekst": "Dobrodošli u API"
+}</code></pre>
+    <p>Python rječnik <code>{"poruka": "API radi"}</code> FastAPI sam pretvori u taj tekst. Vi u funkciji vraćate Python objekat, klijent vidi JSON.</p>
+
+    <h3>Statusni brojevi koje ćete vidjeti</h3>
+    <table>
+        <thead>
+            <tr><th>Kod</th><th>Kad se pojavi ovdje</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>200</code></td><td>GET je uspio. Tijelo je traženi podatak.</td></tr>
+            <tr><td><code>201</code></td><td>POST je stvorio novu bilješku. Tijelo je ta bilješka, s novim <code>id</code>.</td></tr>
+            <tr><td><code>404</code></td><td>Tražite <code>id</code> kojeg nema u listi. Tijelo: <code>{"detail": "Bilješka nije pronađena"}</code>.</td></tr>
+            <tr><td><code>422</code></td><td>POST tijelo ne odgovara modelu. Nema polja, prazan string, ili <code>id</code> u putanji nije cijeli broj.</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Šta je Swagger</h3>
+    <p>FastAPI iz koda pravi stranicu <code>/docs</code>. To je Swagger UI: spisak ruta, oblika tijela i dugme <strong>Try it out</strong> koje pošalje pravi zahtjev. Ne pišete tu stranicu. Čim funkcija ima dekorator <code>@app.get</code> ili <code>@app.post</code>, ruta se pojavi na spisku. Naslov stranice dolazi iz <code>FastAPI(title=...)</code>.</p>
+    <p>Ista aplikacija nudi i <code>/redoc</code>, mirniji prikaz istog spiska. U vježbi koristite <code>/docs</code>, jer tamo možete kliknuti Execute.</p>
+
+    <h3>Šta je HTTPie</h3>
+    <p>Browser otvara stranice. Swagger je stranica koja zna poslati zahtjev. HTTPie je program u terminalu: naredba <code>http</code> pošalje isti HTTP zahtjev i ispiše status, zaglavlja i JSON. Zato vidite šta je stvarno otišlo na žicu, bez dugmadi.</p>
+    <div class="concept-box">
+        <strong>Zašto oba.</strong> Swagger pokazuje šta API nudi i daje primjer tijela. HTTPie je način na koji ćete kasnije brzo provjeriti rutu dok je server pokrenut, i način da u terminalu ponovite tačno ono što je Swagger poslao.
+    </div>
+    <p>Naredba <code>http</code> dolazi iz paketa koji instalirate u virtualno okruženje. Ako terminal nije u tom okruženju, Windows javi da <code>http</code> nije prepoznat.</p>
+
+    <h3 id="biblioteka">Koja biblioteka pravi API</h3>
+    <p>Python sam ne zna za HTTP rute. Rute pišete bibliotekom koju instalira <code>pip</code>. U ovoj vježbi to je <strong>FastAPI</strong>. U kodu se vidi po importu:</p>
+    <pre><code>from fastapi import FastAPI, HTTPException</code></pre>
+    <p>Ta linija kaže: iz instaliranog paketa <code>fastapi</code> uzmi klasu <code>FastAPI</code>. Objekat <code>app = FastAPI(...)</code> je vaš API. Dekorator <code>@app.get</code> zakači funkciju na putanju. FastAPI iz tog objekta pravi i stranicu <code>/docs</code>.</p>
+    <table>
+        <thead>
+            <tr><th>Ime</th><th>Šta je</th><th>Gdje se vidi</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>fastapi</code></td><td>Biblioteka koja opisuje API</td><td><code>import</code> u <code>main.py</code>, paket u <code>requirements.txt</code></td></tr>
+            <tr><td><code>pydantic</code></td><td>Biblioteka koja provjeri JSON. Stiže uz FastAPI, zato je ne pišete u <code>requirements.txt</code></td><td><code>from pydantic import BaseModel, Field</code></td></tr>
+            <tr><td><code>uvicorn</code></td><td>Server. Učita <code>app</code> i sluša na portu. Nije dio jezika Python</td><td>Naredba <code>python -m uvicorn main:app --port 8090</code></td></tr>
+            <tr><td><code>python-dotenv</code></td><td>Biblioteka koja pročita fajl <code>.env</code></td><td><code>from dotenv import load_dotenv</code></td></tr>
+            <tr><td><code>httpie</code></td><td>Klijent u terminalu. Ne gradi API, samo ga zove</td><td>Naredba <code>http GET ...</code></td></tr>
+        </tbody>
+    </table>
+    <div class="concept-box">
+        <strong>Tri sloja.</strong> FastAPI je opis ruta u fajlu. Uvicorn je proces koji taj opis drži uključenim. HTTPie i browser su sa druge strane: šalju zahtjev. Bez Uvicorna fajl <code>main.py</code> samo leži na disku i niko ga ne zove.
+    </div>
+
+    <h3 id="sta-je-main">Gdje je main u Pythonu</h3>
+    <p>U C-u i Javi program kreće iz funkcije koja se mora zvati <code>main</code>. Python nema takvo pravilo. Nema obaveznog imena fajla i nema obavezne funkcije <code>main</code>.</p>
+    <p>Mi smo fajl nazvali <code>main.py</code> da se naredba lako čita. Ime modula je ime fajla bez <code>.py</code>, dakle <code>main</code>. Varijabla koju Uvicorn traži zove se <code>app</code>. Zato naredba ima dvotačku:</p>
+    <pre><code>python -m uvicorn main:app --reload --port 8090
+                 modul ^    ^ varijabla u tom fajlu</code></pre>
+    <p>Da se fajl zove <code>server.py</code>, a objekat <code>api = FastAPI(...)</code>, naredba bi bila <code>server:api</code>. Ime <code>main</code> nije čarolija jezika. Dogovor je da se početni fajl često tako zove, pa ga svi prepoznaju.</p>
+    <p>Python ipak ima jedan ulaz koji vidite na dnu <code>main.py</code>:</p>
+    <pre><code>if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="127.0.0.1", port=port, reload=True)</code></pre>
+    <p><code>__name__</code> je string koji Python dodijeli modulu.</p>
+    <ul>
+        <li>Pokrenete <code>python main.py</code> — fajl je program. <code>__name__</code> je <code>"__main__"</code>. Blok se izvrši i sam digne Uvicorn. Port uzme iz varijable <code>PORT</code>.</li>
+        <li>Pokrenete <code>python -m uvicorn main:app</code> — Uvicorn uveze fajl kao biblioteku. <code>__name__</code> je <code>"main"</code>. Blok se preskoči. Port je onaj iz <code>--port</code>.</li>
+    </ul>
+    <p>Ruta <code>GET /</code> vraća <code>"modul"</code>. Kad server radi preko Uvicorna, tu piše <code>main</code>. To je isto ime kao fajl, uživo, ne funkcija.</p>
+    <div class="concept-box">
+        <strong>Šta pamtiti.</strong> <code>main.py</code> je fajl. <code>app</code> je objekat API-ja u tom fajlu. <code>main:app</code> spaja ta dva. <code>if __name__ == "__main__"</code> je ulaz samo za direktno pokretanje fajla.
+    </div>
+
+    <h3 id="env">Environment varijable</h3>
+    <p>Environment (okruženje procesa) je spisak parova ime–vrijednost koji proces dobije kad krene. Program ih čita. Ne stoje u izvornom kodu, pa istu skriptu možete pokrenuti s drugom porukom ili drugim portom bez izmjene <code>main.py</code>.</p>
+    <p>Na kursu će tu kasnije stajati API ključ. Ključ ne smije u Git. Obrazac je isti i kad vrijednost nije tajna: fajl <code>.env</code> pored koda, a kod je samo čita.</p>
+    <div class="ascii-diagram">.env.example     sablon u repozitoriju (smije na git)
+      |  kopija
+      v
+.env             vas lokalni fajl (ne ide na git)
+      |  load_dotenv() iz biblioteke python-dotenv
+      v
+environment procesa     APP_NASLOV=...  POCETNA_PORUKA=...  PORT=8090
+      |  os.getenv("POCETNA_PORUKA", "API radi")
+      v
+JSON odgovor     {"poruka": "..."} </div>
+    <p>Dvije stvari se lako pomiješaju:</p>
+    <ul>
+        <li><strong>Fajl <code>.env</code></strong> je tekst na disku. Python ga sam ne otvara. Otvara ga <code>load_dotenv()</code>.</li>
+        <li><strong>Environment procesa</strong> je ono što <code>os.getenv</code> čita. <code>os</code> je ugrađen modul, nije poseban paket. <code>python-dotenv</code> samo prepiše linije iz fajla u taj spisak, i to one koje proces već nema.</li>
+    </ul>
+    <p>Drugi argument <code>os.getenv("POCETNA_PORUKA", "API radi")</code> je rezerva: ako varijable nema ni u procesu ni u <code>.env</code>, poruka je <code>API radi</code>. Zato server radi i bez <code>.env</code> fajla.</p>
+    <p>Varijabla se čita jednom, dok se modul učitava. Izmjena <code>.env</code> ne ulazi u već pokrenut proces. Poslije snimanja <code>.env</code> ugasite Uvicorn (<kbd>Ctrl</kbd>+<kbd>C</kbd>) i pokrenite ga opet. <code>--reload</code> gleda <code>.py</code> fajlove, ne <code>.env</code>.</p>
+    <p>U ovoj vježbi tri imena:</p>
+    <table>
+        <thead>
+            <tr><th>Varijabla</th><th>Šta mijenja</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>APP_NASLOV</code></td><td>Naslov na vrhu Swaggera (<code>FastAPI(title=...)</code>)</td></tr>
+            <tr><td><code>POCETNA_PORUKA</code></td><td>Polje <code>poruka</code> u odgovoru <code>GET /</code></td></tr>
+            <tr><td><code>PORT</code></td><td>Broj koji vrati <code>GET /api/podesavanja</code>. Isti broj koristi <code>python main.py</code>. Naredba s <code>--port 8090</code> i dalje sluša na 8090, jer port iz naredbe ima prednost nad fajlom</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Lista nije baza</h3>
+    <p>Bilješke stoje u običnoj Python listi <code>notes</code> u procesu servera. To je dovoljno da vidite GET i POST. Kad proces ugasite (<kbd>Ctrl</kbd>+<kbd>C</kbd>), lista nestane i sljedeće pokretanje opet počinje od jedne početne bilješke. Baza (SQLite, Postgres) pamti podatke u fajlu ili na disku. To nije dio ove predvježbe; razlika treba da bude vidljiva.</p>
+
+    <h2 id="preduslovi">Preduslovi</h2>
+    <div class="step-card">
+        <div class="step-header">
+            <div class="step-number">0</div>
+            <h3>Provjere prije prvog fajla</h3>
+        </div>
+        <ol>
+            <li>Instaliran je Python 3.11 ili noviji. U terminalu: <code>python --version</code></li>
+            <li>Editor je otvoren na folderu ovog projekta (File → Open Folder → <code>predvjezba-python-api</code>).</li>
+            <li>Terminal je u tom folderu. U editoru: <kbd>Ctrl</kbd>+<kbd>`</kbd> (tipka iznad Tab, lijevo od 1).</li>
+            <li>Ako pravite kod iz nule, <code>main.py</code> je prazan ili preimenovan u <code>main_rijesenje.py</code>.</li>
+        </ol>
+        <p class="label">Očekivani ispis</p>
+        <pre><code>Python 3.12.x</code></pre>
+        <p>Broj 3.11, 3.12 ili 3.13 je u redu. Ako naredba nije prepoznata, Python nije na PATH-u — instalacija je u <a href="../../docs/python-uputstvo.html">Python uputstvu</a> i u <code>projekti/dan0-setup</code>.</p>
+        <div class="checkpoint-box"><strong>Checkpoint.</strong> Prompt terminala pokazuje putanju koja završava na <code>predvjezba-python-api</code>, a <code>python --version</code> ispisuje 3.11 ili više. Tek tada idete dalje.</div>
+    </div>
+
+    <h2 id="koraci">Koraci — od praznog foldera do POST-a</h2>
+    <p>Svaki korak mijenja jednu stvar. Poslije izmjene fajla sačekajte da server u prvom terminalu ispiše <code>Application startup complete</code> prije novog poziva. Zastavica <code>--reload</code> restartuje program kad sačuvate <code>main.py</code>.</p>
+
+    <article class="step-card" id="korak-1">
+        <div class="step-header"><div class="step-number">1</div><h3>Otvorite folder projekta</h3></div>
+        <ol>
+            <li>U editoru: <strong>File → Open Folder</strong>.</li>
+            <li>Odaberite <code>projekti/predvjezba-python-api</code> unutar kloniranog repozitorija. Ako radite odvojeno od repoa, napravite prazan folder istog imena i otvorite njega.</li>
+            <li>Otvorite terminal: <kbd>Ctrl</kbd>+<kbd>`</kbd>.</li>
+            <li>Provjerite mjesto: <code>pwd</code> (PowerShell ispiše trenutni direktorij).</li>
+        </ol>
+        <div class="checkpoint-box"><strong>Checkpoint.</strong> U exploreru editora vidite (ili ćete tek sad napraviti) <code>requirements.txt</code> i <code>main.py</code>. Terminal je u tom folderu, ne u korijenu cijelog kursa.</div>
+    </article>
+
+    <article class="step-card" id="korak-2">
+        <div class="step-header"><div class="step-number">2</div><h3>Napravite virtualno okruženje</h3></div>
+        <p>Okruženje je poseban folder paketa za ovaj projekat. FastAPI ovog kursa ne miješa se s drugim vježbama.</p>
+        <pre><code>python -m venv .venv</code></pre>
+        <p>Nastane folder <code>.venv</code>. Njega ne šaljete na Git — već je u <code>.gitignore</code> repozitorija.</p>
+        <p>Aktivacija u PowerShellu:</p>
+        <pre><code>.\.venv\Scripts\Activate.ps1</code></pre>
+        <div class="expected-output">
+            <strong>Očekivano.</strong> Na početku prompta stoji <code>(.venv)</code>.
+        </div>
+        <p>Ako PowerShell blokira skriptu, u <em>istom</em> terminalu pokrenite ovo (važi samo dok je taj prozor otvoren) i ponovo aktivirajte:</p>
+        <pre><code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1</code></pre>
+        <p>Više o venv-u: <a href="../../docs/venv-uputstvo.html">venv uputstvo</a>.</p>
+        <div class="checkpoint-box"><strong>Checkpoint.</strong> Prompt počinje s <code>(.venv)</code>. Bez toga sljedeći koraci instaliraju pakete u pogrešan Python.</div>
+    </article>
+
+    <article class="step-card" id="korak-3">
+        <div class="step-header"><div class="step-number">3</div><h3>Zapišite zavisnosti i instalirajte ih</h3></div>
+        <p>Napravite fajl <code>requirements.txt</code> u korijenu ovog foldera (pored mjesta gdje će stajati <code>main.py</code>). Cijeli sadržaj:</p>
+        <pre><code>fastapi==0.115.0
+uvicorn==0.30.0
+httpie==3.2.4
+python-dotenv==1.0.0</code></pre>
+        <p><code>fastapi</code> je biblioteka za rute. <code>uvicorn</code> je server. <code>httpie</code> je klijent. <code>python-dotenv</code> čita <code>.env</code>. Pydantic se ne navodi: instalira ga FastAPI.</p>
+        <p>Sačuvajte (<kbd>Ctrl</kbd>+<kbd>S</kbd>). U terminalu u kojem piše <code>(.venv)</code>:</p>
+        <pre><code>python -m pip install -r requirements.txt</code></pre>
+        <div class="expected-output">
+            <strong>Očekivano.</strong> pip ispiše <code>Successfully installed</code> i među imenima su <code>fastapi</code>, <code>uvicorn</code>, <code>httpie</code>, <code>python-dotenv</code>. Traje jednu do dvije minute.
+        </div>
+        <div class="checkpoint-box"><strong>Checkpoint.</strong> Naredba <code>python -c "import fastapi; print(fastapi.__version__)"</code> ispiše <code>0.115.0</code>.</div>
+    </article>
+
+    <article class="step-card" id="korak-4">
+        <div class="step-header"><div class="step-number">4</div><h3>Prva ruta: GET /</h3></div>
+        <p>Napravite <code>main.py</code> i zalijepite samo ovo. Jedna funkcija, jedna adresa. Svaka linija je objašnjena ispod; širi uvod je u <a href="#python-prvi-put">odjeljku za prvo čitanje</a>.</p>
+        <pre><code>from fastapi import FastAPI
+
+app = FastAPI(
+    title="Predvjezba — Python API",
+    description="Jednostavan API biljeski. Uvod u Python, Swagger i HTTPie.",
+    version="1.0.0",
+)
+
+@app.get("/")
+def home():
+    return {
+        "poruka": "API radi",
+        "dokumentacija": "/docs",
+    }</code></pre>
+        <h4>Linija po linija</h4>
+        <ol>
+            <li><code>from fastapi import FastAPI</code> — <code>import</code> uvede ime iz paketa koji ste instalirali. Poslije ove linije smijete napisati <code>FastAPI</code>. Prije nje ta riječ ne postoji i Python javi <code>NameError</code>.</li>
+            <li><code>app = FastAPI(...)</code> — napravi prazan API i spremi ga u varijablu <code>app</code>. Ime mora ostati <code>app</code> jer ga traži naredba <code>main:app</code>. <code>title</code> je samo natpis na Swaggeru, ne adresa.</li>
+            <li><code>@app.get("/")</code> — natpis na funkciji ispod. Putanja <code>/</code> je korijen, adresa bez ičega iza porta. <code>@</code> stoji odmah iznad <code>def</code>.</li>
+            <li><code>def home():</code> — definicija funkcije. Ime <code>home</code> klijent ne vidi. Prazne <code>()</code> znače da funkcija ne prima podatak iz adrese.</li>
+            <li><code>return { ... }</code> — rječnik koji FastAPI pošalje kao JSON. Snimanje fajla ne zove funkciju. Zove je tek dolazni <code>GET /</code>, a to može tek kad Uvicorn sluša.</li>
+        </ol>
+        <div class="checkpoint-box"><strong>Checkpoint.</strong> Fajl je sačuvan. U njemu postoje <code>app = FastAPI</code> i funkcija <code>home</code>. Još nema servera — sljedeći korak ga pali.</div>
+    </article>
+
+    <article class="step-card" id="korak-5">
+        <div class="step-header"><div class="step-number">5</div><h3>Pokrenite server</h3></div>
+        <p>Terminal i dalje mora pokazivati <code>(.venv)</code> i ovaj folder. Ova naredba je cijelo paljenje aplikacije. FastAPI sam port ne otvara.</p>
+        <pre><code>python -m uvicorn main:app --reload --port 8090</code></pre>
+        <p>Uvicorn učita <code>main.py</code> odozgo (import, pa <code>app = FastAPI</code>, pa <code>@app.get</code>), pa ostane da sluša. Prompt se ne vrati. To znači da proces radi. Detalj svake riječi u naredbi je u <a href="#kako-pokrenuti">odjeljku o pokretanju</a>.</p>
+        <ul>
+            <li><code>python -m uvicorn</code> — pokreni server Pythonom iz <code>(.venv)</code></li>
+            <li><code>main</code> — fajl <code>main.py</code> bez nastavka</li>
+            <li><code>app</code> — varijabla <code>app = FastAPI(...)</code></li>
+            <li><code>--reload</code> — ponovo učitaj kod kad sačuvate fajl, da novi endpoint uđe bez ručnog restarta</li>
+            <li><code>--port 8090</code> — port ove predvježbe, da ne sudari s drugim danima</li>
+        </ul>
+        <div class="expected-output">
+            <strong>Očekivani ispis</strong> (broj procesa će se razlikovati):
+            <pre><code>INFO:     Uvicorn running on http://127.0.0.1:8090 (Press CTRL+C to quit)
+INFO:     Started reloader process [12345] using WatchFiles
+INFO:     Started server process [12346]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.</code></pre>
+        </div>
+        <p>Ovaj terminal ostaje zauzet. To je ispravno. Za HTTPie ćete otvoriti drugi terminal. Gašenje: klik u ovaj terminal i <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
+        <div class="checkpoint-box"><strong>Checkpoint.</strong> Zadnja linija je <code>Application startup complete.</code> Ako piše <code>Address already in use</code>, neko već drži 8090 — vidi <a href="#problem-port">problem 1</a>.</div>
+    </article>
+
+    <article class="step-card" id="korak-6">
+        <div class="step-header"><div class="step-number">6</div><h3>Otvorite Swagger i izvršite GET /</h3></div>
+        <ol>
+            <li>U browseru otvorite <a href="http://127.0.0.1:8090/docs">http://127.0.0.1:8090/docs</a>.</li>
+            <li>Naslov stranice je <strong>Predvjezba — Python API</strong>, ispod njega verzija 1.0.0 i rečenica iz <code>description</code>.</li>
+            <li>Na spisku je jedna plava traka <strong>GET /</strong> i tekst iz docstringa funkcije, ako ga ima. Sada docstringa još nema — traka i dalje postoji. GET trake su plave, POST je zelen.</li>
+            <li>Kliknite traku <strong>GET /</strong> da se otvori.</li>
+            <li>Kliknite <strong>Try it out</strong>.</li>
+            <li>Kliknite <strong>Execute</strong>.</li>
+            <li>U sivom okviru <strong>Server response</strong> kod je <code>200</code>. U <strong>Response body</strong> stoji JSON.</li>
+        </ol>
+        <div class="expected-output">
+            <strong>Response body</strong>
+            <pre><code>{
+  "poruka": "API radi",
+  "dokumentacija": "/docs"
+}</code></pre>
+        </div>
+        <p>Isti JSON vidite i ako u browseru otvorite <a href="http://127.0.0.1:8090/">http://127.0.0.1:8090/</a> bez <code>/docs</code>. Browser samo prikaže odgovor. Swagger uz to pokazuje kod i putanju.</p>
+        <p>Ispod Execute Swagger ispiše i <strong>Curl</strong> naredbu. To je isti zahtjev drugim alatom. Vi ćete ga ponoviti HTTPie-jem.</p>
+        <div class="checkpoint-box"><strong>Checkpoint.</strong> Code je 200 i u tijelu su ključevi <code>poruka</code> i <code>dokumentacija</code>. Ako je stranica prazna ili „site can’t be reached”, server u terminalu ne radi.</div>
+    </article>
+
+    <article class="step-card" id="korak-7">
+        <div class="step-header"><div class="step-number">7</div><h3>Pozovite istu rutu iz HTTPie</h3></div>
+        <p>Server u prvom terminalu ne dirajte. Otvorite drugi terminal u istom folderu (u panelu terminala ikona <strong>+</strong>, ili Terminal → New Terminal).</p>
+        <pre><code>.\.venv\Scripts\Activate.ps1
+http GET http://127.0.0.1:8090/</code></pre>
+        <p><code>http</code> postoji jer ste u koraku 3 instalirali <code>httpie</code> unutar <code>.venv</code>. Drugi terminal mora imati svoj <code>(.venv)</code>.</p>
+        <div class="expected-output">
+            <strong>Očekivani ispis</strong>
+            <pre><code>HTTP/1.1 200 OK
+content-type: application/json
+...
+
+{
+    "dokumentacija": "/docs",
+    "poruka": "API radi"
+}</code></pre>
+        </div>
+        <p>Redoslijed ključeva u ispisu može biti <code>poruka</code> pa <code>dokumentacija</code>. Oba su ispravna. Bitno je <code>200 OK</code> i te dvije vrijednosti.</p>
+        <div class="checkpoint-box"><strong>Checkpoint.</strong> Drugi terminal ispiše <code>HTTP/1.1 200 OK</code> i JSON. Prvi terminal i dalje drži uvicorn i nije se vratio na prompt.</div>
+    </article>
+
+    <article class="step-card" id="korak-8">
+        <div class="step-header"><div class="step-number">8</div><h3>Dodajte GET /api/zdravlje</h3></div>
+        <p>Drugi endpoint je isti kalup kao prvi. Ne dirate <code>home</code> i ne pravite novi fajl. Ispod funkcije <code>home</code> dodajte još jedan natpis i još jednu funkciju:</p>
+        <pre><code>@app.get("/api/zdravlje")
+def health():
+    """Status servisa. Ne cita listu biljeski."""
+    return {"status": "ok"}</code></pre>
+        <ul>
+            <li>Putanja je nova: <code>/api/zdravlje</code>. Stara <code>/</code> i dalje vodi na <code>home</code>.</li>
+            <li>Ime funkcije je <code>health</code>. U adresu ne ulazi. Možete je nazvati i <code>zdravlje</code>; bitna je putanja u <code>@app.get</code>.</li>
+            <li>Tekst u trostrukim navodnicima odmah ispod <code>def</code> je opis. FastAPI ga prepiše na Swagger, ispod imena rute. Nije obavezan.</li>
+            <li><code>return</code> je drugi rječnik. Ova funkcija ne gleda bilješke i ne zove <code>home</code>.</li>
+        </ul>
+        <p>Ako želite i treću adresu istim potezom, prije liste bilješki, zalijepite i ovo. Dalje je tutorial ne koristi. Gotovi <code>main.py</code> je nema. Služi da vidite da je svaki endpoint zasebna funkcija na istom <code>app</code>:</p>
+        <pre><code>@app.get("/api/pozdrav")
+def pozdrav():
+    return {"pozdrav": "Zdravo"}</code></pre>
+        <p>Sačuvajte. U terminalu servera sačekajte novi red <code>Application startup complete.</code> To je <code>--reload</code>: Uvicorn je pročitao fajl iznova. Ako piše <code>IndentationError</code> ili <code>SyntaxError</code>, nova ruta nije ušla — poravnajte <code>def</code> i <code>return</code> kao u primjeru.</p>
+        <p>U Swaggeru osvježite stranicu (<kbd>F5</kbd>). Pojavljuje se druga traka, <strong>GET /api/zdravlje</strong>. Try it out → Execute.</p>
+        <p>U drugom terminalu:</p>
+        <pre><code>http GET http://127.0.0.1:8090/api/zdravlje</code></pre>
+        <div class="expected-output">
+            <strong>Tijelo</strong>
+            <pre><code>{
+    "status": "ok"
+}</code></pre>
+        </div>
+        <p>Ova ruta ne gleda bilješke. Služi kao brza provjera „da li proces živi”. Docstring (tekst u trostrukim navodnicima) FastAPI prepiše u opis na Swaggeru. Pogledajte ga ispod imena rute.</p>
+        <div class="checkpoint-box"><strong>Checkpoint.</strong> I Swagger i HTTPie za <code>/api/zdravlje</code> vraćaju <code>200</code> i <code>"status": "ok"</code>. Stara adresa <code>/</code> i dalje radi. Ako ste dodali <code>/api/pozdrav</code>, <code>http GET http://127.0.0.1:8090/api/pozdrav</code> vraća <code>{"pozdrav": "Zdravo"}</code>.</div>
+    </article>
+
+    <article class="step-card" id="korak-9">
+        <div class="step-header"><div class="step-number">9</div><h3>Model i lista u memoriji</h3></div>
+        <p>Na vrh fajla, umjesto starog importa, stavite:</p>
+        <pre><code>from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field</code></pre>
+        <p><code>HTTPException</code> treba tek u sljedećem koraku. Uvoz sada, da se import ne mijenja dvaput.</p>
+        <p>Iznad <code>@app.get("/")</code> dodajte modele i početnu listu:</p>
+        <pre><code>class NoteCreate(BaseModel):
+    naslov: str = Field(min_length=1, examples=["Cas"])
+    tekst: str = Field(min_length=1, examples=["API radi"])
+
+
+class Note(NoteCreate):
+    id: int
+
+
+notes: list[Note] = [
+    Note(id=1, naslov="Prva bilješka", tekst="Dobrodošli u API"),
+]
+next_id = 2</code></pre>
+        <ul>
+            <li><code>NoteCreate</code> opisuje tijelo POST-a: klijent šalje <code>naslov</code> i <code>tekst</code>, ne šalje <code>id</code>.</li>
+            <li><code>Field(min_length=1)</code> odbija prazan string. <code>examples</code> Swagger upiše u primjer tijela.</li>
+            <li><code>Note</code> je isti sadržaj plus <code>id</code> koji dodjeljuje server.</li>
+            <li><code>notes</code> je lista. <code>next_id</code> je sljedeći slobodan broj, da se id-evi ne ponove.</li>
+        </ul>
+        <p>Ispod <code>health</code> dodajte čitanje cijele liste:</p>
+        <pre><code>@app.get("/api/biljeske")
+def list_notes():
+    """Sve biljeske koje su trenutno u memoriji."""
+    return notes</code></pre>
+        <p>Sačuvajte. Swagger (<kbd>F5</kbd>) dobija <strong>GET /api/biljeske</strong>. Execute, ili u terminalu:</p>
+        <pre><code>http GET http://127.0.0.1:8090/api/biljeske</code></pre>
+        <div class="expected-output">
+            <strong>Tijelo — jedna stavka, ona iz koda</strong>
+            <pre><code>[
+    {
+        "naslov": "Prva bilješka",
+        "tekst": "Dobrodošli u API",
+        "id": 1
+    }
+]</code></pre>
+        </div>
+        <div class="checkpoint-box"><strong>Checkpoint.</strong> Odgovor je JSON lista (uglaste zagrade) s tačno jednim objektom i <code>"id": 1</code>.</div>
+    </article>
+
+    <article class="step-card" id="korak-10">
+        <div class="step-header"><div class="step-number">10</div><h3>Jedna bilješka i greška 404</h3></div>
+        <p>Ispod <code>list_notes</code> dodajte:</p>
+        <pre><code>@app.get("/api/biljeske/{note_id}")
+def get_note(note_id: int):
+    """Jedna biljeska. Ako id ne postoji, odgovor je 404."""
+    for note in notes:
+        if note.id == note_id:
+            return note
+    raise HTTPException(status_code=404, detail="Bilješka nije pronađena")</code></pre>
+        <p>Ime u vitičastim zagradama, <code>note_id</code>, mora se poklapati s argumentom funkcije. FastAPI uzme dio putanje i pretvori ga u <code>int</code>. Ako neko pošalje <code>/api/biljeske/abc</code>, pretvaranje ne uspije i odgovor je 422, prije nego funkcija krene.</p>
+        <p>Sačuvajte, pa u drugom terminalu dvije naredbe:</p>
+        <pre><code>http GET http://127.0.0.1:8090/api/biljeske/1
+http GET http://127.0.0.1:8090/api/biljeske/99</code></pre>
+        <div class="expected-output">
+            <strong>Prva naredba — 200</strong>
+            <pre><code>{
+    "naslov": "Prva bilješka",
+    "tekst": "Dobrodošli u API",
+    "id": 1
+}</code></pre>
+            <strong>Druga naredba — 404</strong>
+            <pre><code>HTTP/1.1 404 Not Found
+
+{
+    "detail": "Bilješka nije pronađena"
+}</code></pre>
+        </div>
+        <p>U Swaggeru ista ruta ima polje <strong>note_id</strong>. Try it out, upišite <code>1</code>, Execute. Ponovite s <code>99</code> i pročitajte kod 404. Petlja u funkciji ne baca Python izuzetak koji ruši server: <code>HTTPException</code> postaje normalan HTTP odgovor.</p>
+        <div class="checkpoint-box"><strong>Checkpoint.</strong> <code>/api/biljeske/1</code> je 200, <code>/api/biljeske/99</code> je 404 s tačnim tekstom <code>Bilješka nije pronađena</code>. Server u prvom terminalu i dalje radi.</div>
+    </article>
+
+    <article class="step-card" id="korak-11">
+        <div class="step-header"><div class="step-number">11</div><h3>POST nove bilješke</h3></div>
+        <p>Na kraj <code>main.py</code> dodajte:</p>
+        <pre><code>@app.post("/api/biljeske", status_code=201)
+def create_note(payload: NoteCreate):
+    """Nova biljeska. FastAPI odbija tijelo bez naslov ili tekst (status 422)."""
+    global next_id
+    note = Note(id=next_id, naslov=payload.naslov, tekst=payload.tekst)
+    next_id += 1
+    notes.append(note)
+    return note</code></pre>
+        <ul>
+            <li><code>status_code=201</code> mijenja uspjeh iz 200 u „stvoreno”.</li>
+            <li>Argument <code>payload: NoteCreate</code> znači: pročitaj JSON tijelo i provjeri polja. Ako ne valja, funkcija se ne pozove, odgovor je 422.</li>
+            <li><code>global next_id</code> treba jer funkcija mijenja broj iz vanjskog opsega. Listu <code>notes</code> mijenjate metodom <code>append</code>, zato za nju <code>global</code> ne treba.</li>
+        </ul>
+        <h4>U Swaggeru</h4>
+        <ol>
+            <li>Osvježite <code>/docs</code>.</li>
+            <li>Otvorite zelenu traku <strong>POST /api/biljeske</strong>.</li>
+            <li>Try it out.</li>
+            <li>U Request body treba stajati primjer. Ako je prazan, upišite:</li>
+        </ol>
+        <pre><code>{
+  "naslov": "Cas",
+  "tekst": "API radi"
+}</code></pre>
+        <ol start="5">
+            <li>Execute.</li>
+            <li>Code je <strong>201</strong>. U tijelu je ista bilješka s <code>"id": 2</code>.</li>
+            <li>Otvorite <strong>GET /api/biljeske</strong> → Try it out → Execute. Lista sada ima dvije stavke.</li>
+        </ol>
+        <h4>U HTTPie</h4>
+        <p>HTTPie prima polja kao <code>ime=vrijednost</code> i sam pravi JSON. Tako u PowerShellu ne slažete navodnike unutar navodnika.</p>
+        <pre><code>http POST http://127.0.0.1:8090/api/biljeske naslov="Cas" tekst="API radi"</code></pre>
+        <div class="expected-output">
+            <strong>Očekivano — 201 i id veći od prethodnog</strong>
+            <pre><code>HTTP/1.1 201 Created
+
+{
+    "naslov": "Cas",
+    "tekst": "API radi",
+    "id": 2
+}</code></pre>
+        </div>
+        <p>Ako ste POST već poslali iz Swaggera, sljedeći id je 3. To je u redu: <code>next_id</code> raste u tom procesu.</p>
+        <p>Provjera lošeg tijela — namjerno izostavite <code>tekst</code>:</p>
+        <pre><code>http POST http://127.0.0.1:8090/api/biljeske naslov="Samo naslov"</code></pre>
+        <div class="expected-output">
+            <strong>Očekivano — 422</strong>. U tijelu je <code>"type": "missing"</code> i lokacija polja <code>tekst</code>. Lista se nije promijenila. Ponovo <code>http GET http://127.0.0.1:8090/api/biljeske</code> i uvjerite se da nema stavke „Samo naslov”.
+        </div>
+        <div class="checkpoint-box"><strong>Checkpoint.</strong> Ispravan POST vraća 201 i novi <code>id</code>. GET lista pokazuje i početnu i novu bilješku. POST bez <code>tekst</code> vraća 422.</div>
+    </article>
+
+    <article class="step-card" id="korak-12">
+        <div class="step-header"><div class="step-number">12</div><h3>Ugasite server i vidite da lista nestane</h3></div>
+        <ol>
+            <li>Kliknite u terminal u kojem radi uvicorn.</li>
+            <li>Pritisnite <kbd>Ctrl</kbd>+<kbd>C</kbd>. Prompt se vrati, s <code>(.venv)</code>.</li>
+            <li>U drugom terminalu ponovite <code>http GET http://127.0.0.1:8090/api/biljeske</code>.</li>
+        </ol>
+        <div class="expected-output">
+            <strong>Očekivano.</strong> HTTPie ne dobije JSON. Ispiše grešku veze (connection refused / failed to connect). Nema koga da sluša na portu 8090.
+        </div>
+        <p>Ponovo upalite server istom naredbom:</p>
+        <pre><code>python -m uvicorn main:app --reload --port 8090</code></pre>
+        <p>Pa opet:</p>
+        <pre><code>http GET http://127.0.0.1:8090/api/biljeske</code></pre>
+        <div class="expected-output">
+            <strong>Očekivano.</strong> Opet samo početna bilješka s <code>id</code> 1. „Cas” je nestao. Nije upisan u fajl. Živio je u memoriji procesa koji ste ugasili.
+        </div>
+        <div class="checkpoint-box"><strong>Checkpoint.</strong> Poslije restarta lista ima jednu stavku, onu koja je napisana u <code>main.py</code>. Sljedeći korak mijenja poruku bez izmjene te liste: vrijednost dolazi iz <code>.env</code>.</div>
+    </article>
+
+    <article class="step-card" id="korak-13">
+        <div class="step-header"><div class="step-number">13</div><h3>Poruka iz environment varijable</h3></div>
+        <p>U folderu već stoji <code>.env.example</code>. To je sablon. Napravite svoj <code>.env</code> kopijom (PowerShell, isti folder):</p>
+        <pre><code>Copy-Item .env.example .env</code></pre>
+        <p>Otvorite <code>.env</code>. Tri linije, bez navodnika i bez razmaka oko <code>=</code>:</p>
+        <pre><code>APP_NASLOV=Predvjezba — Python API
+POCETNA_PORUKA=API radi
+PORT=8090</code></pre>
+        <p>Na vrh <code>main.py</code>, prije <code>from fastapi import FastAPI</code>, stavite čitanje. Ako ste u koraku 9 već dodali import FastAPI-ja, dopunite importe ovako i odmah ispod njih pozovite <code>load_dotenv()</code>:</p>
+        <pre><code>import os
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+load_dotenv()
+
+app_title = os.getenv("APP_NASLOV", "Predvjezba — Python API")
+welcome_message = os.getenv("POCETNA_PORUKA", "API radi")
+port = int(os.getenv("PORT", "8090"))</code></pre>
+        <p><code>load_dotenv</code> dolazi iz paketa <code>python-dotenv</code>. <code>os.getenv</code> je iz ugrađenog modula <code>os</code>. Rezerva u drugom argumentu vrijedi ako linije u <code>.env</code> nema.</p>
+        <p>Naslov aplikacije više nije fiksni string. Zamijenite poziv:</p>
+        <pre><code>app = FastAPI(
+    title=app_title,
+    description="Jednostavan API biljeski. Biblioteka je FastAPI, modul se zove main.",
+    version="1.0.0",
+)</code></pre>
+        <p>Funkciju <code>home</code> zamijenite ovom. Polje <code>modul</code> pokazuje ime pod kojim je fajl uvezen — kad server pali Uvicorn, to je <code>main</code>:</p>
+        <pre><code>@app.get("/")
+def home():
+    """Kratka provjera. poruka dolazi iz varijable POCETNA_PORUKA."""
+    return {
+        "poruka": welcome_message,
+        "dokumentacija": "/docs",
+        "biblioteka": "fastapi",
+        "modul": __name__,
+    }</code></pre>
+        <p>Nova ruta, odmah ispod <code>home</code>, da u Swaggeru vidite sve tri vrijednosti odjednom:</p>
+        <pre><code>@app.get("/api/podesavanja")
+def settings():
+    """Vrijednosti procitane iz environmenta u trenutku pokretanja."""
+    return {
+        "app_naslov": app_title,
+        "pocetna_poruka": welcome_message,
+        "port": port,
+    }</code></pre>
+        <p>Na kraj fajla, ispod <code>create_note</code>, dodajte ulaz za direktno pokretanje. Ovo nije funkcija <code>main</code>. Uslov kaže: radi ovo samo ako je fajl pokrenut kao program.</p>
+        <pre><code>if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="127.0.0.1", port=port, reload=True)</code></pre>
+        <p>Sačuvajte <code>main.py</code>. U terminalu servera sačekajte <code>Application startup complete</code>. Izmjena <code>.py</code> pokrene reload. Zatim u drugom terminalu:</p>
+        <pre><code>http GET http://127.0.0.1:8090/
+http GET http://127.0.0.1:8090/api/podesavanja</code></pre>
+        <div class="expected-output">
+            <strong>GET /</strong>
+            <pre><code>{
+    "poruka": "API radi",
+    "dokumentacija": "/docs",
+    "biblioteka": "fastapi",
+    "modul": "main"
+}</code></pre>
+            <strong>GET /api/podesavanja</strong>
+            <pre><code>{
+    "app_naslov": "Predvjezba — Python API",
+    "pocetna_poruka": "API radi",
+    "port": 8090
+}</code></pre>
+        </div>
+        <p><code>"biblioteka": "fastapi"</code> je ime paketa iz importa, upisano u odgovor da ga vidite pored koda. <code>"modul": "main"</code> je ime fajla bez nastavka.</p>
+        <h4>Promijenite samo .env</h4>
+        <ol>
+            <li>U <code>.env</code> stavite <code>POCETNA_PORUKA=Poruka iz env fajla</code>. Sačuvajte. <code>main.py</code> ne dirajte.</li>
+            <li>U terminalu servera <kbd>Ctrl</kbd>+<kbd>C</kbd>, pa opet <code>python -m uvicorn main:app --reload --port 8090</code>. Reload sam ne vidi <code>.env</code>.</li>
+            <li><code>http GET http://127.0.0.1:8090/</code> sada ima <code>"poruka": "Poruka iz env fajla"</code>.</li>
+            <li>Osvježite <code>/docs</code>. Naslov stranice i dalje prati <code>APP_NASLOV</code>. Promijenite tu liniju, restartujte, i naslov na Swaggeru se promijeni.</li>
+        </ol>
+        <h4>Ista varijabla iz terminala, bez izmjene fajla</h4>
+        <p>U terminalu u kojem ćete pokrenuti server (ne u onom gdje zovete <code>http</code>):</p>
+        <pre><code>$env:POCETNA_PORUKA = "Samo u ovom terminalu"
+python -m uvicorn main:app --reload --port 8090</code></pre>
+        <p><code>load_dotenv()</code> ne prepisuje varijablu koja već postoji u procesu. Zato pobjedi tekst iz terminala, iako u <code>.env</code> piše nešto drugo. <code>GET /</code> vraća <code>Samo u ovom terminalu</code>.</p>
+        <p>Kad završite pokus, ugasite server i uklonite varijablu iz tog prozora, inače ostaje dok ga ne zatvorite:</p>
+        <pre><code>Remove-Item Env:POCETNA_PORUKA</code></pre>
+        <div class="checkpoint-box"><strong>Checkpoint.</strong> <code>GET /api/podesavanja</code> vraća 200 i tri polja. Poslije izmjene <code>POCETNA_PORUKA</code> i restarta, <code>GET /</code> pokazuje novi tekst, a <code>main.py</code> je ostao isti. <code>modul</code> je <code>main</code>.</div>
+    </article>
+
+    <h2 id="kod">Gotov main.py, blok po blok</h2>
+    <p>Ovo je cijeli fajl kakav treba da izgleda poslije koraka 13. Ako ste kucali redom, sadržaj je isti. <code>main_rijesenje.py</code> možete uporediti s ovim.</p>
+    <pre><code>import os
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+load_dotenv()
+
+app_title = os.getenv("APP_NASLOV", "Predvjezba — Python API")
+welcome_message = os.getenv("POCETNA_PORUKA", "API radi")
+port = int(os.getenv("PORT", "8090"))
+
+app = FastAPI(
+    title=app_title,
+    description="Jednostavan API biljeski. Biblioteka je FastAPI, modul se zove main.",
+    version="1.0.0",
+)
+
+class NoteCreate(BaseModel):
+    naslov: str = Field(min_length=1, examples=["Cas"])
+    tekst: str = Field(min_length=1, examples=["API radi"])
+
+class Note(NoteCreate):
+    id: int
+
+notes: list[Note] = [
+    Note(id=1, naslov="Prva bilješka", tekst="Dobrodošli u API"),
+]
+next_id = 2
+
+@app.get("/")
+def home():
+    return {
+        "poruka": welcome_message,
+        "dokumentacija": "/docs",
+        "biblioteka": "fastapi",
+        "modul": __name__,
+    }
+
+@app.get("/api/podesavanja")
+def settings():
+    return {
+        "app_naslov": app_title,
+        "pocetna_poruka": welcome_message,
+        "port": port,
+    }
+
+@app.get("/api/zdravlje")
+def health():
+    return {"status": "ok"}
+
+@app.get("/api/biljeske")
+def list_notes():
+    return notes
+
+@app.get("/api/biljeske/{note_id}")
+def get_note(note_id: int):
+    for note in notes:
+        if note.id == note_id:
+            return note
+    raise HTTPException(status_code=404, detail="Bilješka nije pronađena")
+
+@app.post("/api/biljeske", status_code=201)
+def create_note(payload: NoteCreate):
+    global next_id
+    note = Note(id=next_id, naslov=payload.naslov, tekst=payload.tekst)
+    next_id += 1
+    notes.append(note)
+    return note
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="127.0.0.1", port=port, reload=True)</code></pre>
+
+    <h3>Import i biblioteke</h3>
+    <p><code>fastapi</code> je biblioteka API-ja: klasa <code>FastAPI</code> i <code>HTTPException</code> za 404. <code>pydantic</code> daje <code>BaseModel</code> i <code>Field</code>; stiže uz FastAPI pa nije zasebna linija u <code>requirements.txt</code>. <code>dotenv.load_dotenv</code> je iz paketa <code>python-dotenv</code>. <code>os</code> je ugrađen — njime se environment čita, ne učitava fajl. <code>uvicorn</code> se uvozi tek u posljednjem bloku, jer je potreban samo kad fajl sami pokrenete.</p>
+
+    <h3>load_dotenv i os.getenv</h3>
+    <p><code>load_dotenv()</code> traži <code>.env</code> u trenutnom folderu terminala. Zato server palite iz <code>predvjezba-python-api</code>, ne iz korijena kursa. <code>os.getenv</code> vraća string. <code>int(...)</code> od <code>PORT</code> pravi broj. Ako u fajlu piše <code>PORT=abc</code>, učitavanje modula padne — to je namjerno vidljivo, port mora biti broj.</p>
+
+    <h3>__name__ i if __name__</h3>
+    <p>U odgovoru <code>GET /</code> polje <code>modul</code> ispisuje <code>__name__</code>. Preko naredbe <code>uvicorn main:app</code> tu stoji <code>main</code>: ime modula, isto kao fajl. Blok <code>if __name__ == "__main__"</code> tada se ne izvrši. Izvrši se samo za <code>python main.py</code>, i tada Uvicorn sluša na <code>port</code> iz environmenta. String <code>"main:app"</code> u <code>uvicorn.run</code> i dalje znači fajl <code>main.py</code> i varijablu <code>app</code>.</p>
+
+    <h3>FastAPI(...)</h3>
+    <p><code>title</code> više nije fiksni tekst: to je <code>app_title</code>, pročitan iz <code>APP_NASLOV</code>. <code>description</code> i <code>version</code> i dalje stoje u kodu. Sva tri se pojave na vrhu <code>/docs</code> i ne mijenjaju rute.</p>
+
+    <h3>NoteCreate i Note</h3>
+    <p>Dva modela dijele polja jer <code>Note</code> nasljeđuje <code>NoteCreate</code> i dodaje <code>id</code>. POST prima <code>NoteCreate</code>, tako klijent ne može sam sebi dodijeliti id. Odgovor je <code>Note</code>, s id-em koji je dodijelio server.</p>
+
+    <h3>notes i next_id</h3>
+    <p>Lista se pravi jednom, kad se modul učita. <code>--reload</code> učitava modul iznova pri svakom snimanju, pa se i lista vrati na početnu bilješku. Zato vježbajte POST, pa tek onda mijenjajte kod, inače će vam testni podaci nestati pri snimanju.</p>
+
+    <h3>Dekoratori</h3>
+    <p><code>@app.get</code> i <code>@app.post</code> registruju funkciju. Putanja je string. Redoslijed funkcija u fajlu nije redoslijed na Swaggeru: Swagger složi rute po putanji. Bitno je da <code>/api/biljeske/{note_id}</code> ne „pojede” druge adrese — <code>/api/biljeske</code> i <code>/api/biljeske/1</code> su različite putanje.</p>
+
+    <h3>get_note</h3>
+    <p>Petlja poredi <code>note.id</code> s brojem iz putanje. Prvi pogodak se vraća odmah. Ako petlja završi bez pogotka, <code>raise HTTPException</code> prekine funkciju i FastAPI pošalje 404. <code>detail</code> postaje JSON ključ <code>detail</code>.</p>
+
+    <h3>create_note</h3>
+    <p>Novi objekat dobije trenutni <code>next_id</code>, brojač se uveća, objekat ide na kraj liste, funkcija ga vrati. Klijent vidi 201 i pun objekat, uključujući id koji treba za sljedeći GET.</p>
+
+    <h3>Mapa poziva</h3>
+    <table>
+        <thead>
+            <tr><th>Naredba</th><th>Funkcija</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>http GET http://127.0.0.1:8090/</code></td><td><code>home</code></td><td>200, poruka iz <code>POCETNA_PORUKA</code></td></tr>
+            <tr><td><code>http GET http://127.0.0.1:8090/api/podesavanja</code></td><td><code>settings</code></td><td>200, tri vrijednosti iz environmenta</td></tr>
+            <tr><td><code>http GET http://127.0.0.1:8090/api/zdravlje</code></td><td><code>health</code></td><td>200</td></tr>
+            <tr><td><code>http GET http://127.0.0.1:8090/api/biljeske</code></td><td><code>list_notes</code></td><td>200</td></tr>
+            <tr><td><code>http GET http://127.0.0.1:8090/api/biljeske/1</code></td><td><code>get_note</code></td><td>200 ili 404</td></tr>
+            <tr><td><code>http POST http://127.0.0.1:8090/api/biljeske naslov="Cas" tekst="API radi"</code></td><td><code>create_note</code></td><td>201 ili 422</td></tr>
+        </tbody>
+    </table>
+
+    <h2 id="troubleshooting">Kad nešto ne radi</h2>
+
+    <h3 id="problem-port">1. Address already in use</h3>
+    <p>Port 8090 drži prethodni uvicorn koji niste ugasili, ili drugi prozor. Kliknite u onaj terminal i <kbd>Ctrl</kbd>+<kbd>C</kbd>. Ako ne znate koji je prozor, u novom PowerShellu:</p>
+    <pre><code>netstat -ano | findstr :8090</code></pre>
+    <p>Zadnja kolona je PID. Ugaste taj proces samo ako prepoznate da je vaš uvicorn:</p>
+    <pre><code>taskkill /PID 12345 /F</code></pre>
+    <p>Zamijenite <code>12345</code> brojem iz <code>netstat</code>. Zatim ponovo <code>python -m uvicorn main:app --reload --port 8090</code>.</p>
+
+    <h3>2. Prompt nema (.venv)</h3>
+    <p>Paketi i naredba <code>http</code> su unutar okruženja. U svakom novom terminalu, iz foldera projekta:</p>
+    <pre><code>.\.venv\Scripts\Activate.ps1</code></pre>
+    <p>Server koji ste pokrenuli prije aktivacije vidi sistemski Python i javi <code>ModuleNotFoundError</code>. Ugasite ga i pokrenite ga iz aktiviranog okruženja.</p>
+
+    <h3>3. http nije prepoznat</h3>
+    <p>Poruka je oblika <code>The term 'http' is not recognized</code>. Okruženje nije aktivno, ili <code>pip install</code> nije prošao. Provjera:</p>
+    <pre><code>.\.venv\Scripts\Activate.ps1
+python -m pip show httpie</code></pre>
+    <p>Ako paketa nema, ponovite <code>python -m pip install -r requirements.txt</code>. Naredba i dalje može da se pozove punom putanjom, iz istog foldera:</p>
+    <pre><code>.\.venv\Scripts\http.exe GET http://127.0.0.1:8090/api/zdravlje</code></pre>
+
+    <h3>4. ModuleNotFoundError: fastapi</h3>
+    <p>Uvicorn je krenuo Pythonom koji nema FastAPI. Prompt pri pokretanju mora imati <code>(.venv)</code>. Instalacija:</p>
+    <pre><code>.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m uvicorn main:app --reload --port 8090</code></pre>
+    <p>Ne miješajte <code>py -m uvicorn</code> i <code>python -m uvicorn</code> ako na računaru postoje dva Pythona. Držite se <code>python</code> iz aktiviranog venv-a.</p>
+
+    <h3>5. 422 na POST</h3>
+    <p>Tijelo nije ono što model traži. Česti uzroci:</p>
+    <ul>
+        <li>poslan je samo <code>naslov</code>, bez <code>tekst</code></li>
+        <li>ime polja je <code>title</code> umjesto <code>naslov</code> — model gleda bošanska imena polja</li>
+        <li>string je prazan (<code>min_length=1</code>)</li>
+        <li>u Swaggeru ste ostavili komentar ili zarez viška, pa JSON nije ispravan — tada je odgovor često 422 s <code>json_invalid</code></li>
+    </ul>
+    <p>Ispravna naredba:</p>
+    <pre><code>http POST http://127.0.0.1:8090/api/biljeske naslov="Cas" tekst="API radi"</code></pre>
+
+    <h3>6. Skripta Activate.ps1 je zabranjena</h3>
+    <p>Tekst sadrži <code>running scripts is disabled</code>. Za taj prozor:</p>
+    <pre><code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1</code></pre>
+    <p><code>-Scope Process</code> ne mijenja politiku za cijeli računar. Vrijedi dok ne zatvorite terminal.</p>
+
+    <h3>7. Promijenio sam .env, a GET / i dalje vraća staru poruku</h3>
+    <p><code>load_dotenv()</code> radi u trenutku učitavanja modula. <code>--reload</code> ne prati <code>.env</code>. Ugasite server (<kbd>Ctrl</kbd>+<kbd>C</kbd>) i pokrenite ga iz foldera u kojem taj <code>.env</code> stoji. Ako ste u istom prozoru ranije uradili <code>$env:POCETNA_PORUKA = "..."</code>, ta vrijednost procesa pobjedi fajl. Uklonite je s <code>Remove-Item Env:POCETNA_PORUKA</code> i tek onda palite server.</p>
+
+    <h3>8. ModuleNotFoundError: dotenv</h3>
+    <p>Paket <code>python-dotenv</code> nije u venv-u. Import je <code>from dotenv import load_dotenv</code> — ime paketa i ime modula nisu ista riječ. Instalacija:</p>
+    <pre><code>.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt</code></pre>
+
+    <h3>9. Swagger pokazuje staru rutu</h3>
+    <p>Stranica <code>/docs</code> se ne osvježi sama. Poslije snimanja <code>main.py</code> sačekajte <code>Application startup complete</code> u terminalu servera, zatim <kbd>F5</kbd> u browseru. Ako u terminalu piše <code>SyntaxError</code>, reload nije uspio i radi stari proces ili nijedan — pročitajte broj linije, ispravite, sačuvajte.</p>
+
+    <h2 id="vjezbe">Vježbe</h2>
+    <p>Osnovni <code>main.py</code> nema ove rute. Vi ih dodajete. Predavač na vašem fajlu vidi razliku u odnosu na početnu verziju. Rješenje je ispod zadatka da možete nastaviti ako zapnete. Prije čitanja rješenja pokušajte sami, pa provjerite i Swaggerom i HTTPie-jem.</p>
+
+    <div class="exercise-box">
+        <h3>Vježba A — DELETE /api/biljeske/{id}</h3>
+        <p>Obrišite jednu bilješku. Ako id postoji, vratite obrisani objekat i status 200. Ako ne postoji, 404 s istim tekstom kao GET.</p>
+        <ol>
+            <li>Dodajte funkciju s dekoratorom <code>@app.delete("/api/biljeske/{note_id}")</code>.</li>
+            <li>Argument je <code>note_id: int</code>, isti obrazac kao <code>get_note</code>.</li>
+            <li>Prođite listu s <code>enumerate</code> da imate i indeks.</li>
+            <li>Kad id odgovara, izbacite stavku s <code>notes.pop(index)</code> i vratite je.</li>
+            <li>Ako petlja završi bez pogotka, <code>raise HTTPException(status_code=404, detail="Bilješka nije pronađena")</code>.</li>
+            <li>Sačuvajte, pričekajte reload, osvježite <code>/docs</code>. Crvena traka DELETE treba da se pojavi.</li>
+            <li>HTTPie: prvo POST da imate šta brisati, zatim DELETE tog id-a, zatim GET liste.</li>
+        </ol>
+        <pre><code>http POST http://127.0.0.1:8090/api/biljeske naslov="Privremena" tekst="Za brisanje"
+http DELETE http://127.0.0.1:8090/api/biljeske/2
+http GET http://127.0.0.1:8090/api/biljeske</code></pre>
+        <p>Id u DELETE stavite onaj koji je POST vratio. Poslije brisanja te stavke nema u listi. DELETE na isti id drugi put vraća 404.</p>
+        <h4>Rješenje</h4>
+        <pre><code>@app.delete("/api/biljeske/{note_id}")
+def delete_note(note_id: int):
+    """Obrisi biljesku. 404 ako id ne postoji."""
+    for index, note in enumerate(notes):
+        if note.id == note_id:
+            return notes.pop(index)
+    raise HTTPException(status_code=404, detail="Bilješka nije pronađena")</code></pre>
+        <p><code>pop</code> mijenja postojeću listu, zato <code>global notes</code> ne treba. <code>next_id</code> se ne smanjuje: obrisani broj se ne ponavlja. To je jednostavnije nego popunjavati rupe.</p>
+    </div>
+
+    <div class="exercise-box">
+        <h3>Vježba B — filter GET /api/biljeske?q=</h3>
+        <p>Ako u adresi nema <code>q</code>, vratite cijelu listu kao do sada. Ako ima, vratite bilješke čiji naslov ili tekst sadrži taj tekst, bez obzira na velika i mala slova.</p>
+        <ol>
+            <li>Ne pravite drugu rutu. Promijenite postojeću <code>list_notes</code>.</li>
+            <li>Dodajte argument <code>q: str | None = None</code>. FastAPI query parametar čita iz dijela iza <code>?</code>.</li>
+            <li>Ako je <code>q</code> prazan ili <code>None</code>, vratite <code>notes</code>.</li>
+            <li>Inače spustite <code>q</code>, naslov i tekst na mala slova (<code>casefold</code>) i zadržite stavku ako je tekst unutar naslova ili unutar teksta.</li>
+            <li>U Swaggeru se na GET /api/biljeske pojavi polje <code>q</code>. Try it out, upišite <code>prva</code>, Execute. Treba ostati početna bilješka.</li>
+            <li>HTTPie: <code>http GET http://127.0.0.1:8090/api/biljeske q==prva</code></li>
+        </ol>
+        <p>Dva znaka jednakosti, <code>q==prva</code>, u HTTPie znače query parametar. Jedan znak jednakosti, kao kod POST-a, znači polje u JSON tijelu. GET nema tijelo.</p>
+        <div class="expected-output">
+            <strong>q==prva</strong> vraća listu u kojoj je bar „Prva bilješka”. <strong>q==nema-ovog-teksta</strong> vraća <code>[]</code> i status 200. Prazan rezultat nije 404: ruta postoji, samo nema pogodaka.
+        </div>
+        <h4>Rješenje</h4>
+        <p>Zamijenite staru <code>list_notes</code> ovom. Ostale funkcije ne dirajte.</p>
+        <pre><code>@app.get("/api/biljeske")
+def list_notes(q: str | None = None):
+    """Sve biljeske, ili one koje sadrze q u naslovu ili tekstu."""
+    if not q:
+        return notes
+    needle = q.casefold()
+    return [
+        note for note in notes
+        if needle in note.naslov.casefold() or needle in note.tekst.casefold()
+    ]</code></pre>
+        <pre><code>http GET http://127.0.0.1:8090/api/biljeske q==prva
+http GET http://127.0.0.1:8090/api/biljeske q==nema-ovog-teksta</code></pre>
+    </div>
+
+    <h2 id="pojmovnik">Pojmovnik</h2>
+    <table>
+        <thead>
+            <tr><th>Pojam</th><th>U ovoj vježbi</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><code>import</code></td><td>Uvede tuđe ime u fajl. <code>from fastapi import FastAPI</code> omogući liniju <code>FastAPI(...)</code>. Bez importa Python javi <code>NameError</code>.</td></tr>
+            <tr><td><code>def</code></td><td>Definicija funkcije. Ne pokreće je. Pokrene je Uvicorn kad stigne zahtjev na putanju iz <code>@app.get</code>.</td></tr>
+            <tr><td>Endpoint</td><td>Jedna ruta: dekorator, funkcija, <code>return</code>. Druga adresa = još jedan takav blok ispod, na istom <code>app</code>.</td></tr>
+            <tr><td>Dekorator</td><td>Linija s <code>@</code> odmah iznad <code>def</code>. <code>@app.get("/putanja")</code> zakači funkciju na GET te putanje.</td></tr>
+            <tr><td>API</td><td>Dogovor kako drugi program traži podatak. Ovdje: HTTP metoda + putanja + JSON.</td></tr>
+            <tr><td>Endpoint</td><td>Jedna ruta, na primjer <code>GET /api/biljeske/1</code>, vezana za jednu funkciju.</td></tr>
+            <tr><td>JSON</td><td>Tekst kojim putuju objekti i liste. FastAPI ga pravi iz rječnika i Pydantic modela.</td></tr>
+            <tr><td>FastAPI</td><td>Biblioteka koja vezuje funkcije za HTTP i pravi <code>/docs</code>. U kodu: <code>from fastapi import FastAPI</code>.</td></tr>
+            <tr><td>Uvicorn</td><td>Server koji drži proces budnim. Naredba <code>python -m uvicorn main:app</code>. Nije biblioteka kojom pišete rute.</td></tr>
+            <tr><td><code>main:app</code></td><td>Modul <code>main</code> (fajl <code>main.py</code>) i varijabla <code>app</code>. Nije poziv funkcije <code>main()</code>.</td></tr>
+            <tr><td><code>__name__</code></td><td><code>"__main__"</code> kad pokrenete <code>python main.py</code>. <code>"main"</code> kad fajl uveze Uvicorn.</td></tr>
+            <tr><td>Environment varijabla</td><td>Par ime–vrijednost u procesu. Čita je <code>os.getenv</code>. Fajl <code>.env</code> je samo jedan način da se taj par postavi.</td></tr>
+            <tr><td><code>.env</code></td><td>Lokalni fajl, nije u gitu. <code>load_dotenv()</code> iz paketa <code>python-dotenv</code> prepiše ga u proces pri pokretanju.</td></tr>
+            <tr><td><code>.env.example</code></td><td>Sablon istih imena, bez tajni. Njega repozitorij smije sadržavati. Kopija: <code>Copy-Item .env.example .env</code>.</td></tr>
+            <tr><td>Swagger</td><td>Stranica <code>/docs</code>. Spisak ruta i dugme Try it out. Ne pišete je ručno.</td></tr>
+            <tr><td>HTTPie</td><td>Konzolni klijent. Naredba <code>http</code> pošalje zahtjev i ispiše status i tijelo.</td></tr>
+            <tr><td>Pydantic</td><td><code>BaseModel</code> koji provjeri tijelo prije nego vaša funkcija krene. Loše tijelo → 422.</td></tr>
+            <tr><td>Status kod</td><td>Broj u prvom redu odgovora: 200 pročitano, 201 stvoreno, 404 nema resursa, 422 tijelo ne valja.</td></tr>
+            <tr><td>venv</td><td>Folder <code>.venv</code> s vlastitim Pythonom i paketima. Aktivacija u PowerShellu: <code>.\.venv\Scripts\Activate.ps1</code>.</td></tr>
+            <tr><td>127.0.0.1</td><td>Ovaj računar. Server nije vidljiv ostatku mreže samo zato što ste ga otvorili u svom browseru.</td></tr>
+            <tr><td>Reload</td><td><code>--reload</code> gleda <code>main.py</code>. Snimanje restartuje proces i vraća listu <code>notes</code> na početnu bilješku.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="info-box">
+        <strong>Šta slijedi na kursu.</strong> Isti obrazac — <code>FastAPI</code>, <code>uvicorn</code>, <code>/docs</code> — ponavlja se od Poglavlja 1. Tamo funkcija iza rute zove jezički model. Ovdje funkcija samo čita i dopisuje listu, da HTTP bude vidljiv prije toga.
+    </div>
+</main>
+<footer>
+    Predvježba — Python API · port 8090 · <a href="../../docs/index.html">nazad na sadržaj kursa</a>
+</footer>
+</body>
+</html>

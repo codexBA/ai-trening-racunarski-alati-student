@@ -40,6 +40,7 @@ def get_llm_client():
 
 
 PERSONE = {
+    
     "djed": {
         "ime": "Mrgodni Djed",
         "opis": "Mrgodni djed koji na sve gleda skeptično",
@@ -142,9 +143,9 @@ async def chat(req: ChatRequest):
 # Opcija 2: Pokretanje servera komandom `python main.py`.
 # Odkomentarišite blok ispod kada želite demonstrirati ovu opciju studentima.
 #
-# if __name__ == "__main__":
-#     import uvicorn
-#
-#     port = int(os.getenv("APP_PORT", "8017"))
-#     uvicorn.run("main:app", host="127.0.0.1", port=port, reload=True)
+if __name__ == "__main__":
+    import uvicorn
+
+    port = int(os.getenv("APP_PORT", "8017"))
+    uvicorn.run("main:app", host="127.0.0.1", port=port, reload=True)
 

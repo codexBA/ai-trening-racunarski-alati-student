@@ -1,0 +1,11 @@
+version: '3.9'
+services:
+  mini-adresar:
+    build: .
+    container_name: ai-trening-mini-adresar
+    ports:
+      - "8019:8019"
+    env_file:
+      - .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

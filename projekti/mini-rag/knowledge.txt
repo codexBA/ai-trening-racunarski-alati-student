@@ -1,0 +1,14 @@
+# Svaki prazan red pocinje novi zapis u vektorskoj bazi.
+# Poslije izmjene ponovo pokrenite server.
+
+Mostar je grad u Hercegovini. Stari most je kamena konstrukcija i UNESCO spomenik iz 1566. godine.
+
+Sarajevo je glavni grad Bosne i Hercegovine. Bascarsija je stari dio Sarajeva.
+
+Jahorina je planina pored Sarajeva. Na Jahorini je skijanje i zimski sport.
+
+Neretva je rijeka. Neretva tece kroz Mostar.
+
+Banja Luka je grad na rijeci Vrbas. Vrbas je poznat po splavarenju.
+
+Konjic je grad na Neretvi. U Konjicu se pravi drvena stolica.

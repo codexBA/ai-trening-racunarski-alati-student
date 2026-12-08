@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Asocijacije</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --primary: #3b82f6;
+            --accent: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --border: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 20px;
+        }
+        h1 { font-size: 2.4em; margin-bottom: 6px; font-weight: 800; letter-spacing: -0.02em; }
+        .subtitle { color: var(--text-dim); margin-bottom: 25px; font-size: 1.05em; text-align: center; }
+
+        .game {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 28px;
+            width: 100%;
+            max-width: 900px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+        }
+
+        /* ---------- Theme selector ---------- */
+        .section-label {
+            font-size: 0.85em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .theme-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .theme-btn {
+            padding: 10px 20px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: rgba(0,0,0,0.2);
+            color: var(--text-dim);
+            cursor: pointer;
+            font-size: 0.95em;
+            font-family: inherit;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .theme-btn:hover { border-color: var(--primary); color: var(--text); }
+        .theme-btn.active {
+            background: rgba(59,130,246,0.2);
+            border-color: var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* ---------- Score bar ---------- */
+        .score-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 12px 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .score-bar span { font-size: 1em; }
+        .score-value { color: var(--accent); font-weight: 700; font-size: 1.3em; }
+        .reveals-value { color: var(--warning); font-weight: 700; }
+
+        /* ---------- Game board ---------- */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .group-col {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .group-header {
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.3em;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(59,130,246,0.15);
+            color: var(--primary);
+            border: 1px solid rgba(59,130,246,0.3);
+            transition: all 0.3s;
+        }
+        .group-header.solved {
+            background: rgba(16,185,129,0.2);
+            color: var(--accent);
+            border-color: rgba(16,185,129,0.4);
+        }
+        .group-answer-label {
+            text-align: center;
+            font-size: 0.8em;
+            color: var(--accent);
+            font-weight: 600;
+            margin-top: -4px;
+            display: none;
+        }
+        .group-answer-label.show { display: block; }
+
+        .cell {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 8px;
+            text-align: center;
+            font-size: 0.95em;
+            font-weight: 500;
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--text-dim);
+            user-select: none;
+        }
+        .cell:hover:not(.revealed):not(.disabled) {
+            border-color: var(--primary);
+            background: rgba(59,130,246,0.1);
+            color: var(--text);
+        }
+        .cell.revealed {
+            background: rgba(59,130,246,0.1);
+            border-color: rgba(59,130,246,0.3);
+            color: var(--text);
+            cursor: default;
+            animation: revealPop 0.3s ease-out;
+        }
+        .cell.solved {
+            background: rgba(16,185,129,0.1);
+            border-color: rgba(16,185,129,0.3);
+            color: var(--accent);
+            cursor: default;
+        }
+        .cell.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        @keyframes revealPop {
+            0% { transform: scale(0.8); opacity: 0; }
+            60% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ---------- Group guess inputs ---------- */
+        .group-guess {
+            display: flex;
+            gap: 6px;
+            margin-top: 4px;
+        }
+        .group-guess input {
+            flex: 1;
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-family: inherit;
+            font-size: 0.85em;
+            min-width: 0;
+        }
+        .group-guess input:focus { outline: none; border-color: var(--primary); }
+        .group-guess input:disabled { opacity: 0.4; }
+        .group-guess button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            font-family: inherit;
+            font-size: 0.85em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+        .group-guess button:hover { background: #2563eb; }
+        .group-guess button:disabled { background: #475569; cursor: not-allowed; }
+
+        /* ---------- Final answer section ---------- */
+        .final-section {
+            background: rgba(0,0,0,0.2);
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .final-section h3 {
+            color: var(--warning);
+            font-size: 1.1em;
+            margin-bottom: 12px;
+        }
+        .final-row {
+            display: flex;
+            gap: 10px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .final-row input {
+            flex: 1;
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-family: inherit;
+            font-size: 1.05em;
+        }
+        .final-row input:focus { outline: none; border-color: var(--accent); }
+        .final-row input:disabled { opacity: 0.4; }
+        .btn-final {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            background: var(--accent);
+            color: white;
+            font-family: inherit;
+            font-size: 1.05em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+        .btn-final:hover { background: #059669; }
+        .btn-final:disabled { background: #475569; cursor: not-allowed; }
+
+        /* ---------- Action buttons ---------- */
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        .btn-new {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-family: inherit;
+            background: var(--primary);
+            color: white;
+        }
+        .btn-new:hover { background: #2563eb; }
+        .btn-new:disabled { background: #475569 !important; cursor: not-allowed; }
+
+        /* ---------- Result overlay ---------- */
+        .result-panel {
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            display: none;
+        }
+        .result-panel.show { display: block; }
+        .result-panel.correct { border-color: var(--accent); background: rgba(16,185,129,0.08); }
+        .result-panel.wrong { border-color: var(--danger); background: rgba(239,68,68,0.08); }
+        .result-title {
+            font-size: 1.4em;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .result-panel.correct .result-title { color: var(--accent); }
+        .result-panel.wrong .result-title { color: var(--danger); }
+        .result-detail {
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 10px;
+        }
+        .result-detail label {
+            display: block;
+            color: var(--text-dim);
+            font-size: 0.8em;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            font-weight: 600;
+        }
+        .result-detail p { margin-bottom: 10px; line-height: 1.6; }
+        .result-detail p:last-child { margin-bottom: 0; }
+
+        /* ---------- Full board reveal ---------- */
+        .full-board {
+            display: none;
+            margin-bottom: 20px;
+        }
+        .full-board.show { display: block; }
+        .full-board h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: var(--warning);
+        }
+        .full-board-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        .fb-col {
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            padding: 12px;
+            border: 1px solid var(--border);
+        }
+        .fb-col h4 {
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+        .fb-col ul {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 8px;
+        }
+        .fb-col ul li {
+            padding: 4px 0;
+            font-size: 0.9em;
+            color: var(--text-dim);
+            text-align: center;
+        }
+        .fb-answer {
+            text-align: center;
+            padding: 8px;
+            background: rgba(16,185,129,0.15);
+            border-radius: 6px;
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.95em;
+        }
+        .fb-final {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 16px;
+            background: rgba(245,158,11,0.1);
+            border: 1px solid rgba(245,158,11,0.3);
+            border-radius: 10px;
+        }
+        .fb-final .final-answer {
+            font-size: 1.5em;
+            font-weight: 800;
+            color: var(--warning);
+        }
+        .fb-final .final-explain {
+            margin-top: 8px;
+            color: var(--text-dim);
+            font-size: 0.95em;
+        }
+
+        /* ---------- Status ---------- */
+        .status { margin-top: 10px; text-align: center; font-size: 0.9em; color: var(--text-dim); }
+        .status.error { color: var(--danger); }
+
+        /* ---------- Loading overlay ---------- */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15,23,42,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .loading-overlay.show { display: flex; }
+        .spinner {
+            width: 48px; height: 48px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text {
+            margin-top: 16px;
+            color: var(--text);
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+        .loading-timer {
+            margin-top: 8px;
+            color: #94a3b8;
+            font-size: 0.9em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 700px) {
+            body { padding: 15px 10px; }
+            .game { padding: 18px; }
+            h1 { font-size: 1.8em; }
+            .board { grid-template-columns: repeat(2, 1fr); }
+            .full-board-grid { grid-template-columns: repeat(2, 1fr); }
+            .final-row { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <h1>AI Asocijacije</h1>
+    <p class="subtitle">Popularna balkanska TV igra &mdash; sada s AI-generiranim tablama!</p>
+
+    <div class="game">
+        <!-- Theme selector -->
+        <div class="section-label">Odaberite temu</div>
+        <div class="theme-grid" id="theme-grid">
+            <button class="theme-btn" data-tema="gradovi">Gradovi</button>
+            <button class="theme-btn" data-tema="hrana">Hrana</button>
+            <button class="theme-btn" data-tema="historija">Historija</button>
+            <button class="theme-btn active" data-tema="mijesano">Mje&scaron;ano</button>
+        </div>
+
+        <!-- Score bar -->
+        <div class="score-bar">
+            <span>Bodovi: <span class="score-value" id="score">0</span></span>
+            <span>Otkrivanja: <span class="reveals-value" id="reveals">16</span> / 16</span>
+            <span>Grupe: <strong id="groups-solved">0</strong> / 4</span>
+        </div>
+
+        <!-- New game button -->
+        <div class="btn-row">
+            <button class="btn-new" id="btn-new">Nova igra</button>
+        </div>
+
+        <!-- Game board -->
+        <div class="board" id="board" style="display:none;">
+            <!-- Columns A, B, C, D built by JS -->
+        </div>
+
+        <!-- Final answer section -->
+        <div class="final-section" id="final-section" style="display:none;">
+            <h3>Kona&ccedil;no rje&scaron;enje</h3>
+            <div class="final-row">
+                <input type="text" id="final-input" placeholder="Unesite kona&#269;no rje&#353;enje...">
+                <button class="btn-final" id="btn-final">Kona&ccedil;no rje&scaron;enje!</button>
+            </div>
+        </div>
+
+        <!-- Result panel (for group/final guesses) -->
+        <div class="result-panel" id="result-panel">
+            <div class="result-title" id="result-title"></div>
+            <div class="result-detail" id="result-detail"></div>
+        </div>
+
+        <!-- Full board reveal (after final answer) -->
+        <div class="full-board" id="full-board">
+            <h3>Kompletna tabla</h3>
+            <div class="full-board-grid" id="full-board-grid"></div>
+        </div>
+
+        <div class="status" id="status"></div>
+    </div>
+
+    <!-- Loading overlay -->
+    <div class="loading-overlay" id="loading">
+        <div class="spinner"></div>
+        <div class="loading-text" id="loading-text">AI generira novu tablu...</div>
+        <div class="loading-timer" id="loading-timer">0s</div>
+    </div>
+
+    <script>
+        // ---- State ----
+        let currentIgraId = null;
+        let selectedTema = 'mijesano';
+        let score = 0;
+        let revealsLeft = 16;
+        let groupsSolved = 0;
+        let gameActive = false;
+        let solvedGroups = {};
+        let revealedCells = { A: [false,false,false,false], B: [false,false,false,false], C: [false,false,false,false], D: [false,false,false,false] };
+        let konacnoPogodjeno = false;
+
+        // ---- Loading helpers ----
+        let loadingInterval = null;
+        function showLoading(text) {
+            const el = document.getElementById('loading');
+            document.getElementById('loading-text').textContent = text;
+            const timerEl = document.getElementById('loading-timer');
+            let seconds = 0;
+            timerEl.textContent = '0s';
+            el.classList.add('show');
+            loadingInterval = setInterval(() => { seconds++; timerEl.textContent = seconds + 's'; }, 1000);
+        }
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('show');
+            if (loadingInterval) { clearInterval(loadingInterval); loadingInterval = null; }
+        }
+
+        // ---- DOM refs ----
+        const boardEl = document.getElementById('board');
+        const finalSection = document.getElementById('final-section');
+        const finalInput = document.getElementById('final-input');
+        const btnFinal = document.getElementById('btn-final');
+        const btnNew = document.getElementById('btn-new');
+        const scoreEl = document.getElementById('score');
+        const revealsEl = document.getElementById('reveals');
+        const groupsSolvedEl = document.getElementById('groups-solved');
+        const resultPanel = document.getElementById('result-panel');
+        const resultTitle = document.getElementById('result-title');
+        const resultDetail = document.getElementById('result-detail');
+        const fullBoard = document.getElementById('full-board');
+        const fullBoardGrid = document.getElementById('full-board-grid');
+        const statusEl = document.getElementById('status');
+
+        // ---- Theme selector ----
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedTema = btn.dataset.tema;
+            });
+        });
+
+        // ---- Build board ----
+        function buildBoard() {
+            boardEl.innerHTML = '';
+            const groups = ['A', 'B', 'C', 'D'];
+            groups.forEach(g => {
+                const col = document.createElement('div');
+                col.className = 'group-col';
+                col.id = `col-${g}`;
+
+                // Header
+                const header = document.createElement('div');
+                header.className = 'group-header';
+                header.id = `header-${g}`;
+                header.textContent = g;
+                col.appendChild(header);
+
+                // Answer label (hidden until solved)
+                const ansLabel = document.createElement('div');
+                ansLabel.className = 'group-answer-label';
+                ansLabel.id = `answer-label-${g}`;
+                col.appendChild(ansLabel);
+
+                // 4 cells
+                for (let i = 0; i < 4; i++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.id = `cell-${g}-${i}`;
+                    cell.textContent = '?';
+                    cell.addEventListener('click', () => revealCell(g, i));
+                    col.appendChild(cell);
+                }
+
+                // Group guess
+                const guessDiv = document.createElement('div');
+                guessDiv.className = 'group-guess';
+                guessDiv.id = `guess-${g}`;
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.placeholder = `Odgovor ${g}`;
+                input.id = `input-${g}`;
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') guessGroup(g);
+                });
+
+                const btn = document.createElement('button');
+                btn.textContent = 'Pogodi';
+                btn.id = `btn-guess-${g}`;
+                btn.addEventListener('click', () => guessGroup(g));
+
+                guessDiv.appendChild(input);
+                guessDiv.appendChild(btn);
+                col.appendChild(guessDiv);
+
+                boardEl.appendChild(col);
+            });
+        }
+
+        // ---- New game ----
+        btnNew.addEventListener('click', startNewGame);
+
+        async function startNewGame() {
+            btnNew.disabled = true;
+            showLoading('AI kreira tablu za Asocijacije...');
+            resultPanel.classList.remove('show', 'correct', 'wrong');
+            fullBoard.classList.remove('show');
+            statusEl.textContent = '';
+            statusEl.className = 'status';
+
+            try {
+                const res = await fetch('/api/nova-igra', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ tema: selectedTema })
+                });
+                if (!res.ok) throw new Error(`Greška: ${res.status}`);
+                const data = await res.json();
+
+                currentIgraId = data.igra_id;
+                score = 0;
+                revealsLeft = 16;
+                groupsSolved = 0;
+                gameActive = true;
+                solvedGroups = {};
+                revealedCells = { A: [false,false,false,false], B: [false,false,false,false], C: [false,false,false,false], D: [false,false,false,false] };
+                konacnoPogodjeno = false;
+
+                updateScoreDisplay();
+                buildBoard();
+                boardEl.style.display = 'grid';
+                finalSection.style.display = 'block';
+                finalInput.value = '';
+                finalInput.disabled = false;
+                btnFinal.disabled = false;
+
+                statusEl.textContent = `Model: ${data.model} | Tema: ${data.tema}`;
+            } catch (err) {
+                statusEl.textContent = `Greška: ${err.message}`;
+                statusEl.className = 'status error';
+            } finally {
+                btnNew.disabled = false;
+                hideLoading();
+            }
+        }
+
+        // ---- Reveal cell ----
+        async function revealCell(grupa, pozicija) {
+            if (!gameActive || !currentIgraId) return;
+            if (solvedGroups[grupa]) return;
+            if (revealedCells[grupa][pozicija]) return;
+            if (revealsLeft <= 0) return;
+
+            const cell = document.getElementById(`cell-${grupa}-${pozicija}`);
+            cell.textContent = '...';
+
+            try {
+                const res = await fetch('/api/otkrij', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ igra_id: currentIgraId, grupa: grupa, pozicija: pozicija })
+                });
+                if (!res.ok) throw new Error(`Greška: ${res.status}`);
+                const data = await res.json();
+
+                if (data.error) {
+                    cell.textContent = '?';
+                    statusEl.textContent = data.error;
+                    statusEl.className = 'status error';
+                    return;
+                }
+
+                cell.textContent = data.rijec;
+                cell.classList.add('revealed');
+                revealedCells[grupa][pozicija] = true;
+                revealsLeft = data.preostalo_otkrivanja;
+                score -= 2;
+                updateScoreDisplay();
+
+            } catch (err) {
+                cell.textContent = '?';
+                statusEl.textContent = `Greška: ${err.message}`;
+                statusEl.className = 'status error';
+            }
+        }
+
+        // ---- Guess group ----
+        async function guessGroup(grupa) {
+            if (!gameActive || !currentIgraId) return;
+            if (solvedGroups[grupa]) return;
+
+            const input = document.getElementById(`input-${grupa}`);
+            const odgovor = input.value.trim();
+            if (!odgovor) return;
+
+            const btn = document.getElementById(`btn-guess-${grupa}`);
+            btn.disabled = true;
+            btn.textContent = '...';
+            resultPanel.classList.remove('show', 'correct', 'wrong');
+            showLoading('AI provjerava odgovor...');
+
+            try {
+                const res = await fetch('/api/pogodi-grupu', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ igra_id: currentIgraId, grupa: grupa, odgovor: odgovor })
+                });
+                if (!res.ok) throw new Error(`Greška: ${res.status}`);
+                const data = await res.json();
+
+                if (data.error) {
+                    statusEl.textContent = data.error;
+                    statusEl.className = 'status error';
+                    btn.disabled = false;
+                    btn.textContent = 'Pogodi';
+                    return;
+                }
+
+                if (data.tacno) {
+                    score += data.score_change;
+                    groupsSolved++;
+                    solvedGroups[grupa] = data.tacan_odgovor;
+
+                    // Mark group as solved
+                    const header = document.getElementById(`header-${grupa}`);
+                    header.classList.add('solved');
+                    header.textContent = `${grupa} = ${data.tacan_odgovor}`;
+
+                    const ansLabel = document.getElementById(`answer-label-${grupa}`);
+                    ansLabel.textContent = data.tacan_odgovor;
+                    ansLabel.classList.add('show');
+
+                    // Reveal all cells
+                    if (data.nagovijestaji) {
+                        for (let i = 0; i < 4; i++) {
+                            const cell = document.getElementById(`cell-${grupa}-${i}`);
+                            cell.textContent = data.nagovijestaji[i];
+                            cell.classList.remove('revealed');
+                            cell.classList.add('solved');
+                            revealedCells[grupa][i] = true;
+                        }
+                    }
+
+                    // Disable guess input
+                    input.disabled = true;
+                    btn.disabled = true;
+                    btn.textContent = 'Pogodi';
+
+                    showResult(true, `Grupa ${grupa}: TAČNO! +${data.score_change} bodova`, `<label>Odgovor</label><p>${data.tacan_odgovor}</p><label>Komentar</label><p>${data.komentar || 'Bravo!'}</p>`);
+                } else {
+                    showResult(false, `Grupa ${grupa}: NETAČNO`, `<label>Vaš odgovor</label><p>${odgovor}</p><label>Komentar</label><p>${data.komentar || 'Pokušajte ponovo!'}</p>`);
+                    btn.disabled = false;
+                    btn.textContent = 'Pogodi';
+                }
+
+                updateScoreDisplay();
+
+            } catch (err) {
+                statusEl.textContent = `Greška: ${err.message}`;
+                statusEl.className = 'status error';
+                btn.disabled = false;
+                btn.textContent = 'Pogodi';
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // ---- Guess final ----
+        btnFinal.addEventListener('click', guessFinal);
+        finalInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') guessFinal();
+        });
+
+        async function guessFinal() {
+            if (!gameActive || !currentIgraId || konacnoPogodjeno) return;
+
+            const odgovor = finalInput.value.trim();
+            if (!odgovor) return;
+
+            btnFinal.disabled = true;
+            btnFinal.textContent = 'Provjeravam...';
+            resultPanel.classList.remove('show', 'correct', 'wrong');
+            showLoading('AI provjerava konačno rješenje...');
+
+            try {
+                const res = await fetch('/api/pogodi-konacno', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ igra_id: currentIgraId, odgovor: odgovor })
+                });
+                if (!res.ok) throw new Error(`Greška: ${res.status}`);
+                const data = await res.json();
+
+                if (data.error) {
+                    statusEl.textContent = data.error;
+                    statusEl.className = 'status error';
+                    btnFinal.disabled = false;
+                    btnFinal.textContent = 'Konačno rješenje!';
+                    return;
+                }
+
+                score = data.ukupan_score;
+                updateScoreDisplay();
+
+                if (data.tacno) {
+                    konacnoPogodjeno = true;
+                    gameActive = false;
+                    finalInput.disabled = true;
+                    btnFinal.disabled = true;
+                    btnFinal.textContent = 'Konačno rješenje!';
+
+                    showResult(true, `KONAČNO RJEŠENJE: TAČNO! +40 bodova`, `<label>Odgovor</label><p style="font-size:1.3em;font-weight:700;color:var(--warning);">${data.tacan_odgovor}</p><label>Objašnjenje</label><p>${data.objasnjenje}</p><label>Ukupan score</label><p style="font-size:1.5em;font-weight:700;color:var(--accent);">${data.ukupan_score} bodova</p>`);
+
+                    // Show full board
+                    showFullBoard(data.tabla, data.tacan_odgovor, data.objasnjenje);
+
+                    // Disable all inputs
+                    disableAllInputs();
+                } else {
+                    showResult(false, `KONAČNO RJEŠENJE: NETAČNO`, `<label>Vaš odgovor</label><p>${odgovor}</p><label>Komentar</label><p>${data.komentar || 'Pokušajte ponovo!'}</p>`);
+                    btnFinal.disabled = false;
+                    btnFinal.textContent = 'Konačno rješenje!';
+                }
+
+            } catch (err) {
+                statusEl.textContent = `Greška: ${err.message}`;
+                statusEl.className = 'status error';
+                btnFinal.disabled = false;
+                btnFinal.textContent = 'Konačno rješenje!';
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // ---- Helpers ----
+        function updateScoreDisplay() {
+            scoreEl.textContent = score;
+            revealsEl.textContent = revealsLeft;
+            groupsSolvedEl.textContent = groupsSolved;
+        }
+
+        function showResult(correct, title, detailHtml) {
+            resultPanel.className = 'result-panel show ' + (correct ? 'correct' : 'wrong');
+            resultTitle.textContent = title;
+            resultDetail.innerHTML = detailHtml;
+        }
+
+        function showFullBoard(tabla, finalAnswer, finalExplain) {
+            fullBoardGrid.innerHTML = '';
+            const groups = ['A', 'B', 'C', 'D'];
+
+            groups.forEach(g => {
+                const col = document.createElement('div');
+                col.className = 'fb-col';
+
+                const h4 = document.createElement('h4');
+                h4.textContent = g;
+                col.appendChild(h4);
+
+                const ul = document.createElement('ul');
+                if (tabla[g] && tabla[g].nagovijestaji) {
+                    tabla[g].nagovijestaji.forEach(r => {
+                        const li = document.createElement('li');
+                        li.textContent = r;
+                        ul.appendChild(li);
+                    });
+                }
+                col.appendChild(ul);
+
+                const ans = document.createElement('div');
+                ans.className = 'fb-answer';
+                ans.textContent = (tabla[g] && tabla[g].odgovor) || '?';
+                col.appendChild(ans);
+
+                fullBoardGrid.appendChild(col);
+            });
+
+            // Final answer
+            const finalDiv = document.createElement('div');
+            finalDiv.className = 'fb-final';
+            finalDiv.innerHTML = `<div class="final-answer">${finalAnswer}</div><div class="final-explain">${finalExplain}</div>`;
+            fullBoardGrid.appendChild(finalDiv);
+
+            fullBoard.classList.add('show');
+        }
+
+        function disableAllInputs() {
+            ['A', 'B', 'C', 'D'].forEach(g => {
+                const input = document.getElementById(`input-${g}`);
+                const btn = document.getElementById(`btn-guess-${g}`);
+                if (input) input.disabled = true;
+                if (btn) btn.disabled = true;
+            });
+        }
+    </script>
+</body>
+</html>

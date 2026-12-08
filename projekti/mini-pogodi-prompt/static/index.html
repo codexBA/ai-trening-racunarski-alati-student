@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pogodi Prompt — AI Igra</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --primary: #3b82f6;
+            --accent: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --border: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+        h1 { font-size: 2.2em; margin-bottom: 8px; }
+        .subtitle { color: var(--text-dim); margin-bottom: 30px; font-size: 1.1em; text-align: center; }
+        .game {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 30px;
+            width: 100%;
+            max-width: 700px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+        }
+        .score-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 12px 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+        }
+        .score-bar span { font-size: 1.1em; }
+        .score-value { color: var(--accent); font-weight: 700; font-size: 1.3em; }
+        .ai-output {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 120px;
+            line-height: 1.7;
+            font-size: 1.05em;
+        }
+        .ai-output.empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dim);
+            font-style: italic;
+        }
+        .meta-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tag {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        .tag-category { background: rgba(59,130,246,0.2); color: var(--primary); }
+        .tag-difficulty { background: rgba(245,158,11,0.2); color: var(--warning); }
+        textarea {
+            width: 100%;
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            font-family: inherit;
+            font-size: 1.05em;
+            line-height: 1.5;
+            resize: vertical;
+            min-height: 80px;
+            margin-bottom: 15px;
+        }
+        textarea:focus { outline: none; border-color: var(--primary); }
+        .btn-row {
+            display: flex;
+            gap: 12px;
+        }
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-generate { background: var(--primary); color: white; }
+        .btn-generate:hover { background: #2563eb; }
+        .btn-guess { background: var(--accent); color: white; }
+        .btn-guess:hover { background: #059669; }
+        button:disabled { background: #475569; cursor: not-allowed; }
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+        .result.show { display: block; }
+        .result-score {
+            font-size: 2.5em;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .result-feedback { text-align: center; font-size: 1.1em; margin-bottom: 15px; }
+        .result-original {
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+        .result-original label {
+            display: block;
+            color: var(--text-dim);
+            font-size: 0.9em;
+            margin-bottom: 6px;
+        }
+        .score-high { background: rgba(16,185,129,0.15); border: 1px solid var(--accent); }
+        .score-mid { background: rgba(245,158,11,0.15); border: 1px solid var(--warning); }
+        .score-low { background: rgba(239,68,68,0.15); border: 1px solid var(--danger); }
+    </style>
+</head>
+<body>
+    <h1>Pogodi Prompt</h1>
+    <p class="subtitle">AI generise tekst iz skrivenog prompta. Mozete li pogoditi koji prompt je koristen?</p>
+
+    <div class="game">
+        <div class="score-bar">
+            <span>Runda: <strong id="round-num">0</strong></span>
+            <span>Ukupni bodovi: <span class="score-value" id="total-score">0</span></span>
+        </div>
+
+        <div class="ai-output empty" id="ai-output">
+            Kliknite "Nova runda" da AI generise tekst...
+        </div>
+
+        <div class="meta-row" id="meta-row" style="display:none;">
+            <span class="tag tag-category" id="category"></span>
+            <span class="tag tag-difficulty" id="difficulty"></span>
+        </div>
+
+        <textarea id="guess-input" placeholder="Napisite vasu pretpostavku: koji prompt je AI dobio?" disabled></textarea>
+
+        <div class="btn-row">
+            <button class="btn-generate" id="btn-generate">Nova runda</button>
+            <button class="btn-guess" id="btn-guess" disabled>Provjeri</button>
+        </div>
+
+        <div class="result" id="result">
+            <div class="result-score" id="result-score"></div>
+            <div class="result-feedback" id="result-feedback"></div>
+            <div class="result-original">
+                <label>Originalni prompt bio je:</label>
+                <div id="result-original-text"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentRoundId = null;
+        let roundNum = 0;
+        let totalScore = 0;
+
+        const aiOutput = document.getElementById('ai-output');
+        const metaRow = document.getElementById('meta-row');
+        const category = document.getElementById('category');
+        const difficulty = document.getElementById('difficulty');
+        const guessInput = document.getElementById('guess-input');
+        const btnGenerate = document.getElementById('btn-generate');
+        const btnGuess = document.getElementById('btn-guess');
+        const result = document.getElementById('result');
+        const resultScore = document.getElementById('result-score');
+        const resultFeedback = document.getElementById('result-feedback');
+        const resultOriginalText = document.getElementById('result-original-text');
+        const roundNumEl = document.getElementById('round-num');
+        const totalScoreEl = document.getElementById('total-score');
+
+        btnGenerate.addEventListener('click', async () => {
+            btnGenerate.disabled = true;
+            btnGenerate.textContent = 'Generisem...';
+            result.classList.remove('show');
+            guessInput.value = '';
+            guessInput.disabled = true;
+            aiOutput.className = 'ai-output empty';
+            aiOutput.textContent = 'AI razmislja...';
+
+            try {
+                const res = await fetch('/api/generisi', { method: 'POST' });
+                if (!res.ok) throw new Error(`Greska: ${res.status}`);
+                const data = await res.json();
+
+                currentRoundId = data.round_id;
+                roundNum++;
+                roundNumEl.textContent = roundNum;
+
+                aiOutput.className = 'ai-output';
+                aiOutput.textContent = data.generated_text;
+                category.textContent = data.category;
+
+                const stars = '★'.repeat(data.difficulty) + '☆'.repeat(3 - data.difficulty);
+                difficulty.textContent = `Tezina: ${stars}`;
+                metaRow.style.display = 'flex';
+
+                guessInput.disabled = false;
+                guessInput.focus();
+                btnGuess.disabled = false;
+            } catch (err) {
+                aiOutput.textContent = `Greska: ${err.message}`;
+                aiOutput.className = 'ai-output';
+            } finally {
+                btnGenerate.disabled = false;
+                btnGenerate.textContent = 'Nova runda';
+            }
+        });
+
+        btnGuess.addEventListener('click', async () => {
+            const guess = guessInput.value.trim();
+            if (!guess || !currentRoundId) return;
+
+            btnGuess.disabled = true;
+            btnGuess.textContent = 'Provjeravam...';
+
+            try {
+                const res = await fetch('/api/provjeri', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ round_id: currentRoundId, guess })
+                });
+
+                if (!res.ok) throw new Error(`Greska: ${res.status}`);
+                const data = await res.json();
+
+                totalScore += data.score;
+                totalScoreEl.textContent = totalScore;
+
+                resultScore.textContent = `${data.score}%`;
+                resultFeedback.textContent = data.feedback;
+                resultOriginalText.textContent = data.original_prompt;
+
+                result.className = 'result show ' +
+                    (data.score >= 70 ? 'score-high' : data.score >= 40 ? 'score-mid' : 'score-low');
+
+                currentRoundId = null;
+                guessInput.disabled = true;
+            } catch (err) {
+                resultFeedback.textContent = `Greska: ${err.message}`;
+                result.classList.add('show');
+            } finally {
+                btnGuess.disabled = true;
+                btnGuess.textContent = 'Provjeri';
+            }
+        });
+
+        guessInput.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter' && !btnGuess.disabled) btnGuess.click();
+        });
+    </script>
+</body>
+</html>

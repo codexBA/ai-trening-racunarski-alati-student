@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Detektiv — Misterije u BiH</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --primary: #3b82f6;
+            --accent: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --border: #334155;
+            --mystery-bg: #0c1220;
+            --hint-color: #8b5cf6;
+            --user-bubble: #1d4ed8;
+            --ai-bubble: #374151;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 20px;
+        }
+        h1 { font-size: 2.2em; margin-bottom: 6px; }
+        .subtitle { color: var(--text-dim); margin-bottom: 25px; font-size: 1.05em; text-align: center; }
+
+        .setup-panel {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 25px 30px;
+            width: 100%;
+            max-width: 900px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            margin-bottom: 20px;
+        }
+
+        .section-label {
+            font-size: 0.82em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .city-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+        .city-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: rgba(0,0,0,0.2);
+            color: var(--text-dim);
+            cursor: pointer;
+            font-size: 0.95em;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .city-btn:hover { border-color: var(--primary); color: var(--text); }
+        .city-btn.active {
+            background: rgba(59,130,246,0.2);
+            border-color: var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .difficulty-selector {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .diff-btn {
+            padding: 8px 18px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: rgba(0,0,0,0.2);
+            color: var(--text-dim);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.92em;
+            transition: all 0.2s;
+        }
+        .diff-btn:hover { border-color: var(--warning); color: var(--warning); }
+        .diff-btn.active {
+            background: rgba(245,158,11,0.2);
+            border-color: var(--warning);
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        .btn-new-mystery {
+            padding: 10px 28px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            font-size: 1.05em;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s;
+            margin-left: auto;
+        }
+        .btn-new-mystery:hover { background: #2563eb; }
+        .btn-new-mystery:disabled { background: #475569; cursor: not-allowed; }
+
+        /* === MAIN GAME AREA === */
+        .game-area {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            gap: 16px;
+        }
+        .game-area.visible {
+            display: grid;
+            grid-template-columns: 65% 35%;
+        }
+
+        /* Left column: chat */
+        .chat-column {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .mystery-intro {
+            background: var(--mystery-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+            line-height: 1.7;
+        }
+        .mystery-intro h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.05em;
+        }
+        .mystery-intro .crime {
+            color: var(--warning);
+            font-weight: 500;
+            margin-top: 10px;
+            font-size: 0.95em;
+        }
+
+        .suspects-card {
+            background: rgba(0,0,0,0.25);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+        }
+        .suspects-card h4 {
+            color: var(--danger);
+            margin-bottom: 12px;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .suspect {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .suspect:last-child { border-bottom: none; }
+        .suspect-num {
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            background: rgba(239,68,68,0.2);
+            color: var(--danger);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85em;
+        }
+        .suspect-info .suspect-name {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.95em;
+        }
+        .suspect-info .suspect-desc {
+            color: var(--text-dim);
+            font-size: 0.88em;
+            margin-top: 3px;
+            line-height: 1.5;
+        }
+
+        /* Chat messages */
+        .chat-messages {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 420px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+        .chat-messages::-webkit-scrollbar { width: 6px; }
+        .chat-messages::-webkit-scrollbar-track { background: transparent; }
+        .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+        .chat-bubble {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.95em;
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+        .chat-bubble.user {
+            align-self: flex-end;
+            background: var(--user-bubble);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        .chat-bubble.ai {
+            align-self: flex-start;
+            background: var(--ai-bubble);
+            color: var(--text);
+            border-bottom-left-radius: 4px;
+        }
+
+        .hint-card {
+            background: rgba(139,92,246,0.12);
+            border: 1px solid var(--hint-color);
+            border-radius: 10px;
+            padding: 14px 18px;
+            font-size: 0.92em;
+        }
+        .hint-card .hint-label {
+            color: var(--hint-color);
+            font-weight: 600;
+            font-size: 0.82em;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 6px;
+        }
+
+        /* Right column: notebook */
+        .notebook-column {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .notebook {
+            background: rgba(0,0,0,0.25);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .notebook h4 {
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-size: 0.92em;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .notebook textarea {
+            flex: 1;
+            min-height: 280px;
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            font-family: inherit;
+            font-size: 0.9em;
+            resize: vertical;
+            line-height: 1.6;
+        }
+        .notebook textarea:focus { outline: none; border-color: var(--accent); }
+        .notebook textarea::placeholder { color: var(--text-dim); }
+
+        .question-counter {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+        .question-counter .count-label {
+            font-size: 0.82em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .question-counter .count-value {
+            font-size: 2em;
+            font-weight: 700;
+            margin: 4px 0;
+        }
+        .count-green { color: var(--accent); }
+        .count-yellow { color: var(--warning); }
+        .count-red { color: var(--danger); }
+
+        /* === BOTTOM INPUT BAR === */
+        .input-bar {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            margin-top: 16px;
+            gap: 10px;
+        }
+        .input-bar.visible { display: flex; }
+
+        .input-bar input {
+            flex: 1;
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 18px;
+            font-family: inherit;
+            font-size: 1em;
+        }
+        .input-bar input:focus { outline: none; border-color: var(--primary); }
+        .input-bar input:disabled { opacity: 0.5; }
+
+        .btn-ask {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+        .btn-ask:hover { background: #2563eb; }
+        .btn-ask:disabled { background: #475569; cursor: not-allowed; }
+
+        .btn-solve {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 10px;
+            background: var(--accent);
+            color: white;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s;
+            display: none;
+        }
+        .btn-solve.visible { display: block; }
+        .btn-solve:hover { background: #059669; }
+
+        /* === SOLUTION SECTION === */
+        .solution-section {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            margin-top: 16px;
+            background: var(--surface);
+            border-radius: 14px;
+            padding: 24px;
+            border: 2px solid var(--accent);
+        }
+        .solution-section.visible { display: block; }
+        .solution-section h3 {
+            color: var(--accent);
+            margin-bottom: 14px;
+        }
+        .solution-section textarea {
+            width: 100%;
+            min-height: 100px;
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            font-family: inherit;
+            font-size: 1em;
+            resize: vertical;
+            margin-bottom: 14px;
+            line-height: 1.6;
+        }
+        .solution-section textarea:focus { outline: none; border-color: var(--accent); }
+        .solution-section textarea::placeholder { color: var(--text-dim); }
+
+        .btn-submit-solution {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 10px;
+            background: var(--accent);
+            color: white;
+            font-size: 1.05em;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        .btn-submit-solution:hover { background: #059669; }
+        .btn-submit-solution:disabled { background: #475569; cursor: not-allowed; }
+
+        /* === RESULT CARD === */
+        .result-card {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            margin-top: 16px;
+            border-radius: 14px;
+            padding: 28px;
+        }
+        .result-card.visible { display: block; }
+        .result-card.correct {
+            background: rgba(16,185,129,0.12);
+            border: 2px solid var(--accent);
+        }
+        .result-card.incorrect {
+            background: rgba(239,68,68,0.12);
+            border: 2px solid var(--danger);
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .result-header .result-icon {
+            font-size: 3em;
+            margin-bottom: 8px;
+        }
+        .result-header .result-title {
+            font-size: 1.5em;
+            font-weight: 700;
+        }
+        .result-header .result-score {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin: 8px 0;
+        }
+        .result-header .result-questions {
+            color: var(--text-dim);
+            font-size: 0.95em;
+        }
+
+        .result-detail {
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 16px;
+        }
+        .result-detail label {
+            display: block;
+            color: var(--text-dim);
+            font-size: 0.82em;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        .result-detail p { line-height: 1.7; margin-bottom: 16px; }
+        .result-detail p:last-child { margin-bottom: 0; }
+
+        .btn-play-again {
+            display: block;
+            width: 100%;
+            max-width: 300px;
+            margin: 24px auto 0;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-play-again:hover { background: #2563eb; }
+
+        .status { margin-top: 12px; text-align: center; font-size: 0.88em; color: var(--text-dim); }
+        .status.error { color: var(--danger); }
+
+        @media (max-width: 700px) {
+            body { padding: 15px 10px; }
+            .game-area.visible {
+                grid-template-columns: 1fr;
+            }
+            .setup-panel { padding: 18px; }
+            .controls-row { flex-direction: column; }
+            .btn-new-mystery { margin-left: 0; width: 100%; }
+            .notebook textarea { min-height: 150px; }
+        }
+
+        .loading-indicator {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            background: rgba(59,130,246,0.1);
+            border: 1px solid rgba(59,130,246,0.3);
+            border-radius: 10px;
+        }
+        .loading-indicator.active { display: flex; }
+        .spinner {
+            width: 22px; height: 22px;
+            border: 3px solid #334155;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { color: #3b82f6; font-weight: 500; }
+        .loading-timer { color: #94a3b8; font-size: 0.9em; font-variant-numeric: tabular-nums; }
+    </style>
+</head>
+<body>
+    <h1>AI Detektiv</h1>
+    <p class="subtitle">Riješite misteriju u bosanskom gradu!</p>
+
+    <!-- Setup Panel -->
+    <div class="setup-panel" id="setup-panel">
+        <div class="section-label">Odaberite grad</div>
+        <div class="city-grid" id="city-grid"></div>
+
+        <div class="controls-row">
+            <div>
+                <div class="section-label">Težina</div>
+                <div class="difficulty-selector">
+                    <button class="diff-btn active" data-diff="1">Lako</button>
+                    <button class="diff-btn" data-diff="2">Srednje</button>
+                    <button class="diff-btn" data-diff="3">Teško</button>
+                </div>
+            </div>
+            <button class="btn-new-mystery" id="btn-new-mystery">Nova misterija</button>
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div class="loading-indicator" id="loading" style="width:100%;max-width:900px;">
+        <div class="spinner"></div>
+        <span class="loading-text" id="loading-text">AI razmišlja...</span>
+        <span class="loading-timer" id="loading-timer">0s</span>
+    </div>
+
+    <!-- Game Area (two columns) -->
+    <div class="game-area" id="game-area">
+        <!-- Left: Chat Column -->
+        <div class="chat-column">
+            <div class="mystery-intro" id="mystery-intro"></div>
+            <div class="suspects-card" id="suspects-card"></div>
+            <div class="chat-messages" id="chat-messages"></div>
+        </div>
+
+        <!-- Right: Notebook Column -->
+        <div class="notebook-column">
+            <div class="question-counter" id="question-counter">
+                <div class="count-label">Preostalo pitanja</div>
+                <div class="count-value count-green" id="count-value">15</div>
+                <div class="count-label" id="count-total">od 15</div>
+            </div>
+            <div class="notebook">
+                <h4>Detektiv bilježnica</h4>
+                <textarea id="notebook-text" placeholder="Zapisujte bilješke, sumnje, tragove...&#10;&#10;Ovo je vaš privatni prostor — ništa od ovoga se ne šalje serveru."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Input Bar -->
+    <div class="input-bar" id="input-bar">
+        <input type="text" id="question-input" placeholder="Postavite pitanje (da/ne)..." />
+        <button class="btn-ask" id="btn-ask">Pitaj</button>
+        <button class="btn-solve" id="btn-solve">Riješeno!</button>
+    </div>
+
+    <!-- Solution Section -->
+    <div class="solution-section" id="solution-section">
+        <h3>Vaše rješenje misterije</h3>
+        <p style="color: var(--text-dim); margin-bottom: 14px; font-size: 0.92em;">
+            Opišite ko je krivac i koji je bio motiv. Ne morate pogoditi svaki detalj — dovoljno je imenovati krivca i približno objasniti zašto.
+        </p>
+        <textarea id="solution-input" placeholder="Mislim da je krivac... zato što..."></textarea>
+        <button class="btn-submit-solution" id="btn-submit-solution">Predaj rješenje</button>
+    </div>
+
+    <!-- Result Card -->
+    <div class="result-card" id="result-card">
+        <div class="result-header">
+            <div class="result-icon" id="result-icon"></div>
+            <div class="result-title" id="result-title"></div>
+            <div class="result-score" id="result-score"></div>
+            <div class="result-questions" id="result-questions"></div>
+        </div>
+        <div class="result-detail">
+            <label>Pravo rješenje</label>
+            <p id="result-solution"></p>
+            <label>Komentar</label>
+            <p id="result-explanation"></p>
+        </div>
+        <button class="btn-play-again" id="btn-play-again">Nova misterija</button>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <script>
+        const gradovi = [
+            "Sarajevo", "Tuzla", "Banja Luka", "Brčko", "Mostar",
+            "Trebinje", "Bihać", "Zenica", "Stolac"
+        ];
+
+        let selectedCity = "Sarajevo";
+        let selectedDifficulty = 1;
+        let currentMysteryId = null;
+        let questionLimit = 15;
+        let questionsAsked = 0;
+
+        // Loading spinner helpers
+        let loadingInterval = null;
+        function showLoading(text) {
+            const el = document.getElementById('loading');
+            document.getElementById('loading-text').textContent = text;
+            const timerEl = document.getElementById('loading-timer');
+            let seconds = 0;
+            timerEl.textContent = '0s';
+            el.classList.add('active');
+            loadingInterval = setInterval(() => { seconds++; timerEl.textContent = seconds + 's'; }, 1000);
+        }
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('active');
+            if (loadingInterval) { clearInterval(loadingInterval); loadingInterval = null; }
+        }
+
+        // DOM refs
+        const cityGrid = document.getElementById('city-grid');
+        const btnNewMystery = document.getElementById('btn-new-mystery');
+        const setupPanel = document.getElementById('setup-panel');
+        const gameArea = document.getElementById('game-area');
+        const mysteryIntro = document.getElementById('mystery-intro');
+        const suspectsCard = document.getElementById('suspects-card');
+        const chatMessages = document.getElementById('chat-messages');
+        const inputBar = document.getElementById('input-bar');
+        const questionInput = document.getElementById('question-input');
+        const btnAsk = document.getElementById('btn-ask');
+        const btnSolve = document.getElementById('btn-solve');
+        const solutionSection = document.getElementById('solution-section');
+        const solutionInput = document.getElementById('solution-input');
+        const btnSubmitSolution = document.getElementById('btn-submit-solution');
+        const resultCard = document.getElementById('result-card');
+        const countValue = document.getElementById('count-value');
+        const countTotal = document.getElementById('count-total');
+        const statusEl = document.getElementById('status');
+
+        // Build city buttons
+        gradovi.forEach(grad => {
+            const btn = document.createElement('button');
+            btn.className = 'city-btn' + (grad === selectedCity ? ' active' : '');
+            btn.textContent = grad;
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.city-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedCity = grad;
+            });
+            cityGrid.appendChild(btn);
+        });
+
+        // Difficulty buttons
+        document.querySelectorAll('.diff-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedDifficulty = parseInt(btn.dataset.diff);
+            });
+        });
+
+        // --- HELPER FUNCTIONS ---
+
+        function updateCounter(remaining) {
+            countValue.textContent = remaining;
+            countValue.className = 'count-value ' +
+                (remaining > 10 ? 'count-green' : remaining > 5 ? 'count-yellow' : 'count-red');
+        }
+
+        function addChatBubble(text, type) {
+            const bubble = document.createElement('div');
+            bubble.className = 'chat-bubble ' + type;
+            bubble.textContent = text;
+            chatMessages.appendChild(bubble);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addHintCard(hint) {
+            const card = document.createElement('div');
+            card.className = 'hint-card';
+            card.innerHTML = '<div class="hint-label">Trag otkriven!</div><div>' + escapeHtml(hint) + '</div>';
+            chatMessages.appendChild(card);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function resetGame() {
+            currentMysteryId = null;
+            questionsAsked = 0;
+            gameArea.classList.remove('visible');
+            inputBar.classList.remove('visible');
+            solutionSection.classList.remove('visible');
+            resultCard.classList.remove('visible');
+            btnSolve.classList.remove('visible');
+            chatMessages.innerHTML = '';
+            questionInput.value = '';
+            solutionInput.value = '';
+            document.getElementById('notebook-text').value = '';
+            statusEl.textContent = '';
+            statusEl.className = 'status';
+        }
+
+        // --- NEW MYSTERY ---
+
+        btnNewMystery.addEventListener('click', async () => {
+            resetGame();
+            btnNewMystery.disabled = true;
+            btnNewMystery.textContent = 'Kreiram misteriju...';
+            statusEl.textContent = 'AI smišlja misteriju...';
+            statusEl.className = 'status';
+
+            showLoading('AI kreira misteriju...');
+            try {
+                const res = await fetch('/api/nova-misterija', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        grad: selectedCity,
+                        tezina: selectedDifficulty
+                    })
+                });
+                if (!res.ok) throw new Error('Greška: ' + res.status);
+                const data = await res.json();
+
+                currentMysteryId = data.misterija_id;
+                questionLimit = data.question_limit;
+                questionsAsked = 0;
+
+                // Show mystery intro
+                mysteryIntro.innerHTML =
+                    '<h3>' + escapeHtml(data.grad) + ' — Misterija</h3>' +
+                    '<p>' + escapeHtml(data.uvod) + '</p>' +
+                    (data.zlocin ? '<p class="crime">' + escapeHtml(data.zlocin) + '</p>' : '');
+
+                // Show suspects
+                let suspectsHtml = '<h4>Osumnjičeni</h4>';
+                const suspects = data.osumnjiceni || [];
+                suspects.forEach((s, i) => {
+                    suspectsHtml +=
+                        '<div class="suspect">' +
+                        '<div class="suspect-num">' + (i + 1) + '</div>' +
+                        '<div class="suspect-info">' +
+                        '<div class="suspect-name">' + escapeHtml(s.ime || 'Nepoznato') + '</div>' +
+                        '<div class="suspect-desc">' + escapeHtml(s.opis || '') + '</div>' +
+                        '</div></div>';
+                });
+                suspectsCard.innerHTML = suspectsHtml;
+
+                // Show counter
+                updateCounter(questionLimit);
+                countTotal.textContent = 'od ' + questionLimit;
+
+                // Show game
+                gameArea.classList.add('visible');
+                inputBar.classList.add('visible');
+                questionInput.focus();
+
+                statusEl.textContent = 'Model: ' + data.model;
+
+            } catch (err) {
+                statusEl.textContent = err.message;
+                statusEl.className = 'status error';
+            } finally {
+                hideLoading();
+                btnNewMystery.disabled = false;
+                btnNewMystery.textContent = 'Nova misterija';
+            }
+        });
+
+        // --- ASK QUESTION ---
+
+        async function askQuestion() {
+            const pitanje = questionInput.value.trim();
+            if (!pitanje || !currentMysteryId) return;
+
+            addChatBubble(pitanje, 'user');
+            questionInput.value = '';
+            btnAsk.disabled = true;
+            btnAsk.textContent = 'Razmišljam...';
+            questionInput.disabled = true;
+
+            showLoading('AI razmišlja o odgovoru...');
+            try {
+                const res = await fetch('/api/pitaj', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        misterija_id: currentMysteryId,
+                        pitanje: pitanje
+                    })
+                });
+                if (!res.ok) throw new Error('Greška: ' + res.status);
+                const data = await res.json();
+
+                if (data.greska) {
+                    addChatBubble(data.greska, 'ai');
+                    return;
+                }
+
+                addChatBubble(data.odgovor, 'ai');
+                questionsAsked = data.pitanja_koriscena;
+                updateCounter(data.preostala_pitanja);
+
+                // Show hint if available
+                if (data.hint) {
+                    addHintCard(data.hint);
+                }
+
+                // Show solve button after 3 questions
+                if (questionsAsked >= 3) {
+                    btnSolve.classList.add('visible');
+                }
+
+                // If no questions left, prompt to solve
+                if (data.preostala_pitanja <= 0) {
+                    questionInput.disabled = true;
+                    btnAsk.disabled = true;
+                    addChatBubble('Potrošili ste sva pitanja. Vrijeme je da riješite misteriju!', 'ai');
+                    btnSolve.classList.add('visible');
+                    return;
+                }
+
+                questionInput.disabled = false;
+                questionInput.focus();
+            } catch (err) {
+                statusEl.textContent = err.message;
+                statusEl.className = 'status error';
+            } finally {
+                hideLoading();
+                btnAsk.disabled = false;
+                btnAsk.textContent = 'Pitaj';
+                if (questionsAsked < questionLimit) {
+                    questionInput.disabled = false;
+                }
+            }
+        }
+
+        btnAsk.addEventListener('click', askQuestion);
+
+        questionInput.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter' && !btnAsk.disabled) {
+                askQuestion();
+            }
+        });
+
+        // --- SOLVE ---
+
+        btnSolve.addEventListener('click', () => {
+            solutionSection.classList.add('visible');
+            solutionInput.focus();
+            // Scroll to solution section
+            solutionSection.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        btnSubmitSolution.addEventListener('click', async () => {
+            const rjesenje = solutionInput.value.trim();
+            if (!rjesenje || !currentMysteryId) return;
+
+            btnSubmitSolution.disabled = true;
+            btnSubmitSolution.textContent = 'Provjeravam...';
+
+            showLoading('AI provjerava rješenje...');
+            try {
+                const res = await fetch('/api/rijesi', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        misterija_id: currentMysteryId,
+                        rjesenje: rjesenje
+                    })
+                });
+                if (!res.ok) throw new Error('Greška: ' + res.status);
+                const data = await res.json();
+
+                if (data.greska) {
+                    statusEl.textContent = data.greska;
+                    statusEl.className = 'status error';
+                    return;
+                }
+
+                // Hide input and solution areas
+                inputBar.classList.remove('visible');
+                solutionSection.classList.remove('visible');
+
+                // Show result
+                const isCorrect = data.tacno;
+                resultCard.className = 'result-card visible ' + (isCorrect ? 'correct' : 'incorrect');
+
+                document.getElementById('result-icon').textContent = isCorrect ? '🏆' : '❌';
+                document.getElementById('result-title').textContent = isCorrect ? 'Misterija riješena!' : 'Niste riješili misteriju';
+                document.getElementById('result-title').style.color = isCorrect ? 'var(--accent)' : 'var(--danger)';
+                document.getElementById('result-score').textContent = data.score + ' bodova';
+                document.getElementById('result-score').style.color = isCorrect ? 'var(--accent)' : 'var(--danger)';
+                document.getElementById('result-questions').textContent = 'Pitanja korištena: ' + data.pitanja_koriscena + '/' + questionLimit;
+                document.getElementById('result-solution').textContent = data.pravo_rjesenje;
+                document.getElementById('result-explanation').textContent = data.objasnjenje;
+
+                currentMysteryId = null;
+
+            } catch (err) {
+                statusEl.textContent = err.message;
+                statusEl.className = 'status error';
+            } finally {
+                hideLoading();
+                btnSubmitSolution.disabled = false;
+                btnSubmitSolution.textContent = 'Predaj rješenje';
+            }
+        });
+
+        // Play again
+        document.getElementById('btn-play-again').addEventListener('click', () => {
+            resetGame();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+[
+  {
+    "id": 1,
+    "prompt": "Napiši obavještenje za studente da se ispit iz Programiranja 2 pomjera sa ponedjeljka na srijedu u 9:00, sala 12.",
+    "category": "Službeno obavještenje",
+    "difficulty": 1
+  },
+  {
+    "id": 2,
+    "prompt": "Napiši kratki turistički vodič za Stari Most u Mostaru. Uključi historiju i savjete za posjetioce.",
+    "category": "Turizam",
+    "difficulty": 1
+  },
+  {
+    "id": 3,
+    "prompt": "Napiši email korisniku koji se žalio na spor internet, izvini se i objasni da radite na rješavanju problema.",
+    "category": "Korisnička podrška",
+    "difficulty": 1
+  },
+  {
+    "id": 4,
+    "prompt": "Napiši opis posla za poziciju Junior Python programera u IT kompaniji u Sarajevu.",
+    "category": "HR / Oglasi",
+    "difficulty": 2
+  },
+  {
+    "id": 5,
+    "prompt": "Napiši kratku bajku za djecu o medvjedu koji živi na planini Bjelašnica i uči programirati.",
+    "category": "Kreativno pisanje",
+    "difficulty": 2
+  },
+  {
+    "id": 6,
+    "prompt": "Napiši izvještaj o budžetu za prošli kvartal. Ukupni prihod je bio 150.000 KM, rashodi 120.000 KM.",
+    "category": "Finansije",
+    "difficulty": 2
+  },
+  {
+    "id": 7,
+    "prompt": "Napiši recenziju za restoran u Baščaršiji koji služi odličan bosanski lonac ali ima sporu uslugu.",
+    "category": "Recenzija",
+    "difficulty": 2
+  },
+  {
+    "id": 8,
+    "prompt": "Napiši motivaciono pismo za stipendiju za studenta informatike iz Tuzle koji želi studirati AI u Njemačkoj.",
+    "category": "Akademsko pisanje",
+    "difficulty": 3
+  },
+  {
+    "id": 9,
+    "prompt": "Napiši upozorenje korisnicima o phishing emailovima koji se šire i izgledaju kao da dolaze od banke.",
+    "category": "IT sigurnost",
+    "difficulty": 2
+  },
+  {
+    "id": 10,
+    "prompt": "Napiši najavu za Dan otvorenih vrata u IT kompaniji. Biće radionica o vještačkoj inteligenciji i besplatna kafa.",
+    "category": "Marketing",
+    "difficulty": 1
+  },
+  {
+    "id": 11,
+    "prompt": "Napiši SMS poruku od 160 znakova koja podsjeća korisnika da mu račun za struju ističe za 3 dana.",
+    "category": "Automatske poruke",
+    "difficulty": 2
+  },
+  {
+    "id": 12,
+    "prompt": "Napiši kratki članak o prednostima i rizicima korištenja AI na univerzitetima u Bosni i Hercegovini.",
+    "category": "Novinarstvo",
+    "difficulty": 3
+  },
+  {
+    "id": 13,
+    "prompt": "Napiši odgovor studentu koji se žali da mu je u sistem pogrešno upisana ocjena s ispita.",
+    "category": "Univerzitet",
+    "difficulty": 3
+  },
+  {
+    "id": 14,
+    "prompt": "Napiši jednostavan recept za bosansku pitu sa sirom, sa svim koracima i količinama sastojaka.",
+    "category": "Kuharstvo",
+    "difficulty": 1
+  },
+  {
+    "id": 15,
+    "prompt": "Napiši haiku pjesmu o Sarajevu u zimu.",
+    "category": "Poezija",
+    "difficulty": 3
+  }
+]

@@ -1,0 +1,3 @@
+# Ideje za kasnije
+
+- 

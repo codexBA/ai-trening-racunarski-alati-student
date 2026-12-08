@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uputstvo — najosnovniji RAG</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg:#0f172a; --surface:#1e293b; --primary:#10b981; --accent:#38bdf8; --warning:#f59e0b; --text:#e2e8f0; --text-dim:#94a3b8; --border:#334155; }
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { font-family:Inter,sans-serif; background:var(--bg); color:var(--text); line-height:1.7; }
+        .container { max-width:900px; margin:0 auto; padding:36px 20px 64px; }
+        h1 { font-size:2rem; margin-bottom:8px; }
+        .subtitle { color:var(--text-dim); margin-bottom:22px; }
+        h2 { font-size:1.4rem; margin:36px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--border); color:#6ee7b7; scroll-margin-top:72px; }
+        h3 { margin:22px 0 8px; }
+        p { margin-bottom:12px; }
+        ul, ol { margin:0 0 14px 22px; }
+        li { margin-bottom:6px; }
+        a { color:#6ee7b7; }
+        code { font-family:"JetBrains Mono",monospace; background:rgba(0,0,0,.35); padding:1px 6px; border-radius:4px; font-size:.88em; }
+        pre { background:#020617; border:1px solid var(--border); border-radius:10px; padding:14px 16px; overflow-x:auto; margin:10px 0 16px; }
+        pre code { background:none; padding:0; font-size:.84rem; line-height:1.55; }
+        table { width:100%; border-collapse:collapse; margin:8px 0 16px; font-size:.95rem; }
+        th, td { border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
+        th { background:var(--surface); color:#6ee7b7; }
+        nav.toc { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 20px; margin:18px 0; }
+        nav.toc ol { margin-bottom:0; }
+        .badge { display:inline-block; background:rgba(16,185,129,.12); color:#6ee7b7; border:1px solid rgba(16,185,129,.4); border-radius:999px; padding:3px 10px; font-size:.8rem; font-weight:600; margin-bottom:10px; }
+        .step { background:var(--surface); border-radius:12px; padding:18px 18px 8px; margin:14px 0; border-left:4px solid var(--primary); }
+        .tip, .warning, .concept, .checkpoint { border-radius:0 8px 8px 0; padding:12px 14px; margin:12px 0; }
+        .tip { background:rgba(16,185,129,.08); border-left:3px solid var(--primary); }
+        .warning { background:rgba(245,158,11,.08); border-left:3px solid var(--warning); }
+        .concept { background:rgba(56,189,248,.08); border-left:3px solid var(--accent); }
+        .checkpoint { background:rgba(16,185,129,.1); border:1px solid rgba(16,185,129,.35); border-radius:10px; }
+        .ascii { font-family:"JetBrains Mono",monospace; font-size:.8rem; line-height:1.45; background:#020617; border:1px solid var(--border); border-radius:10px; padding:14px; white-space:pre; overflow-x:auto; margin:10px 0 16px; }
+        footer { color:var(--text-dim); text-align:center; padding:20px; border-top:1px solid var(--border); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="badge">Mini projekat · port 8023</div>
+    <h1>Najosnovniji RAG i vektorska baza</h1>
+    <p class="subtitle">Šest kratkih pasusa, vektori od brojanja riječi, kosinus, pa model koji smije da čita samo ono što je pretraga vratila.</p>
+
+    <nav class="toc">
+        <strong>Sadržaj</strong>
+        <ol>
+            <li><a href="#problem">Zašto RAG</a></li>
+            <li><a href="#vektor">Šta je vektor</a></li>
+            <li><a href="#baza">Šta je vektorska baza i kako radi</a></li>
+            <li><a href="#kosinus">Kosinus na tri broja</a></li>
+            <li><a href="#rag">Tri slova: R, A, G</a></li>
+            <li><a href="#pokretanje">Pokretanje</a></li>
+            <li><a href="#kod">Šta koji dio koda radi</a></li>
+            <li><a href="#web">Šta gledati u browseru</a></li>
+            <li><a href="#granica">Granica brojanja riječi</a></li>
+            <li><a href="#eksperiment">Eksperiment: novi pasus</a></li>
+            <li><a href="#problemi">Kad nešto zapne</a></li>
+            <li><a href="#recnik">Rječnik</a></li>
+        </ol>
+    </nav>
+
+    <h2 id="problem">Zašto RAG</h2>
+    <p>Model na času zna ono na čemu je treniran. Vaš pasus o Mostaru on nije dobio u tom treningu, ili ga ne pamti tačno. Ako ga samo pitamo „Gdje je Stari most?”, može smisliti ubjedljiv, a pogrešan odgovor. To se zove halucinacija.</p>
+    <p>RAG (Retrieval-Augmented Generation) radi ovako: prvo program pronađe odlomak, zatim taj odlomak zalijepi u poruku, i tek onda model piše. Model i dalje samo čita tekst. Razlika je u tome što tekst sada sadrži i dokument.</p>
+    <div class="concept"><strong>Analogija.</strong> Ispit je zatvorena knjiga. RAG je ispit uz otvoren udžbenik, ali student smije gledati samo onu stranicu koju mu asistent izvadi. Asistent je pretraga. Student je model. Stranica je odlomak iz <code>knowledge.txt</code>.</div>
+
+    <h2 id="vektor">Šta je vektor</h2>
+    <p>Vektor je uređena lista brojeva. U ovom projektu svaki broj pripada jednoj riječi.</p>
+    <p>Zamislite tri riječi, ovim redom: <code>mostar</code>, <code>most</code>, <code>sarajevo</code>. Tekst „Stari most u Mostaru” poslije čišćenja postane riječi most, mostar. Vektor je:</p>
+    <pre><code>mostar  most  sarajevo
+  1       1       0</code></pre>
+    <p>Nula na trećem mjestu znači: riječ „sarajevo” se u tom tekstu ne pojavljuje. Jedinica znači: pojavljuje se jednom. Da se „most” pojavio dva puta, na drugom mjestu bi stajalo 2.</p>
+    <p>To računa funkcija <code>embed</code> u <code>vector_store.py</code>. Duljina liste je broj različitih riječi u svim pasusima. Taj broj se zove <strong>dimenzija</strong>. Na stranici piše, npr. „dimenzija vektora 40”: vektor ima 40 brojeva, većina su nule.</p>
+    <p>Riječi <code>je</code>, <code>u</code>, <code>i</code>, <code>na</code> su u skupu <code>STOP_WORDS</code>. Stoje u skoro svakoj rečenici, pa bi sve pasuse činile lažno sličnim. Kvačice se skidaju: <code>teče</code> i <code>tece</code> postanu isti token <code>tece</code>.</p>
+    <div class="warning"><strong>Ovo nije naučeni embedding.</strong> Brojevi ovdje broje riječi. Pravi embedding model (Poglavlje 7) i „stari most” i „kamena ćuprija” pretvori u bliske vektore i kad riječi nisu iste. Matematika pretrage je ista. Mijenja se samo način na koji tekst postane lista brojeva.</div>
+
+    <h2 id="baza">Šta je vektorska baza i kako radi</h2>
+    <p>Vektorska baza čuva zapise oblika „id + original + vektor” i na upit radi jednu stvar: <strong>vrati zapise čiji je vektor najbliži vektoru pitanja</strong>.</p>
+    <p>U ovom projektu baza je objekat <code>VectorStore</code>. Nema zasebnog programa, nema porta, nema SQL tablice. Kad se <code>main.py</code> učita, konstruktor pročita <code>knowledge.txt</code> i napravi listu:</p>
+    <pre><code>self.records = [
+    {"text": "Mostar je grad ...", "vector": [0, 1, 0, 1, ...]},
+    {"text": "Sarajevo je glavni grad ...", "vector": [...]},
+    ...
+]</code></pre>
+    <p>To je cijela baza. <code>GET /api/baza</code> je ispiše: vokabular (koja riječ je koja osa), svaki tekst i punu listu brojeva.</p>
+    <p>Pretraga u <code>search</code>:</p>
+    <ol>
+        <li>Pitanje prođe kroz isti <code>embed</code>, u istom vokabularu. Riječ koje nema ni u jednom pasusu nema osu, pa ne utiče na skor.</li>
+        <li>Za svaki zapis izračuna se kosinus između vektora pitanja i vektora zapisa.</li>
+        <li>Lista se sortira od najvećeg skora. Vrati se prvih <code>TOP_K</code> (ovdje 2).</li>
+    </ol>
+    <div class="ascii">knowledge.txt                VectorStore (lista u memoriji)
+-----------------             ---------------------------------
+pasus Mostar        embed     { tekst, vektor [..1..0..] }
+pasus Sarajevo      ----&gt;     { tekst, vektor [..0..1..] }
+pasus Jahorina                ...
+
+pitanje "Stari most"  embed  vektor pitanja
+                              |
+                              kosinus sa SVAKIM zapisom
+                              |
+                              sort, uzmi 2 najveća</div>
+    <p>ChromaDB na kursu (port 8000, Poglavlje 7) radi ovaj isti „uporedi i sortiraj”. Razlike su tri, i sve su inženjerske, ne konceptualne:</p>
+    <table>
+        <thead><tr><th></th><th>Ovaj mini projekat</th><th>Chroma na Poglavlju 7</th></tr></thead>
+        <tbody>
+            <tr><td>Gdje živi baza</td><td>Lista u procesu Pythona. Restart je briše i gradi je iznova iz txt fajla.</td><td>Servis na disku. Podaci ostanu poslije gašenja Pythona.</td></tr>
+            <tr><td>Odakle brojevi</td><td>Brojanje riječi, funkcija <code>embed</code> koju vidite cijelu.</td><td>Embedding model. Tekst uđe, izađe gust vektor (npr. stotine brojeva, skoro nijedan nije nula).</td></tr>
+            <tr><td>Kako traži</td><td>Petlja: kosinus sa svih 6 zapisa. Za šest pasusa to je i najjasnije.</td><td>Indeks da se ne poredi sa milion zapisa jedan po jedan. Rezultat je i dalje „najbliži vektori”.</td></tr>
+        </tbody>
+    </table>
+    <p>SQL baza odgovara na „daj red gdje je <code>grad = 'Mostar'</code>”. Vektorska baza odgovara na „daj red čiji je vektor najbliži ovom”. Zato RAG može naći pasus i kad pitanje nije doslovan SQL uslov, sve dok se riječi (ili, kasnije, značenje) poklope.</p>
+
+    <h2 id="kosinus">Kosinus na tri broja</h2>
+    <p>Kosinus mjeri ugao između dvije liste. Formula, za vektore A i B:</p>
+    <pre><code>dot  = A0*B0 + A1*B1 + A2*B2
+|A|  = korijen(A0² + A1² + A2²)
+cos  = dot / (|A| * |B|)</code></pre>
+    <p>Ručni primjer, ose <code>[mostar, most, sarajevo]</code>:</p>
+    <table>
+        <thead><tr><th>Tekst</th><th>Vektor</th></tr></thead>
+        <tbody>
+            <tr><td>A — stari most Mostar</td><td>[1, 1, 0]</td></tr>
+            <tr><td>B — Mostar most</td><td>[1, 1, 0]</td></tr>
+            <tr><td>C — Sarajevo</td><td>[0, 0, 1]</td></tr>
+        </tbody>
+    </table>
+    <p>A i B: dot = 1+1+0 = 2, |A| = √2, |B| = √2, cos = 2/2 = <strong>1</strong>. Isti smjer.</p>
+    <p>A i C: dot = 0, cos = <strong>0</strong>. Nijedna zajednička riječ.</p>
+    <p>U kodu je to funkcija <code>cosine</code>. Ako je jedan vektor sav od nula (pitanje nema nijednu poznatu riječ), funkcija vrati 0 da ne dijeli nulom. Negativan skor ovdje ne nastaje, jer broj pojavljivanja nije negativan.</p>
+    <div class="tip"><strong>Skor na stranici je zaokružen na 4 decimale.</strong> 0.7071 je tipičan kad se poklopi jedna riječ od dvije. 1.0000 znači da su nenulte riječi u istom omjeru.</div>
+
+    <h2 id="rag">Tri slova: R, A, G</h2>
+    <div class="ascii">PITANJE
+   |
+   R  Retrieval     vector_store.search  ->  2 odlomka + slicnost
+   |
+   A  Augmentation  "KONTEKST:\n" + odlomci + "\n\nPITANJE: " + pitanje
+   |
+   G  Generation    obican chat poziv, temperature 0
+   |
+ODGOVOR</div>
+    <p>System prompt nalaže modelu da odgovara samo iz konteksta. Ako je sva sličnost 0, u kontekst ide rečenica „(nema odlomka sa slicnoscu vecom od 0)”. Tada model treba reći da u dokumentu nema informaciju. To provjerite pitanjem „Koliko košta kafa?”.</p>
+    <p>Generacija je isti Chat API kao u Šaljivom asistentu: <code>messages</code> sa ulogama <code>system</code> i <code>user</code>. RAG ne traži function calling. Pretragu radi Python prije poziva.</p>
+
+    <h2 id="pokretanje">Pokretanje</h2>
+    <div class="step">
+        <h3>1. Folder i okruženje</h3>
+        <p>File → Open Folder → <code>projekti/mini-rag</code>. Terminal <kbd>Ctrl</kbd>+<kbd>`</kbd>:</p>
+        <pre><code>python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env</code></pre>
+    </div>
+    <div class="step">
+        <h3>2. Server</h3>
+        <pre><code>python -m uvicorn main:app --reload --port 8023</code></pre>
+        <p>Stranica: <a href="http://127.0.0.1:8023">http://127.0.0.1:8023</a>. Ovaj vodič: <a href="http://127.0.0.1:8023/uputstvo">/uputstvo</a>. Vektori: <a href="http://127.0.0.1:8023/api/baza">/api/baza</a>.</p>
+    </div>
+    <div class="checkpoint"><strong>Checkpoint bez ključa.</strong> Pretraga ne zove model. Otvorite <code>http://127.0.0.1:8023/api/pretraga?q=Stari%20most</code> i prije nego što uopšte stavite API ključ. U JSON-u prvi zapis treba biti pasus o Mostaru, sa <code>slicnost</code> većom od 0.</div>
+    <p>Ključ u <code>.env</code> treba tek za dugme „Puni RAG” i za <code>python cli/chat.py --poruka</code>.</p>
+
+    <h2 id="kod">Šta koji dio koda radi</h2>
+    <h3>knowledge.txt</h3>
+    <p>Prazan red počinje novi zapis. Linija koja počinje sa <code>#</code> se preskače. Jedan pasus je jedan vektor. Nema automatskog sjeckanja duge stranice: za to je <code>dan6-rag</code>. Ovdje ima šest zapisa da se cijela baza može pročitati u <code>/api/baza</code>.</p>
+
+    <h3>vector_store.py</h3>
+    <ul>
+        <li><code>tokenize</code> — mala slova, bez kvačica, bez stop-riječi</li>
+        <li><code>build_vocabulary</code> — sortirane jedinstvene riječi; indeks u rječniku je osa vektora</li>
+        <li><code>embed</code> — nule, pa +1 za svaku poznatu riječ</li>
+        <li><code>cosine</code> — formula iz prethodne sekcije</li>
+        <li><code>VectorStore.search</code> — embed pitanja, skor za svaki zapis, sort, prvih <code>top_k</code></li>
+        <li><code>nonzero_words</code> — ispis vektora kao „most×1 mostar×1”, da se nule ne čitaju ručno</li>
+    </ul>
+    <h3>main.py</h3>
+    <p><code>STORE = VectorStore(...)</code> se izvrši jednom pri uvozu modula. Zato izmjena <code>knowledge.txt</code> postane vidljiva tek kad Uvicorn ponovo učita modul (sačuvate <code>main.py</code>, ili zaustavite i ponovo pokrenete server). Samo snimanje txt fajla listu u memoriji ne dira.</p>
+    <p><code>retrieve</code> je pretraga. <code>answer</code> uzme odlomke sa sličnošću većom od 0, sastavi user poruku i pozove model sa temperaturom 0. <code>TOP_K = 2</code> znači da model vidi najviše dva pasusa, čak i kad je treći blizu.</p>
+
+    <h2 id="web">Šta gledati u browseru</h2>
+    <p>Na početnoj pritisnite „Samo pretraga” za „Gdje je Stari most?”.</p>
+    <ul>
+        <li><strong>Riječi pitanja koje baza poznaje</strong> — npr. <code>most</code> i <code>stari</code>. Riječ „gdje” je izbačena ako je u stop listi ili je nema u vokabularu. Ako je nema u vokabularu, ne dobija osu.</li>
+        <li><strong>sličnost</strong> — prvi pasus (Mostar, Stari most) mora biti iznad ostalih.</li>
+        <li>Ispod pasusa je njegov vektor bez nula: <code>most×1 mostar×1 stari×1 ...</code></li>
+    </ul>
+    <p>Zatim „Puni RAG”. Isti odlomci ostanu, a ispod stigne rečenica modela. U njoj treba stajati Mostar (i godina 1566, jer je u pasusu).</p>
+    <table>
+        <thead><tr><th>Pitanje</th><th>Prvi pasus treba da bude</th></tr></thead>
+        <tbody>
+            <tr><td>Gdje je Stari most?</td><td>Mostar, UNESCO, 1566</td></tr>
+            <tr><td>Koja rijeka teče kroz Mostar?</td><td>Neretva</td></tr>
+            <tr><td>Gdje je skijanje?</td><td>Jahorina</td></tr>
+            <tr><td>Koliko košta kafa?</td><td>sličnost 0; puni RAG kaže da informacije nema u dokumentu</td></tr>
+        </tbody>
+    </table>
+    <p>Konzola, bez modela:</p>
+    <pre><code>python cli/chat.py --pretraga "Stari most"</code></pre>
+    <p>Sa modelom (treba ključ):</p>
+    <pre><code>python cli/chat.py --poruka "Gdje je Stari most?"</code></pre>
+    <p><code>cli/chat.py</code> zove <code>retrieve</code> i <code>answer</code> iz <code>main.py</code>. Nema druge pretrage.</p>
+
+    <h2 id="granica">Granica brojanja riječi</h2>
+    <p>Pitajte „Gdje je kamena ćuprija?”. U tekstu piše „kamena konstrukcija”, a ne „ćuprija”. Ako „cuprija” nije u vokabularu, ta riječ dobije skor 0 prema Mostaru osim ako se poklopi neka druga riječ („kamena”). Sinonim koji se u fajlu ne pojavljuje baza ne može naći.</p>
+    <p>To je razlog što se na kursu poslije prelazi na embedding model: vektor više ne broji slova riječi, nego položaj značenja. <code>dan6-rag</code> radi srodnu, još čitljiviju varijantu (bodovanje zajedničkih riječi nad dužim turističkim tekstom, bez liste-vektora). <code>dan7-rag-chroma</code> stavlja naučene vektore u ChromaDB. Kad tamo vidite <code>query</code>, to je ovaj <code>search</code>, samo sa drugim brojevima i drugim skladištem.</p>
+
+    <h2 id="eksperiment">Eksperiment: novi pasus</h2>
+    <p>Na kraj <code>knowledge.txt</code> dodajte prazan red i pasus:</p>
+    <pre><code>Visoko je grad na rijeci Bosni. U Visokom je muzej.</code></pre>
+    <p>Zaustavite server (<kbd>Ctrl</kbd>+<kbd>C</kbd>) i pokrenite ga opet. Osvježite <code>/api/baza</code>: <code>broj_zapisa</code> je 7, a u vokabularu su <code>visoko</code> i <code>bosni</code> (poslije normalizacije). Dimenzija je veća, jer svaka nova riječ dodaje osu <strong>svim</strong> vektorima. Stari pasusi na toj novoj osi imaju 0.</p>
+    <p>Pretraga „muzej” treba vratiti Visoko na prvo mjesto. Puni RAG na „Gdje je muzej?” treba reći Visoko, jer je to jedini pasus u kojem riječ stoji.</p>
+    <div class="checkpoint"><strong>Checkpoint.</strong> Ako broj zapisa ostane 6, proces i dalje drži staru listu. Txt fajl na disku i lista u memoriji su dva mjesta. Treba restart.</div>
+
+    <h2 id="problemi">Kad nešto zapne</h2>
+    <table>
+        <thead><tr><th>Simptom</th><th>Šta uraditi</th></tr></thead>
+        <tbody>
+            <tr><td>Svi skorovi su 0</td><td>Pitanje koristi riječi kojih nema u <code>knowledge.txt</code>. Otvorite <code>/api/baza</code> i uporedite vokabular. Probajte riječ koja u pasusu stoji doslovno, npr. „Jahorina”.</td></tr>
+            <tr><td>„Samo pretraga” radi, „Puni RAG” javlja ključ</td><td>Očekivano dok je u <code>.env</code> placeholder. Stavite ključ i sačekajte reload. Pretraga ključ ne koristi.</td></tr>
+            <tr><td>Model odgovori nešto čega nema u pasusu</td><td>Temperature je već 0 i system prompt brani izmišljanje. Ako se i dalje desi, u odgovoru pored pasusa vidite tačno šta je model smio da vidi. To je cijeli smisao prikaza odlomaka.</td></tr>
+            <tr><td>Novi pasus se ne vidi</td><td>Restart servera. Lista se gradi pri uvozu <code>main.py</code>.</td></tr>
+            <tr><td>Dva pasusa djeluju jednako relevantna</td><td><code>TOP_K</code> je 2, pa oba idu modelu. Uži odgovor dobijete ako u <code>main.py</code> stavite <code>TOP_K = 1</code> i sačuvate (reload).</td></tr>
+            <tr><td><code>ValueError: Nema odlomaka</code></td><td><code>knowledge.txt</code> je prazan ili su ostale samo <code>#</code> linije. Vratite bar jedan pasus.</td></tr>
+        </tbody>
+    </table>
+
+    <h2 id="recnik">Rječnik</h2>
+    <table>
+        <thead><tr><th>Pojam</th><th>U ovom projektu</th></tr></thead>
+        <tbody>
+            <tr><td>Vektor</td><td>Lista brojeva fiksne dužine. Osa = jedna riječ vokabulara. Vrijednost = koliko puta se riječ pojavljuje.</td></tr>
+            <tr><td>Dimenzija</td><td>Duljina te liste. Jednaka je broju riječi u vokabularu.</td></tr>
+            <tr><td>Embedding</td><td>Postupak „tekst → vektor”. Ovdje je to brojanje. U Poglavlju 7 to radi model.</td></tr>
+            <tr><td>Vokabular</td><td>Rječnik riječ → indeks ose. Gradi se iz dokumenata, ne iz pitanja.</td></tr>
+            <tr><td>Vektorska baza</td><td>Skladište vektora plus pretraga najbližih. Ovdje: <code>self.records</code> i <code>search</code>.</td></tr>
+            <tr><td>Kosinusna sličnost</td><td>Broj od 0 do 1 koji mjeri poklapanje smjera dva vektora.</td></tr>
+            <tr><td>Top-k</td><td>Koliko najbližih zapisa ide dalje. Ovdje 2.</td></tr>
+            <tr><td>Retrieval</td><td>Python nađe odlomke. Model još nije pozvan.</td></tr>
+            <tr><td>Augmentation</td><td>Odlomci se nalijepe u user poruku ispred pitanja.</td></tr>
+            <tr><td>Generation</td><td>Model napiše odgovor čitajući tu poruku.</td></tr>
+            <tr><td>Chunk / odlomak</td><td>Jedan zapis. Ovdje jedan pasus između praznih redova.</td></tr>
+        </tbody>
+    </table>
+</div>
+<footer>AI u praksi — mini RAG · port 8023</footer>
+</body>
+</html>

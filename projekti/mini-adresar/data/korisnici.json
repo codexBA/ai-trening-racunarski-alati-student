@@ -1,0 +1,94 @@
+{
+  "korisnici": [
+    {
+      "id": 1,
+      "ime": "Emin",
+      "prezime": "Hadžić",
+      "puno_ime": "Emin Hadžić",
+      "posao": "Softverski inženjer",
+      "ustanova": "FIT Sarajevo",
+      "grad": "Sarajevo"
+    },
+    {
+      "id": 2,
+      "ime": "Amra",
+      "prezime": "Kovačević",
+      "puno_ime": "Amra Kovačević",
+      "posao": "Analitičar podataka",
+      "ustanova": "Ekonomski fakultet Sarajevo",
+      "grad": "Sarajevo"
+    },
+    {
+      "id": 3,
+      "ime": "Kenan",
+      "prezime": "Softić",
+      "puno_ime": "Kenan Softić",
+      "posao": "Sistem administrator",
+      "ustanova": "Univerzitet u Banjoj Luci — IT centar",
+      "grad": "Banja Luka"
+    },
+    {
+      "id": 4,
+      "ime": "Lejla",
+      "prezime": "Mehić",
+      "puno_ime": "Lejla Mehić",
+      "posao": "Projektni menadžer",
+      "ustanova": "Univerzitet u Tuzli",
+      "grad": "Tuzla"
+    },
+    {
+      "id": 5,
+      "ime": "Mirza",
+      "prezime": "Durić",
+      "puno_ime": "Mirza Durić",
+      "posao": "Database administrator",
+      "ustanova": "Elektroprivreda HZ HB",
+      "grad": "Mostar"
+    },
+    {
+      "id": 6,
+      "ime": "Selma",
+      "prezime": "Begović",
+      "puno_ime": "Selma Begović",
+      "posao": "UX dizajner",
+      "ustanova": "Data Lab d.o.o.",
+      "grad": "Sarajevo"
+    },
+    {
+      "id": 7,
+      "ime": "Haris",
+      "prezime": "Jusić",
+      "puno_ime": "Haris Jusić",
+      "posao": "DevOps inženjer",
+      "ustanova": "BH Telecom",
+      "grad": "Zenica"
+    },
+    {
+      "id": 8,
+      "ime": "Nermin",
+      "prezime": "Čaušević",
+      "puno_ime": "Nermin Čaušević",
+      "posao": "Cybersecurity specijalista",
+      "ustanova": "SecureNet d.o.o.",
+      "grad": "Sarajevo"
+    },
+    {
+      "id": 9,
+      "ime": "Ajla",
+      "prezime": "Hasanović",
+      "puno_ime": "Ajla Hasanović",
+      "posao": "Business analitičar",
+      "ustanova": "EduSoft d.o.o. Brčko",
+      "grad": "Brčko"
+    },
+    {
+      "id": 10,
+      "ime": "Dženan",
+      "prezime": "Karić",
+      "puno_ime": "Dženan Karić",
+      "posao": "AI inženjer",
+      "ustanova": "Univerzitet u Bihaću — IT centar",
+      "grad": "Bihać"
+    }
+  ]
+}

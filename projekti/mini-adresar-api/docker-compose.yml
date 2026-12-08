@@ -1,0 +1,27 @@
+version: '3.9'
+services:
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    container_name: ai-trening-mini-adresar-api
+    ports:
+      - "8020:8020"
+    env_file:
+      - .env
+
+  agent:
+    build:
+      context: .
+      dockerfile: agent/Dockerfile
+    container_name: ai-trening-mini-adresar-agent
+    ports:
+      - "8021:8021"
+    env_file:
+      - .env
+    environment:
+      ADRESAR_API_BASE_URL: http://api:8020
+    depends_on:
+      - api
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

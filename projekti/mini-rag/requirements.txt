@@ -1,0 +1,8 @@
+# fastapi = web framework. Rute i automatski Swagger na /docs.
+fastapi==0.115.0
+# uvicorn = server koji drzi FastAPI aplikaciju na portu.
+uvicorn[standard]==0.30.0
+# openai = klijent za Chat API. Isti klijent zove i DeepSeek i Ollamu.
+openai>=1.84.0
+# python-dotenv = cita fajl .env u environment procesa.
+python-dotenv==1.0.0

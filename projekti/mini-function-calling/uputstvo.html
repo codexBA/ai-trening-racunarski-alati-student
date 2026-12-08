@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uputstvo — function calling (mini)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg:#0f172a; --surface:#1e293b; --primary:#6366f1; --accent:#10b981; --warning:#f59e0b; --text:#e2e8f0; --text-dim:#94a3b8; --border:#334155; }
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { font-family:Inter,sans-serif; background:var(--bg); color:var(--text); line-height:1.7; }
+        .container { max-width:900px; margin:0 auto; padding:36px 20px 64px; }
+        h1 { font-size:2rem; margin-bottom:8px; }
+        .subtitle { color:var(--text-dim); margin-bottom:22px; }
+        h2 { font-size:1.4rem; margin:36px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--border); color:#c7d2fe; scroll-margin-top:72px; }
+        h3 { margin:22px 0 8px; }
+        p { margin-bottom:12px; }
+        ul, ol { margin:0 0 14px 22px; }
+        li { margin-bottom:6px; }
+        a { color:#a5b4fc; }
+        code { font-family:"JetBrains Mono",monospace; background:rgba(0,0,0,.35); padding:1px 6px; border-radius:4px; font-size:.88em; }
+        pre { background:#020617; border:1px solid var(--border); border-radius:10px; padding:14px 16px; overflow-x:auto; margin:10px 0 16px; }
+        pre code { background:none; padding:0; font-size:.84rem; line-height:1.55; }
+        table { width:100%; border-collapse:collapse; margin:8px 0 16px; font-size:.95rem; }
+        th, td { border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
+        th { background:var(--surface); color:#c7d2fe; }
+        nav.toc { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 20px; margin:18px 0; }
+        nav.toc ol { margin-bottom:0; }
+        .badge { display:inline-block; background:rgba(99,102,241,.15); color:#a5b4fc; border:1px solid rgba(99,102,241,.4); border-radius:999px; padding:3px 10px; font-size:.8rem; font-weight:600; margin-bottom:10px; }
+        .step { background:var(--surface); border-radius:12px; padding:18px 18px 8px; margin:14px 0; border-left:4px solid var(--primary); }
+        .tip, .warning, .concept, .checkpoint { border-radius:0 8px 8px 0; padding:12px 14px; margin:12px 0; }
+        .tip { background:rgba(16,185,129,.08); border-left:3px solid var(--accent); }
+        .warning { background:rgba(245,158,11,.08); border-left:3px solid var(--warning); }
+        .concept { background:rgba(99,102,241,.1); border-left:3px solid var(--primary); }
+        .checkpoint { background:rgba(16,185,129,.1); border:1px solid rgba(16,185,129,.35); border-radius:10px; }
+        .ascii { font-family:"JetBrains Mono",monospace; font-size:.8rem; line-height:1.45; background:#020617; border:1px solid var(--border); border-radius:10px; padding:14px; white-space:pre; overflow-x:auto; margin:10px 0 16px; }
+        footer { color:var(--text-dim); text-align:center; padding:20px; border-top:1px solid var(--border); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="badge">Mini projekat · port 8022</div>
+    <h1>Function calling, od nule</h1>
+    <p class="subtitle">Model ne pokreće Python. On vrati ime funkcije i argumente. Naš kod funkciju izvrši i rezultat vrati modelu, a model iz toga napiše rečenicu.</p>
+
+    <nav class="toc">
+        <strong>Sadržaj</strong>
+        <ol>
+            <li><a href="#ideja">Ideja u jednoj rečenici</a></li>
+            <li><a href="#tok">Tri koraka</a></li>
+            <li><a href="#pokretanje">Pokretanje</a></li>
+            <li><a href="#bez-modela">Funkcija bez modela</a></li>
+            <li><a href="#kod">Šta koji dio koda radi</a></li>
+            <li><a href="#web">Tri pitanja u browseru</a></li>
+            <li><a href="#konzola">Konzola</a></li>
+            <li><a href="#eksperiment">Eksperiment: treća funkcija</a></li>
+            <li><a href="#problemi">Kad nešto zapne</a></li>
+            <li><a href="#recnik">Rječnik</a></li>
+        </ol>
+    </nav>
+
+    <h2 id="ideja">Ideja u jednoj rečenici</h2>
+    <p>Veliki jezički model prima tekst i vraća tekst. On nema sat ovog računara i ne garantuje tačan zbir. Function calling je dogovor: uz poruku pošaljemo i <strong>spisak dozvoljenih funkcija</strong>. Model smije odgovoriti običnim tekstom, ili reći „pozovite ovu funkciju s ovim argumentima”.</p>
+    <div class="concept">
+        <strong>Analogija.</strong> Student sjedi u sobi bez kalkulatora. Na papiru piše „treba mi zbir, brojevi su 2 i 3”. Asistent odnese papir kalkulatoru, vrati „5”, i student tek onda napiše rečenicu „Zbir je 5.” Student je model. Kalkulator je Python funkcija. Asistent je <code>ask_with_tools</code> u <code>main.py</code>.
+    </div>
+    <p>U ovom projektu postoje tačno dvije funkcije:</p>
+    <ul>
+        <li><code>add_numbers(a, b)</code> — zbir</li>
+        <li><code>current_time()</code> — sat sa računara na kojem radi server</li>
+    </ul>
+    <p>Pitanje „Šta je funkcija u Pythonu?” ne traži ni jednu. Tada ima samo jedan poziv modelu i polje <code>pozvana_funkcija</code> ostaje prazno.</p>
+
+    <h2 id="tok">Tri koraka</h2>
+    <div class="ascii">korisnik: "Koliko je 2 + 3?"
+        |
+        v
+[1] POST /api/chat
+    messages = system + pitanje
+    tools    = opis add_numbers i current_time
+        |
+        v
+    model vrati tool_call:
+    ime = add_numbers
+    argumenti = {"a": 2, "b": 3}
+        |
+        v
+[2] Python: add_numbers(2, 3)  ->  "2 + 3 = 5"
+        |
+        v
+[3] drugi poziv modelu
+    uz prethodni razgovor ide role "tool" sa tekstom "2 + 3 = 5"
+        |
+        v
+    model: "Zbir je 5."</div>
+    <p>Broj 5 nastaje u Pythonu. Drugi poziv modelu samo ga pretoči u rečenicu. Zato system prompt kaže: ne mijenjaj broj.</p>
+    <div class="warning"><strong>tool_choice="auto".</strong> Model sam bira. Da smo stavili obavezan alat, i pitanje o Pythonu bi moralo zvati funkciju. Auto je razlog što treći primjer ide bez alata.</div>
+
+    <h2 id="pokretanje">Pokretanje</h2>
+    <div class="step">
+        <h3>1. Terminal u folderu projekta</h3>
+        <p>U Cursoru ili VS Code-u: File → Open Folder → <code>projekti/mini-function-calling</code>. Terminal: <kbd>Ctrl</kbd>+<kbd>`</kbd>. Provjera: <code>python --version</code> (3.11 ili noviji).</p>
+    </div>
+    <div class="step">
+        <h3>2. Okruženje i paketi</h3>
+        <pre><code>python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env</code></pre>
+        <p>Otvorite <code>.env</code> i zamijenite <code>sk-vas-kljuc-ovdje</code> pravim DeepSeek ključem. <code>LLM_PROVIDER</code> ostavite na <code>deepseek</code>.</p>
+    </div>
+    <div class="step">
+        <h3>3. Server</h3>
+        <pre><code>python -m uvicorn main:app --reload --port 8022</code></pre>
+        <p>U terminalu treba stajati <code>Uvicorn running on http://127.0.0.1:8022</code>. Stranica: <a href="http://127.0.0.1:8022">http://127.0.0.1:8022</a>. Ovaj vodič sa servera: <a href="http://127.0.0.1:8022/uputstvo">/uputstvo</a>.</p>
+    </div>
+    <div class="checkpoint"><strong>Checkpoint.</strong> Ako se port žali da je zauzet, drugi projekat već sluša na 8022. Ugasiite taj terminal ili promijenite port i u naredbi i u <code>APP_PORT</code>.</div>
+
+    <h2 id="bez-modela">Funkcija bez modela</h2>
+    <p>Prije modela uvjerite se da Python računa sam. U browseru otvorite:</p>
+    <pre><code>http://127.0.0.1:8022/api/saberi?a=2&amp;b=3
+http://127.0.0.1:8022/api/vrijeme</code></pre>
+    <p>Očekivano za zbir:</p>
+    <pre><code>{"rezultat":"2 + 3 = 5"}</code></pre>
+    <p>Isti poziv postoji u Swaggeru: <a href="http://127.0.0.1:8022/docs">/docs</a> → <code>GET /api/saberi</code> → Try it out. Ovo je isti FastAPI obrazac kao u predvježbi <code>predvjezba-python-api</code>. Model u ovim rutama ne učestvuje. Zato rade i kad je ključ pogrešan.</p>
+
+    <h2 id="kod">Šta koji dio koda radi</h2>
+    <h3>Prave funkcije i rječnik</h3>
+    <p><code>add_numbers</code> i <code>current_time</code> su običan Python. <code>TOOL_FUNCTIONS</code> veže ime (string) na funkciju. Model kasnije vrati string. <code>run_tool</code> tim stringom nađe funkciju i pozove je.</p>
+    <pre><code>TOOL_FUNCTIONS = {
+    "add_numbers": add_numbers,
+    "current_time": current_time,
+}</code></pre>
+    <p>Ime u rječniku i ime u šemi moraju biti ista riječ. Ako se razlikuju, model traži funkciju koju <code>run_tool</code> ne poznaje i korisnik dobije tekst „Nepoznata funkcija”.</p>
+
+    <h3>TOOLS je opis, ne program</h3>
+    <p>Lista <code>TOOLS</code> je JSON koji šaljemo uz svaki prvi poziv. Model iz <code>description</code> odlučuje kad je alat potreban. Zato su opisi na bosanskom: „Sabira dva broja”, „Vraca trenutno vrijeme”. Parametri <code>a</code> i <code>b</code> su imena argumenata Python funkcije.</p>
+    <div class="tip"><strong>Model ne vidi tijelo funkcije.</strong> On vidi ime, opis i imena parametara. Tačnost zbira dolazi iz <code>float(a) + float(b)</code>, ne iz opisa.</div>
+
+    <h3>Dva poziva u ask_with_tools</h3>
+    <ol>
+        <li>Prvi <code>chat.completions.create</code> dobije <code>messages</code>, <code>tools</code> i <code>tool_choice="auto"</code>. Temperatura je 0 da odluka o alatu bude stabilna.</li>
+        <li>Ako <code>reply.tool_calls</code> ne postoji, funkcija vraća samo tekst. Kraj.</li>
+        <li>Ako postoji, uzmemo <strong>prvi</strong> poziv (mini verzija: jedno pitanje, jedna funkcija). <code>arguments</code> su JSON string, zato ide <code>json.loads</code>.</li>
+        <li><code>run_tool</code> izvrši Python.</li>
+        <li>U listu poruka dodamo modelovu poruku (ona sadrži <code>tool_calls</code>) i novu poruku <code>role: "tool"</code> sa istim <code>tool_call_id</code>. Bez tog id-a model ne zna na koji zahtjev se rezultat odnosi.</li>
+        <li>Drugi <code>create</code> nema <code>tools</code>. Tražimo rečenicu, ne novi alat.</li>
+    </ol>
+    <p>Razgovor je stateless kao u Šaljivom asistentu: server ne pamti prethodno pitanje. Svaki <code>POST /api/chat</code> šalje samo system prompt i trenutnu poruku, plus eventualni rezultat funkcije u tom istom zahtjevu.</p>
+
+    <h3>Odgovor API-ja</h3>
+    <pre><code>{
+  "odgovor": "Zbir je 5.",
+  "pozvana_funkcija": "add_numbers",
+  "argumenti": {"a": 2, "b": 3},
+  "rezultat_funkcije": "2 + 3 = 5"
+}</code></pre>
+    <p>Stranica crta ova tri polja kao tri kartice. Konzola ispisuje isti redoslijed.</p>
+
+    <h2 id="web">Tri pitanja u browseru</h2>
+    <p>Na <a href="http://127.0.0.1:8022">http://127.0.0.1:8022</a> redom pritisnite tri dugmeta.</p>
+    <table>
+        <thead><tr><th>Pitanje</th><th>Šta treba da vidite</th></tr></thead>
+        <tbody>
+            <tr><td>Koliko je 2 + 3?</td><td>Kartica 1: <code>add_numbers</code> i argumenti. Kartica 2: <code>2 + 3 = 5</code>. Kartica 3: rečenica u kojoj stoji 5.</td></tr>
+            <tr><td>Koliko je sati?</td><td>Kartica 1: <code>current_time</code> i prazan objekat argumenata. Kartica 2: vrijeme sa ovog računara. Promijenite sat na računaru i pitajte opet: mijenja se kartica 2, jer Python čita sat u trenutku poziva.</td></tr>
+            <tr><td>Šta je funkcija u Pythonu?</td><td>Kartica 1 kaže da funkcija nije tražena. Kartica 2 je prazna. Kartica 3 je objašnjenje iz znanja modela.</td></tr>
+        </tbody>
+    </table>
+    <div class="checkpoint"><strong>Checkpoint.</strong> Ako i zbir i sat i objašnjenje Python-a sva tri pozovu istu funkciju, opis u <code>TOOLS</code> je preširok ili model nije dobio <code>tools</code>. U kodu provjerite da <code>create</code> zaista prima <code>tools=TOOLS</code>.</div>
+
+    <h2 id="konzola">Konzola</h2>
+    <p>Drugi terminal, isti folder, aktiviran <code>.venv</code>:</p>
+    <pre><code>python cli/chat.py</code></pre>
+    <p><code>cli/chat.py</code> ne duplicira logiku. Uveze <code>ask_with_tools</code> iz <code>main.py</code>. Zato web i konzola prolaze kroz isti kod. Izlaz za zbir izgleda ovako:</p>
+    <pre><code>  1. model traži: add_numbers {'a': 2, 'b': 3}
+  2. Python vrati: 2 + 3 = 5
+Asistent: Zbir je 5.</code></pre>
+    <p>Riječ <code>izlaz</code> prekida petlju.</p>
+
+    <h2 id="eksperiment">Eksperiment: treća funkcija</h2>
+    <p>Dodajte oduzimanje. Tri mjesta u <code>main.py</code> moraju ostati usklađena.</p>
+    <pre><code>def subtract_numbers(a: float, b: float) -> str:
+    a = float(a)
+    b = float(b)
+    return f"{a:g} - {b:g} = {a - b:g}"</code></pre>
+    <p>U <code>TOOL_FUNCTIONS</code> dodajte <code>"subtract_numbers": subtract_numbers</code>.</p>
+    <p>U <code>TOOLS</code> dodajte još jedan objekat istog oblika kao <code>add_numbers</code>, sa imenom <code>subtract_numbers</code> i opisom „Oduzima drugi broj od prvog. Pozovi za minus ili razliku.” Parametri su opet <code>a</code> i <code>b</code>.</p>
+    <p>U <code>SYSTEM</code> dodajte rečenicu da se za razliku zove <code>subtract_numbers</code>. Sačuvajte. <code>--reload</code> restartuje server. Pitajte „Koliko je 10 - 4?”. Kartica 1 treba pisati <code>subtract_numbers</code>, kartica 2 <code>10 - 4 = 6</code>.</p>
+
+    <h2 id="problemi">Kad nešto zapne</h2>
+    <table>
+        <thead><tr><th>Simptom</th><th>Uzrok i šta uraditi</th></tr></thead>
+        <tbody>
+            <tr><td>Stranica kaže da postavite <code>DEEPSEEK_API_KEY</code></td><td><code>.env</code> i dalje ima placeholder, ili server nije restartovan poslije izmjene. Sačuvajte <code>.env</code> i sačekajte reload.</td></tr>
+            <tr><td><code>/api/saberi</code> radi, a chat javlja 502</td><td>Python je zdrav. Pada poziv prema modelu: ključ, mreža ili Ollama nije podignuta. Za ovaj projekat vratite <code>LLM_PROVIDER=deepseek</code>.</td></tr>
+            <tr><td>Model nikad ne zove funkciju, samo priča o zbiru</td><td>Mali lokalni model često ne umije <code>tool_calls</code>. Pređite na DeepSeek. Provjerite i da opis alata spominje sabiranje.</td></tr>
+            <tr><td>Kartica 2 kaže „Nepoznata funkcija”</td><td>Ime u <code>TOOLS</code> i ključ u <code>TOOL_FUNCTIONS</code> se razlikuju. Uskladite string, slovo po slovo.</td></tr>
+            <tr><td>Kartica 2 kaže „Argumenti ne odgovaraju”</td><td>Model je poslao ime parametra koje funkcija nema, npr. <code>x</code> umjesto <code>a</code>. U šemi su dozvoljena samo imena koja funkcija prima.</td></tr>
+            <tr><td><code>ModuleNotFoundError: fastapi</code></td><td>Terminal nema aktiviran <code>.venv</code>. Ponovo <code>.\.venv\Scripts\Activate.ps1</code>, pa <code>pip install -r requirements.txt</code>.</td></tr>
+        </tbody>
+    </table>
+
+    <h2 id="recnik">Rječnik</h2>
+    <table>
+        <thead><tr><th>Pojam</th><th>U ovom projektu</th></tr></thead>
+        <tbody>
+            <tr><td>Function calling / tool call</td><td>Odgovor modela koji nije rečenica, nego ime funkcije i JSON argumenata.</td></tr>
+            <tr><td>Tool schema</td><td>Lista <code>TOOLS</code>. Ugovor o imenu, opisu i parametrima.</td></tr>
+            <tr><td>tool_choice auto</td><td>Model smije odbiti alat i odgovoriti tekstom.</td></tr>
+            <tr><td>role: tool</td><td>Poruka kojom naš program vrati rezultat, vezana preko <code>tool_call_id</code>.</td></tr>
+            <tr><td>Stateless</td><td>Server ne čuva prethodna pitanja. Svaki POST je nov razgovor od dvije uloge, plus alat ako ga taj POST zatreba.</td></tr>
+            <tr><td>DeepSeek / Ollama</td><td>Dva načina da se dobije isti oblik Chat API-ja. Bira se u <code>.env</code>, ne u stranici.</td></tr>
+        </tbody>
+    </table>
+    <p>Kad alat treba podatak sa druge adrese (adresar, prognoza), isti krug ostaje: šema, Python izvrši, drugi poziv. Kod za to je u <code>projekti/mini-adresar</code> i <code>projekti/dan4-prognoza</code>. Ovaj folder drži krug kratkim da se vide samo tri koraka.</p>
+</div>
+<footer>AI u praksi — mini function calling · port 8022</footer>
+</body>
+</html>

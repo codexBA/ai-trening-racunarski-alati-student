@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Function calling — mini</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg:#0f172a; --surface:#1e293b; --text:#e2e8f0; --dim:#94a3b8; --border:#334155; --blue:#60a5fa; --green:#34d399; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Inter, sans-serif; background: var(--bg); color: var(--text); padding: 32px 16px 48px; }
+        .wrap { max-width: 760px; margin: 0 auto; }
+        .badge { display:inline-block; color:#a5b4fc; border:1px solid #4338ca; background:rgba(99,102,241,.15); border-radius:999px; padding:3px 10px; font-size:.78rem; font-weight:600; }
+        h1 { font-size: 1.7rem; margin: 10px 0 6px; }
+        .lead { color: var(--dim); margin-bottom: 18px; }
+        .row { display:flex; gap:8px; }
+        input { flex:1; background:var(--surface); color:#fff; border:1px solid var(--border); border-radius:10px; padding:12px 14px; font: inherit; }
+        button { background:#4f46e5; color:#fff; border:0; border-radius:10px; padding:12px 16px; font-weight:700; cursor:pointer; }
+        button:disabled { opacity:.55; cursor:wait; }
+        .chips { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 18px; }
+        .chips button { background:transparent; border:1px solid var(--border); color:var(--dim); font-weight:500; padding:6px 10px; }
+        .grid { display:grid; gap:10px; }
+        .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
+        .card h2 { font-size:.95rem; margin-bottom:6px; }
+        .card p, .card pre { color:var(--dim); white-space:pre-wrap; font-size:.95rem; }
+        .card.hit h2 { color: var(--green); }
+        .card.wait h2 { color: var(--blue); }
+        a { color:#a5b4fc; }
+        code { font-family: "JetBrains Mono", monospace; font-size:.86em; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="badge">Mini projekat · port 8022</div>
+    <h1>Function calling</h1>
+    <p class="lead">Model kaže <em>koju</em> funkciju treba pozvati. Python je izvrši. Model onda napiše rečenicu. Korak-po-korak: <a href="/uputstvo">uputstvo</a>.</p>
+
+    <div class="row">
+        <input id="q" value="Koliko je 2 + 3?" placeholder="Pitanje">
+        <button id="send">Pitaj</button>
+    </div>
+    <div class="chips">
+        <button type="button" data-q="Koliko je 2 + 3?">2 + 3</button>
+        <button type="button" data-q="Koliko je sati?">Koliko je sati?</button>
+        <button type="button" data-q="Sta je funkcija u Pythonu?">Bez alata</button>
+    </div>
+
+    <div class="grid">
+        <article class="card" id="step1"><h2>1. Odluka modela</h2><p>Čeka pitanje.</p></article>
+        <article class="card" id="step2"><h2>2. Python izvrši funkciju</h2><p>Model ovdje ne računa.</p></article>
+        <article class="card" id="step3"><h2>3. Rečenica korisniku</h2><p>Drugi poziv modelu, sa rezultatom funkcije.</p></article>
+    </div>
+</div>
+<script>
+    const q = document.getElementById("q");
+    const send = document.getElementById("send");
+    const step1 = document.getElementById("step1");
+    const step2 = document.getElementById("step2");
+    const step3 = document.getElementById("step3");
+
+    document.querySelectorAll("[data-q]").forEach((btn) => {
+        btn.onclick = () => { q.value = btn.dataset.q; send.click(); };
+    });
+
+    function esc(value) {
+        return String(value).replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]));
+    }
+
+    function show(el, title, text, cls) {
+        el.className = "card " + (cls || "");
+        el.innerHTML = "<h2>" + esc(title) + "</h2><p>" + text + "</p>";
+    }
+
+    send.onclick = async () => {
+        const poruka = q.value.trim();
+        if (!poruka) return;
+        send.disabled = true;
+        show(step1, "1. Odluka modela", "Šaljem pitanje i opis alata...", "wait");
+        show(step2, "2. Python izvrši funkciju", "...", "");
+        show(step3, "3. Rečenica korisniku", "...", "");
+        try {
+            const response = await fetch("/api/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ poruka })
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                show(step1, "Greška", esc(data.detail || "Poziv nije uspio"), "");
+                return;
+            }
+            if (!data.pozvana_funkcija) {
+                show(step1, "1. Odluka modela", "Funkcija nije tražena. Odgovor ide direktno iz znanja modela.", "hit");
+                show(step2, "2. Python", "Ništa se nije izvršavalo.", "");
+            } else {
+                show(step1, "1. Odluka modela", "Traži funkciju <code>" + esc(data.pozvana_funkcija) + "</code>\nargumenti: " + esc(JSON.stringify(data.argumenti)), "hit");
+                show(step2, "2. Python izvrši funkciju", esc(data.rezultat_funkcije), "hit");
+            }
+            show(step3, "3. Rečenica korisniku", esc(data.odgovor), "hit");
+        } catch (err) {
+            show(step1, "Greška", esc(err), "");
+        } finally {
+            send.disabled = false;
+        }
+    };
+</script>
+</body>
+</html>

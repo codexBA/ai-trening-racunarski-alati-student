@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="bs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uputstvo — AI Debata | Detaljno</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --primary: #3b82f6;
+            --accent: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --kritika: #ea580c;
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --border: #334155;
+            --fun: #8b5cf6;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            padding: 0 0 40px;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 40px 20px; }
+
+        .badge {
+            display: inline-block;
+            background: rgba(234, 88, 12, 0.2);
+            color: #fb923c;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        h1 { font-size: 2.2em; margin-bottom: 8px; }
+        .subtitle { color: var(--text-dim); font-size: 1.1em; margin-bottom: 30px; }
+
+        h2 {
+            font-size: 1.5em;
+            margin: 40px 0 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+            color: var(--primary);
+            scroll-margin-top: 80px;
+        }
+
+        h3 { font-size: 1.15em; margin: 24px 0 10px; color: #fff; }
+        h4 { font-size: 1.05em; margin: 16px 0 8px; color: #bfdbfe; }
+        p { margin-bottom: 12px; }
+        ul, ol { margin: 0 0 16px 24px; }
+        li { margin-bottom: 6px; }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        kbd {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+        }
+
+        pre {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin: 12px 0 16px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88em;
+            line-height: 1.6;
+        }
+
+        pre code { background: none; padding: 0; }
+
+        nav.top-nav {
+            background: #0f172a;
+            border-bottom: 1px solid var(--border);
+            padding: 10px 20px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav.top-nav a { color: var(--primary); text-decoration: none; }
+        nav.top-nav a:hover { text-decoration: underline; }
+        nav.top-nav .sep { color: var(--border); }
+
+        nav.toc {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin: 24px 0;
+        }
+
+        nav.toc h3 { margin-top: 0; font-size: 1em; color: var(--primary); }
+        nav.toc ol { margin-bottom: 0; columns: 2; column-gap: 30px; }
+        nav.toc a { color: var(--primary); text-decoration: none; font-size: 0.95em; }
+        nav.toc a:hover { text-decoration: underline; }
+
+        .step {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 16px 0;
+            border-left: 4px solid var(--primary);
+        }
+
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 0.9em;
+            margin-right: 10px;
+        }
+
+        .step h3 { display: inline; margin: 0; }
+
+        .sub-step {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 12px 0;
+            border: 1px solid var(--border);
+        }
+
+        .sub-step-label {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--primary);
+            padding: 2px 10px;
+            border-radius: 8px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .tip {
+            background: rgba(16, 185, 129, 0.08);
+            border-left: 3px solid var(--accent);
+            border-radius: 0 8px 8px 0;
+            padding: 14px 18px;
+            margin: 14px 0;
+            font-size: 0.95em;
+        }
+
+        .tip strong { color: var(--accent); }
+
+        .warning {
+            background: rgba(245, 158, 11, 0.08);
+            border-left: 3px solid var(--warning);
+            border-radius: 0 8px 8px 0;
+            padding: 14px 18px;
+            margin: 14px 0;
+            font-size: 0.95em;
+        }
+
+        .warning strong { color: var(--warning); }
+
+        .checkpoint {
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin: 16px 0;
+            font-size: 0.95em;
+        }
+
+        .checkpoint strong { color: var(--primary); }
+
+        .concept {
+            background: rgba(139, 92, 246, 0.08);
+            border-left: 3px solid var(--fun);
+            border-radius: 0 8px 8px 0;
+            padding: 14px 18px;
+            margin: 14px 0;
+            font-size: 0.95em;
+        }
+
+        .concept strong { color: #a78bfa; }
+
+        .alert-info {
+            background: rgba(59, 130, 246, 0.08);
+            border-left: 3px solid var(--primary);
+            border-radius: 0 8px 8px 0;
+            padding: 14px 18px;
+            margin: 14px 0;
+        }
+
+        .alert-info strong { color: var(--primary); }
+
+        .expected-output {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin: 14px 0;
+        }
+
+        .expected-output::before {
+            content: "Očekivani output:";
+            display: block;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+
+        .expected-output pre {
+            margin: 0;
+            border: none;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .ascii-box {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin: 12px 0 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            line-height: 1.5;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0 16px;
+            font-size: 0.92em;
+        }
+
+        th {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 8px 14px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+        .exp {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 16px 0;
+            border-left: 4px solid var(--warning);
+        }
+
+        .exp-label {
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .prompt-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 16px 0;
+        }
+
+        .prompt-box {
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 10px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            font-size: 0.92em;
+            line-height: 1.6;
+        }
+
+        .prompt-box.kritika { border-color: var(--kritika); }
+        .prompt-box.compliment { border-color: var(--accent); }
+        .prompt-box h5 { margin: 0 0 10px 0; font-size: 1em; }
+        .prompt-box.kritika h5 { color: #fb923c; }
+        .prompt-box.compliment h5 { color: #34d399; }
+
+        .checklist { list-style: none; margin-left: 0; }
+        .checklist li::before { content: "✓ "; color: var(--primary); font-weight: bold; }
+
+        a { color: var(--primary); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        @media (max-width: 700px) {
+            nav.toc ol { columns: 1; }
+            .step, .exp { padding: 16px; }
+            pre { font-size: 0.78em; }
+            .prompt-comparison { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="top-nav">
+        <a href="../../docs/index.html">← AI u praksi Dokumentacija</a>
+        <span class="sep">›</span>
+        <a href="../../docs/index.html#sva-dokumentacija">Mini projekti</a>
+        <span class="sep">›</span>
+        <span style="color: var(--text-dim);">AI Debata — Uputstvo</span>
+    </nav>
+
+    <div class="container">
+
+        <div class="badge">Mini-projekat — AI Debata</div>
+        <h1>Uputstvo: AI Debata — Gradovi BiH</h1>
+        <p class="subtitle">Potpuni korak-po-korak vodič — od kreiranja projekta u VS Code-u do razumijevanja promptova,
+            temperature, paralelnih API poziva i frontend logike. Port <strong>8014</strong>.</p>
+
+        <div class="alert-info">
+            <strong>Za koga je ovaj vodič?</strong>
+            <p style="margin:8px 0 0">Za svakoga ko želi <em>od nule</em> napraviti zabavnu AI aplikaciju i razumjeti
+                kako <strong>system prompt</strong> i <strong>temperatura</strong> mijenjaju ton odgovora — isti model,
+                isti grad, potpuno drugačiji tekst. Iza humora uči se ozbiljna lekcija prompt engineeringa.</p>
+        </div>
+
+        <nav class="toc">
+            <h3>Sadržaj</h3>
+            <ol>
+                <li><a href="#uvod">Uvod i preduslovi</a></li>
+                <li><a href="#vscode">Kreiranje projekta u VS Code-u</a></li>
+                <li><a href="#venv">Virtualno okruženje i requirements</a></li>
+                <li><a href="#env">Konfiguracija .env fajla</a></li>
+                <li><a href="#main-py">main.py — linija po linija</a></li>
+                <li><a href="#api">API dokumentacija</a></li>
+                <li><a href="#frontend">Frontend (static/index.html)</a></li>
+                <li><a href="#pokretanje">Pokretanje i testiranje</a></li>
+                <li><a href="#troubleshooting">Rješavanje problema</a></li>
+                <li><a href="#eksperimenti">Eksperimenti</a></li>
+                <li><a href="#recnik">Rečnik pojmova</a></li>
+                <li><a href="#zakljucak">Šta smo naučili</a></li>
+            </ol>
+        </nav>
+
+        <h2 id="uvod">Teorijski uvod — Zašto ovaj projekat i šta gradimo?</h2>
+        <p>
+            AI Debata je web aplikacija u kojoj AI glumi stand-up komičara iz Bosne i Hercegovine.
+            Korisnik odabere jedan od 9 gradova (Sarajevo, Tuzla, Banja Luka, Brčko, Mostar, Trebinje, Bihać, Zenica, Stolac),
+            a aplikacija generira humorističan <strong>kritika</strong> (prijateljsku šalu) ili poetičan <strong>kompliment</strong>.
+            U <strong>Debata Gradova</strong> modu dva grada se međusobno kritikuju — svaki iz perspektive svojih stanovnika.
+        </p>
+
+        <h3>Zašto radimo ovaj projekat i čemu služi?</h3>
+        <p>
+            Ovaj projekat pokazuje da se <strong>ne mijenja model</strong> da bi se promijenio output — mijenja se
+            <strong>instrukcija</strong> (system prompt) i <strong>parametar kreativnosti</strong> (temperatura).
+            Isti DeepSeek ili Llama model može biti sarkastični komičar ili zaljubljeni pjesnik — samo zbog različitog prompta.
+        </p>
+        <p>
+            Pored toga, učimo <strong>paralelne API pozive</strong> pomoću <code>asyncio.gather</code>: u battle modu
+            dva LLM poziva kreću istovremeno, pa korisnik čeka ~2–3 sekunde umjesto ~4–6.
+        </p>
+
+        <h3>Šta želimo demonstrirati?</h3>
+        <ul>
+            <li><strong>System prompt kontroliše ton</strong> — kritika vs kompliment vs battle perspektiva</li>
+            <li><strong>Temperatura</strong> — 1.0 za humor (nepredvidljivost), 0.9 za poetičnije komplimente</li>
+            <li><strong>Stil u promptu</strong> — blagi / srednji / brutalni nisu posebni modeli, već tekst u instrukciji</li>
+            <li><strong>Etičke granice (guardrails)</strong> — eksplicitna zabrana uvreda na nacionalnoj/vjerskoj osnovi</li>
+            <li><strong>asyncio.gather</strong> — paralelni nezavisni LLM pozivi</li>
+            <li><strong>Slobodan tekst</strong> — za razliku od kviz projekta, ovdje ne tražimo JSON od modela</li>
+        </ul>
+
+        <h3>Dva moda rada aplikacije</h3>
+        <table>
+            <thead>
+                <tr><th>Mod</th><th>Šta radi</th><th>API endpoint</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Solo</strong></td>
+                    <td>Kritika ili kompliment za jedan grad, s izborom stila humora</td>
+                    <td><code>POST /api/kritikauj</code> ili <code>POST /api/pohvali</code></td>
+                </tr>
+                <tr>
+                    <td><strong>Debata Gradova</strong></td>
+                    <td>Dva grada kritikuju jedan drugog paralelno</td>
+                    <td><code>POST /api/debata</code></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Stateless API — nema historije razgovora</h3>
+        <p>
+            Kao i u projektu Šaljivi Asistent, svaki zahtjev šalje modelu samo <strong>dvije poruke</strong>:
+            <code>system</code> (instrukcija) i <code>user</code> (trenutni zadatak). Model ne pamti prethodne kritike.
+            Chat UI prikazuje rezultate lokalno u browseru, ali ih ne šalje nazad serveru.
+        </p>
+
+        <h3>Preduslovi</h3>
+        <table>
+            <thead>
+                <tr><th>Šta vam treba</th><th>Kako provjeriti</th><th>Gdje nabaviti</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Python 3.11+</strong></td>
+                    <td><code>python --version</code></td>
+                    <td><a href="https://python.org" target="_blank">python.org</a></td>
+                </tr>
+                <tr>
+                    <td><strong>VS Code</strong></td>
+                    <td>Otvorite program</td>
+                    <td><a href="https://code.visualstudio.com" target="_blank">code.visualstudio.com</a></td>
+                </tr>
+                <tr>
+                    <td><strong>Python ekstenzija</strong></td>
+                    <td>Extensions → tražite "Python"</td>
+                    <td>Microsoft Python ekstenzija u VS Code-u</td>
+                </tr>
+                <tr>
+                    <td><strong>DeepSeek API ključ</strong> (preporučeno)</td>
+                    <td>U <code>.env</code> fajlu</td>
+                    <td>Od predavača ili platform.deepseek.com</td>
+                </tr>
+                <tr>
+                    <td><strong>Ollama</strong> (opcionalno)</td>
+                    <td><code>http://localhost:11434</code></td>
+                    <td>Lokalni AI fallback — šale mogu biti generičnije</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Dva načina rada</h3>
+        <ul>
+            <li><strong>Gradite od nule</strong> — pratite ovaj vodič korak po korak i sami kucate svaki fajl.</li>
+            <li><strong>Otvorite gotov projekat</strong> — folder <code>projekti/mini-debata</code> već postoji u repozitoriju.
+                Koristite vodič da <em>razumijete</em> svaki dio koda.</li>
+        </ul>
+
+        <div class="ascii-box">ARHITEKTURA — AI Debata (port 8014)
+
+┌────────────┐         ┌──────────────────────────────┐
+│  Browser   │  POST   │  FastAPI (main.py)            │
+│  index.html│────────▶│  /api/kritikauj                 │
+│  Solo/Debata│         │  /api/pohvali                 │
+│            │◀────────│  /api/debata (+ asyncio.gather)│
+└────────────┘  JSON   └──────────────┬───────────────┘
+                                      │
+                                      ▼
+                           ┌──────────────────────┐
+                           │  DeepSeek API / Ollama│
+                           │  messages: [          │
+                           │    {system: prompt},  │
+                           │    {user: zadatak}    │
+                           │  ]                    │
+                           │  ← SAMO 2 PORUKE! →   │
+                           └──────────────────────┘</div>
+
+        <div class="concept"><strong>Ključni koncept — Isti grad, suprotan ton:</strong> Odaberite Mostar, kliknite
+            "Kritikuj!" pa "Pohvali!" bez mijenjanja grada. Isti model, isti grad — potpuno drugačiji tekst jer je
+            system prompt drugačiji (komičar vs pjesnik).</div>
+
+        <h3>Šta ćemo naučiti?</h3>
+        <ul>
+            <li><strong>Chat API</strong> — <code>messages</code> s rolama <code>system</code> i <code>user</code></li>
+            <li><strong>Prompt engineering</strong> — persona + zadatak + stil + pravila + granice</li>
+            <li><strong>Temperatura</strong> — zašto humor koristi 1.0, kompliment 0.9</li>
+            <li><strong>asyncio.gather</strong> — paralelni LLM pozivi u battle modu</li>
+            <li><strong>FastAPI</strong> — GET za HTML, POST za tri različita zadatka</li>
+            <li><strong>Frontend</strong> — tabovi, gradovi, fetch prema tri endpointa</li>
+        </ul>
+
+        <h2 id="vscode">Korak 1 — Kreiranje projekta u VS Code-u</h2>
+
+        <div class="step">
+            <span class="step-num">1</span>
+            <h3>Otvorite repozitorij u VS Code-u</h3>
+            <ol>
+                <li>Pokrenite <strong>Visual Studio Code</strong></li>
+                <li>Kliknite <strong>File → Open Folder</strong> (ili <kbd>Ctrl</kbd>+<kbd>K</kbd> pa <kbd>Ctrl</kbd>+<kbd>O</kbd>)</li>
+                <li>Odaberite folder <code>AI-Training</code> (cijeli repozitorij)</li>
+            </ol>
+            <div class="tip"><strong>Explorer panel:</strong> Ako ga ne vidite, pritisnite
+                <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>.</div>
+        </div>
+
+        <div class="step">
+            <span class="step-num">2</span>
+            <h3>Kreirajte folder projekta</h3>
+            <p><strong>Način A — mišem u VS Code-u (preporučeno):</strong></p>
+            <ol>
+                <li>U Exploreru pronađite folder <code>projekti</code></li>
+                <li><strong>Desni klik</strong> na <code>projekti</code> → <strong>New Folder</strong></li>
+                <li>Upišite: <code>mini-debata</code></li>
+                <li><strong>Desni klik</strong> na novi folder → <strong>New Folder</strong> → <code>static</code></li>
+            </ol>
+            <p><strong>Način B — terminal:</strong></p>
+            <p>Otvorite terminal: <kbd>Ctrl</kbd>+<kbd>`</kbd></p>
+<pre><code>cd projekti
+mkdir mini-debata
+cd mini-debata
+mkdir static</code></pre>
+        </div>
+
+        <div class="step">
+            <span class="step-num">3</span>
+            <h3>Kreirajte prazne fajlove</h3>
+            <table>
+                <thead><tr><th>Fajl</th><th>Gdje</th><th>Svrha</th></tr></thead>
+                <tbody>
+                    <tr><td><code>main.py</code></td><td>mini-debata/</td><td>Backend — FastAPI + LLM + asyncio</td></tr>
+                    <tr><td><code>requirements.txt</code></td><td>mini-debata/</td><td>Python zavisnosti</td></tr>
+                    <tr><td><code>.env.example</code></td><td>mini-debata/</td><td>Šablon za API ključeve</td></tr>
+                    <tr><td><code>static/index.html</code></td><td>static/</td><td>Frontend — Solo i Debata UI</td></tr>
+                </tbody>
+            </table>
+            <div class="ascii-box">mini-debata/
+├── main.py
+├── requirements.txt
+├── .env.example
+├── .env              ← kreirate vi (ne commitujte!)
+├── static/
+│   └── index.html
+└── uputstvo.html     ← ovaj vodič</div>
+            <div class="checkpoint"><strong>Kontrolna tačka:</strong> Imate folder <code>mini-debata</code> s
+                podfolderom <code>static</code> i praznim fajlovima.</div>
+        </div>
+
+        <h2 id="venv">Korak 2 — Virtualno okruženje i requirements.txt</h2>
+
+        <div class="concept"><strong>Šta je virtualno okruženje (venv)?</strong> Izolirana Python instalacija samo za
+            ovaj projekat — biblioteke se ne miješaju s drugim projektima na računaru.</div>
+
+        <div class="step">
+            <span class="step-num">1</span>
+            <h3>Kreirajte requirements.txt</h3>
+            <p>Otvorite <code>requirements.txt</code> i upišite:</p>
+<pre><code>fastapi==0.115.0
+uvicorn==0.30.0
+openai&gt;=1.84.0
+python-dotenv==1.0.0</code></pre>
+            <table>
+                <thead><tr><th>Paket</th><th>Zašto nam treba</th><th>Gdje u kodu</th></tr></thead>
+                <tbody>
+                    <tr><td><code>fastapi</code></td><td>Web framework za API</td><td><code>FastAPI()</code>, <code>@app.post</code></td></tr>
+                    <tr><td><code>uvicorn</code></td><td>ASGI server</td><td><code>uvicorn main:app --port 8014</code></td></tr>
+                    <tr><td><code>openai</code></td><td>SDK za DeepSeek i Ollama</td><td><code>AsyncOpenAI</code>, <code>chat.completions.create</code></td></tr>
+                    <tr><td><code>python-dotenv</code></td><td>Čita <code>.env</code> fajl</td><td><code>load_dotenv()</code></td></tr>
+                </tbody>
+            </table>
+            <div class="tip"><strong>Napomena:</strong> <code>asyncio</code> dolazi ugrađen u Python — ne instalira se posebno.</div>
+        </div>
+
+        <div class="step">
+            <span class="step-num">2</span>
+            <h3>Kreirajte i aktivirajte venv</h3>
+<pre><code>python -m venv venv</code></pre>
+            <p>Aktivirajte venv (Windows PowerShell):</p>
+<pre><code>.\venv\Scripts\Activate.ps1</code></pre>
+            <div class="expected-output">
+<pre><code>(venv) PS X:\...\mini-debata&gt;</code></pre>
+            </div>
+            <div class="warning"><strong>Greška "running scripts is disabled":</strong>
+<pre><code>Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser</code></pre>
+            </div>
+        </div>
+
+        <div class="step">
+            <span class="step-num">3</span>
+            <h3>Instalirajte biblioteke</h3>
+<pre><code>pip install -r requirements.txt</code></pre>
+            <div class="warning"><strong>ModuleNotFoundError kasnije?</strong> Najčešći uzrok: zaboravili ste aktivirati <code>(venv)</code>.</div>
+        </div>
+
+        <h2 id="env">Korak 3 — Konfiguracija .env fajla</h2>
+
+        <div class="step">
+            <span class="step-num">1</span>
+            <h3>Kopirajte šablon</h3>
+<pre><code>copy .env.example .env</code></pre>
+            <p>Sadržaj <code>.env</code> fajla:</p>
+<pre><code># DeepSeek API ključ
+DEEPSEEK_API_KEY=sk-vas-kljuc-ovdje
+
+# Ollama konfiguracija (ako nemate DeepSeek API ključ)
+OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_MODEL_SMALL=llama3.2:1b
+
+# Aplikacija
+APP_PORT=8014</code></pre>
+        </div>
+
+        <div class="step">
+            <span class="step-num">2</span>
+            <h3>Objašnjenje varijabli</h3>
+            <table>
+                <thead><tr><th>Varijabla</th><th>Primjer</th><th>Šta radi</th></tr></thead>
+                <tbody>
+                    <tr><td><code>DEEPSEEK_API_KEY</code></td><td><code>sk-pravi-kljuc...</code></td><td>Ključ za DeepSeek cloud. Ako je placeholder, koristi se Ollama.</td></tr>
+                    <tr><td><code>OLLAMA_BASE_URL</code></td><td><code>http://localhost:11434</code></td><td>Adresa lokalnog Ollama servera.</td></tr>
+                    <tr><td><code>OLLAMA_MODEL_SMALL</code></td><td><code>llama3.2:1b</code></td><td>Mali lokalni model (~700 MB) — humor može biti slabiji.</td></tr>
+                    <tr><td><code>APP_PORT</code></td><td><code>8014</code></td><td>Informativna varijabla. Stvarni port zadajemo u uvicorn: <code>--port 8014</code>.</td></tr>
+                </tbody>
+            </table>
+            <div class="warning"><strong>Nikad ne commitujte .env!</strong> U repou je samo <code>.env.example</code>.</div>
+            <div class="warning"><strong>.env se čita samo pri pokretanju!</strong> Promjene zahtijevaju restart servera.</div>
+        </div>
+
+        <div class="step">
+            <span class="step-num">3</span>
+            <h3>Prioritet: DeepSeek ili Ollama?</h3>
+            <p>Funkcija <code>get_llm_client()</code> u <code>main.py</code> odlučuje:</p>
+            <ol>
+                <li>Ako <code>DEEPSEEK_API_KEY</code> postoji i nije placeholder → <strong>DeepSeek</strong> (cloud, bolji humor)</li>
+                <li>Inače → <strong>Ollama</strong> (lokalno, besplatno)</li>
+            </ol>
+            <p>Za Ollamu: <code>ollama pull llama3.2:1b</code></p>
+        </div>
+
+        <h2 id="main-py">Korak 4 — main.py — Linija po linija</h2>
+        <p>Otvorite <code>main.py</code> u VS Code-u. Gradimo fajl postepeno — svaki podkorak dodaje novi dio koda.
+            Na kraju imate kompletan backend od ~192 linije.</p>
+
+        <div class="sub-step">
+            <div class="sub-step-label">4a — Docstring (linije 1–8)</div>
+<pre><code>&quot;&quot;&quot;
+Mini-projekat: AI Debata — Gradovi BiH
+Svrha: AI generira humoristične &quot;kritike&quot; i komplimente za bosanske gradove,
+       te organizira &quot;bitke&quot; između dva grada.
+
+Pokretanje:
+    uvicorn main:app --reload --port 8014
+&quot;&quot;&quot;</code></pre>
+            <table>
+                <thead><tr><th>Element</th><th>Šta znači</th></tr></thead>
+                <tbody>
+                    <tr><td><code>--port 8014</code></td><td>Server sluša na portu 8014 (različit od Šaljivog Asistenta 8017)</td></tr>
+                    <tr><td><code>--reload</code></td><td>Automatski restart pri promjeni koda — korisno za eksperimente s temperaturom</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="sub-step">
+            <div class="sub-step-label">4b — Importi (linije 10–18)</div>
+<pre><code>import asyncio
+import os
+
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from pydantic import BaseModel
+from dotenv import load_dotenv
+from openai import AsyncOpenAI</code></pre>
+            <table>
+                <thead><tr><th>Import</th><th>Šta radi</th><th>Gdje koristimo</th></tr></thead>
+                <tbody>
+                    <tr><td><code>asyncio</code></td><td>Asinhrono programiranje u Pythonu</td><td><code>asyncio.gather()</code> u <code>debata()</code></td></tr>
+                    <tr><td><code>FastAPI</code></td><td>Web framework</td><td><code>app = FastAPI(...)</code></td></tr>
+                    <tr><td><code>StaticFiles</code></td><td>Servira statičke fajlove</td><td><code>app.mount("/static", ...)</code></td></tr>
+                    <tr><td><code>FileResponse</code></td><td>Vraća HTML fajl</td><td><code>return FileResponse("static/index.html")</code></td></tr>
+                    <tr><td><code>BaseModel</code></td><td>Pydantic validacija</td><td><code>KritikaRequest</code>, <code>DebataResponse</code>, itd.</td></tr>
+                    <tr><td><code>AsyncOpenAI</code></td><td>Asinhroni LLM klijent</td><td>Svi <code>await client.chat.completions.create</code> pozivi</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="sub-step">
+            <div class="sub-step-label">4c — Inicijalizacija i lista gradova (linije 20–33)</div>
+<pre><code>load_dotenv()
+
+app = FastAPI(
+    title=&quot;Mini-projekat — AI Debata&quot;,
+    description=&quot;AI generira humoristične kritike i komplimente za gradove BiH&quot;,
+    version=&quot;1.0.0&quot;,
+)
+
+app.mount(&quot;/static&quot;, StaticFiles(directory=&quot;static&quot;), name=&quot;static&quot;)
+
+GRADOVI = [
+    &quot;Sarajevo&quot;, &quot;Tuzla&quot;, &quot;Banja Luka&quot;, &quot;Brčko&quot;, &quot;Mostar&quot;,
+    &quot;Trebinje&quot;, &quot;Bihać&quot;, &quot;Zenica&quot;, &quot;Stolac&quot;,
+]</code></pre>
+            <p><code>GRADOVI</code> je Python lista na backendu — frontend ima istu listu u JavaScriptu
+                (<code>gradovi</code> niz u <code>index.html</code>). Grad se šalje kao string u JSON zahtjevu;
+                backend ne provjerava da li je grad u listi (model će ipak pokušati odgovoriti).</p>
+        </div>
+
+        <div class="sub-step">
+            <div class="sub-step-label">4d — Funkcija get_llm_client() (linije 40–46)</div>
+<pre><code>def get_llm_client():
+    api_key = os.getenv(&quot;DEEPSEEK_API_KEY&quot;, &quot;&quot;).strip()
+    if api_key and api_key != &quot;sk-vas-kljuc-ovdje&quot;:
+        return AsyncOpenAI(api_key=api_key, base_url=&quot;https://api.deepseek.com/v1&quot;), &quot;deepseek-chat&quot;
+    ollama_url = os.getenv(&quot;OLLAMA_BASE_URL&quot;, &quot;http://localhost:11434&quot;)
+    model = os.getenv(&quot;OLLAMA_MODEL_SMALL&quot;, &quot;llama3.2:1b&quot;)
+    return AsyncOpenAI(api_key=&quot;ollama&quot;, base_url=f&quot;{ollama_url}/v1&quot;), model</code></pre>
+            <p>Isti fallback pattern kao u <a href="../dan2-saljivi-asistent/uputstvo.html">Šaljivi Asistent</a> i ostalim
+                projektima kursa. Funkcija vraća <strong>tuple</strong> <code>(klijent, ime_modela)</code>.</p>
+        </div>
+
+        <div class="sub-step">
+            <div class="sub-step-label">4e — Pydantic modeli (linije 53–85)</div>
+<pre><code>class KritikaRequest(BaseModel):
+    grad: str = &quot;Sarajevo&quot;
+    stil: str = &quot;srednji&quot;  # &quot;blagi&quot; | &quot;srednji&quot; | &quot;brutalni&quot;
+
+
+class KritikaResponse(BaseModel):
+    tekst: str
+    grad: str
+    stil: str
+    model: str
+
+
+class PohvalaRequest(BaseModel):
+    grad: str = &quot;Sarajevo&quot;
+
+
+class PohvalaResponse(BaseModel):
+    tekst: str
+    grad: str
+    model: str
+
+
+class DebataRequest(BaseModel):
+    grad1: str = &quot;Sarajevo&quot;
+    grad2: str = &quot;Mostar&quot;
+
+
+class DebataResponse(BaseModel):
+    kritika1: str
+    kritika2: str
+    grad1: str
+    grad2: str
+    model: str</code></pre>
+            <table>
+                <thead><tr><th>Model</th><th>Svrha</th><th>Ključna polja</th></tr></thead>
+                <tbody>
+                    <tr><td><code>KritikaRequest</code></td><td>Ulaz za kritika</td><td><code>grad</code>, <code>stil</code> (blagi/srednji/brutalni)</td></tr>
+                    <tr><td><code>KritikaResponse</code></td><td>Izlaz kritikaa</td><td><code>tekst</code> — slobodan tekst od LLM-a</td></tr>
+                    <tr><td><code>PohvalaRequest</code></td><td>Ulaz za kompliment</td><td>Samo <code>grad</code></td></tr>
+                    <tr><td><code>DebataRequest</code></td><td>Ulaz za bitku</td><td><code>grad1</code>, <code>grad2</code></td></tr>
+                    <tr><td><code>DebataResponse</code></td><td>Izlaz bitke</td><td><code>kritika1</code> (grad1 kritikuje grad2), <code>kritika2</code> (obrnuto)</td></tr>
+                </tbody>
+            </table>
+            <div class="alert-info"><strong>Zašto nema JSON polja u odgovoru?</strong> Za razliku od Kviz Majstora koji traži
+                strukturirani JSON od modela, ovdje LLM vraća običan tekst. Pydantic modeli samo pakuju taj tekst u
+                predvidljiv API format — ne parsiraju JSON iz odgovora modela.</div>
+        </div>
+
+        <div class="sub-step">
+            <div class="sub-step-label">4f — GET / (linije 92–94)</div>
+<pre><code>@app.get(&quot;/&quot;)
+async def root():
+    return FileResponse(&quot;static/index.html&quot;)</code></pre>
+            <p>Kada otvorite <code>http://localhost:8014</code>, FastAPI vraća glavnu HTML stranicu.</p>
+        </div>
+
+        <div class="sub-step">
+            <div class="sub-step-label">4g — POST /api/kritikauj (linije 97–127)</div>
+<pre><code>@app.post(&quot;/api/kritikauj&quot;, response_model=KritikaResponse)
+async def kritikauj(req: KritikaRequest):
+    client, model = get_llm_client()
+
+    system_prompt = (
+        f&quot;Ti si stand-up komičar iz Bosne i Hercegovine. &quot;
+        f&quot;Tvoj zadatak je da na duhovit način \&quot;kritikuješ\&quot; grad {req.grad}.\n\n&quot;
+        f&quot;Stil: {req.stil}\n&quot;
+        &quot;- \&quot;blagi\&quot; = nježne šale, kao da pričaš s prijateljem iz tog grada\n&quot;
+        &quot;- \&quot;srednji\&quot; = oštrije šale, ali s ljubavlju\n&quot;
+        &quot;- \&quot;brutalni\&quot; = bezobrazne šale (ali NIKAD uvredljive na nacionalnoj/vjerskoj/etničkoj osnovi!)\n\n&quot;
+        &quot;Pravila:\n&quot;
+        &quot;1. Koristi lokalne reference (kafane, ulice, navike, vremensku prognozu, saobraćaj...)\n&quot;
+        &quot;2. Budi duhovit, ne uvredljiv — cilj je da se svi smiju, uključujući ljude iz tog grada\n&quot;
+        &quot;3. Maksimalno 4-5 rečenica\n&quot;
+        &quot;4. Piši na bosanskom jeziku\n&quot;
+        &quot;5. Koristi humor prepoznatljiv ljudima iz BiH&quot;
+    )
+
+    response = await client.chat.completions.create(
+        model=model,
+        temperature=1.0,
+        messages=[
+            {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: system_prompt},
+            {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Kritikuj grad {req.grad} u stilu: {req.stil}.&quot;},
+        ],
+    )
+
+    tekst = response.choices[0].message.content.strip()
+    return KritikaResponse(tekst=tekst, grad=req.grad, stil=req.stil, model=model)</code></pre>
+
+            <h4>Struktura dobrog system prompta za kreativni sadržaj</h4>
+            <table>
+                <thead><tr><th>Dio prompta</th><th>Šta radi</th><th>Primjer u kodu</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Persona</strong></td><td>Postavlja ulogu i ton</td><td>"Ti si stand-up komičar iz BiH"</td></tr>
+                    <tr><td><strong>Zadatak</strong></td><td>Jasno definiše cilj</td><td>"kritikauj grad {grad}"</td></tr>
+                    <tr><td><strong>Stil</strong></td><td>Fino podešavanje intenziteta</td><td>blagi / srednji / brutalni — samo tekst u promptu!</td></tr>
+                    <tr><td><strong>Pravila</strong></td><td>Ograničenja formata i jezika</td><td>4-5 rečenica, bosanski, lokalne reference</td></tr>
+                    <tr><td><strong>Guardrail</strong></td><td>Etička granica</td><td>"NIKAD uvredljive na nacionalnoj/vjerskoj/etničkoj osnovi"</td></tr>
+                </tbody>
+            </table>
+
+            <div class="warning"><strong>Ključno — temperatura 1.0:</strong> Humor zahtijeva nepredvidljivost. Na 0.3 kritikaovi
+                su generički i ponavljaju se; na 1.0 model bira neočekivane riječi i metafore.</div>
+        </div>
+
+        <div class="sub-step">
+            <div class="sub-step-label">4h — POST /api/pohvali (linije 130–152)</div>
+<pre><code>@app.post(&quot;/api/pohvali&quot;, response_model=PohvalaResponse)
+async def pohvali(req: PohvalaRequest):
+    client, model = get_llm_client()
+
+    system_prompt = (
+        f&quot;Ti si pjesnik koji je beznadežno zaljubljen u grad {req.grad}. &quot;
+        f&quot;Napiši najljepši, najentuzijastičniji kompliment za ovaj grad. &quot;
+        f&quot;Koristi lokalne reference, historiju, ljepotu, ljude. &quot;
+        f&quot;4-5 rečenica na bosanskom. Budi poetičan ali ne pretjerano formalan.&quot;
+    )
+
+    response = await client.chat.completions.create(
+        model=model,
+        temperature=0.9,
+        messages=[
+            {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: system_prompt},
+            {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Napiši kompliment za grad {req.grad}.&quot;},
+        ],
+    )
+
+    tekst = response.choices[0].message.content.strip()
+    return PohvalaResponse(tekst=tekst, grad=req.grad, model=model)</code></pre>
+
+            <div class="prompt-comparison">
+                <div class="prompt-box kritika">
+                    <h5>Kritika — komičar</h5>
+                    <p><em>"Ti si stand-up komičar... kritikauj grad..."</em></p>
+                    <p><strong>Temperatura: 1.0</strong></p>
+                </div>
+                <div class="prompt-box compliment">
+                    <h5>Kompliment — pjesnik</h5>
+                    <p><em>"Ti si pjesnik zaljubljen u grad... napiši kompliment..."</em></p>
+                    <p><strong>Temperatura: 0.9</strong> (malo koherentnije od šale)</p>
+                </div>
+            </div>
+
+            <div class="concept"><strong>Isti grad, dva endpointa:</strong> Frontend šalje isti <code>grad</code>, ali različit
+                URL (<code>/api/kritikauj</code> vs <code>/api/pohvali</code>). Backend gradi potpuno drugačiji system prompt.
+                To je srž prompt engineeringa u produkciji.</div>
+        </div>
+
+        <div class="sub-step">
+            <div class="sub-step-label">4i — POST /api/debata + asyncio.gather (linije 155–191)</div>
+<pre><code>@app.post(&quot;/api/debata&quot;, response_model=DebataResponse)
+async def debata(req: DebataRequest):
+    client, model = get_llm_client()
+
+    def _system(grad_iz, grad_protiv):
+        return (
+            f&quot;Ti si stand-up komičar iz grada {grad_iz}. &quot;
+            f&quot;Kritikuj grad {grad_protiv} iz perspektive stanovnika {grad_iz}. &quot;
+            f&quot;Koristi rivalstvo između ova dva grada. &quot;
+            f&quot;Budi duhovit, ne uvredljiv. 3-4 rečenice na bosanskom. &quot;
+            f&quot;NIKAD uvrede na nacionalnoj/vjerskoj/etničkoj osnovi!&quot;
+        )
+
+    async def _call(grad_iz, grad_protiv):
+        resp = await client.chat.completions.create(
+            model=model,
+            temperature=1.0,
+            messages=[
+                {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: _system(grad_iz, grad_protiv)},
+                {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;Kritikuj {grad_protiv} iz perspektive {grad_iz}.&quot;},
+            ],
+        )
+        return resp.choices[0].message.content.strip()
+
+    kritika1, kritika2 = await asyncio.gather(
+        _call(req.grad1, req.grad2),
+        _call(req.grad2, req.grad1),
+    )
+
+    return DebataResponse(
+        kritika1=kritika1, kritika2=kritika2,
+        grad1=req.grad1, grad2=req.grad2, model=model,
+    )</code></pre>
+
+            <h4>Šta je asyncio.gather?</h4>
+            <p><code>asyncio.gather</code> pokreće više <code>async</code> funkcija <strong>istovremeno</strong> i čeka da sve završe.</p>
+            <div class="ascii-box">SEKVENCIJALNO (sporo)              PARALELNO (brzo — ovaj projekat)
+─────────────────────              ─────────────────────────────────
+kritika1 = await _call(...)          kritika1, kritika2 = await asyncio.gather(
+  čeka 2-3 s                           _call(grad1, grad2),   # oba kreću
+kritika2 = await _call(...)                _call(grad2, grad1),   # istovremeno
+  čeka još 2-3 s                     )
+Ukupno: 4-6 sekundi                Ukupno: ~2-3 s (sporiji od dva)</div>
+
+            <table>
+                <thead><tr><th>Element</th><th>Šta radi</th></tr></thead>
+                <tbody>
+                    <tr><td><code>_system(grad_iz, grad_protiv)</code></td><td>Gradi prompt s <strong>identitetom grada</strong> — nije generički komičar</td></tr>
+                    <tr><td><code>_call(...)</code></td><td>Unutrašnja async funkcija — jedan LLM poziv</td></tr>
+                    <tr><td><code>asyncio.gather(...)</code></td><td>Dva poziva paralelno: grad1→grad2 i grad2→grad1</td></tr>
+                    <tr><td><code>kritika1</code></td><td>Tekst od perspektive <code>grad1</code> protiv <code>grad2</code></td></tr>
+                    <tr><td><code>kritika2</code></td><td>Obrnuto — <code>grad2</code> kritikuje <code>grad1</code></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="checkpoint"><strong>Kontrolna tačka main.py:</strong> Imate kompletan backend s tri POST endpointa,
+            različitim promptovima, temperaturama i paralelnim bitkom. Razumijete zašto nema historije u <code>messages</code>.</div>
+
+        <h2 id="api">API dokumentacija</h2>
+        <p>Server sluša na <code>http://localhost:8014</code>. Interaktivna dokumentacija: <a href="http://localhost:8014/docs" target="_blank">/docs</a></p>
+
+        <table>
+            <thead>
+                <tr><th>Metoda</th><th>Putanja</th><th>Funkcija</th><th>Request</th><th>Response</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>GET</td><td><code>/</code></td><td><code>root()</code></td><td>—</td><td>HTML (index.html)</td></tr>
+                <tr><td>POST</td><td><code>/api/kritikauj</code></td><td><code>kritikauj()</code></td><td><code>KritikaRequest</code></td><td><code>KritikaResponse</code></td></tr>
+                <tr><td>POST</td><td><code>/api/pohvali</code></td><td><code>pohvali()</code></td><td><code>PohvalaRequest</code></td><td><code>PohvalaResponse</code></td></tr>
+                <tr><td>POST</td><td><code>/api/debata</code></td><td><code>debata()</code></td><td><code>DebataRequest</code></td><td><code>DebataResponse</code></td></tr>
+            </tbody>
+        </table>
+
+        <h3>POST /api/kritikauj</h3>
+<pre><code>curl -X POST http://localhost:8014/api/kritikauj ^
+  -H &quot;Content-Type: application/json&quot; ^
+  -d &quot;{\&quot;grad\&quot;: \&quot;Mostar\&quot;, \&quot;stil\&quot;: \&quot;srednji\&quot;}&quot;</code></pre>
+        <p><strong>Primjer odgovora:</strong></p>
+<pre><code>{
+  &quot;tekst&quot;: &quot;Mostar — grad gdje se mostovi grade duže nego putevi...&quot;,
+  &quot;grad&quot;: &quot;Mostar&quot;,
+  &quot;stil&quot;: &quot;srednji&quot;,
+  &quot;model&quot;: &quot;deepseek-chat&quot;
+}</code></pre>
+
+        <h3>POST /api/pohvali</h3>
+<pre><code>curl -X POST http://localhost:8014/api/pohvali ^
+  -H &quot;Content-Type: application/json&quot; ^
+  -d &quot;{\&quot;grad\&quot;: \&quot;Mostar\&quot;}&quot;</code></pre>
+
+        <h3>POST /api/debata</h3>
+<pre><code>curl -X POST http://localhost:8014/api/debata ^
+  -H &quot;Content-Type: application/json&quot; ^
+  -d &quot;{\&quot;grad1\&quot;: \&quot;Sarajevo\&quot;, \&quot;grad2\&quot;: \&quot;Mostar\&quot;}&quot;</code></pre>
+        <p><strong>Primjer odgovora:</strong></p>
+<pre><code>{
+  &quot;kritika1&quot;: &quot;Mostarci misle da im je Stari most najveća atrakcija...&quot;,
+  &quot;kritika2&quot;: &quot;Sarajevo — grad gdje se tramvaj kasni čak i u AI simulaciji...&quot;,
+  &quot;grad1&quot;: &quot;Sarajevo&quot;,
+  &quot;grad2&quot;: &quot;Mostar&quot;,
+  &quot;model&quot;: &quot;deepseek-chat&quot;
+}</code></pre>
+
+        <div class="ascii-box">TOK PODATAKA — Solo kritika
+
+Browser                    FastAPI                    LLM
+   │                          │                         │
+   │ POST /api/kritikauj        │                         │
+   │ {grad, stil}             │ gradi system_prompt     │
+   │─────────────────────────▶│────────────────────────▶│
+   │                          │ temp=1.0, messages[2]   │
+   │◀─────────────────────────│ KritikaResponse           │
+   │ prikaži u kritika kartonu  │                         │</div>
+
+        <h2 id="frontend">Korak 5 — Frontend (static/index.html)</h2>
+
+        <div class="step">
+            <span class="step-num">1</span>
+            <h3>Struktura stranice</h3>
+            <p>Frontend je jedan HTML fajl s ugrađenim CSS-om i JavaScriptom. Dva moda kontrolišu tabovi:</p>
+            <table>
+                <thead><tr><th>Element</th><th>id / klasa</th><th>Svrha</th></tr></thead>
+                <tbody>
+                    <tr><td>Tab Solo</td><td><code>tab-solo</code></td><td>Prikazuje solo panel</td></tr>
+                    <tr><td>Tab Debata</td><td><code>tab-debata</code></td><td>Prikazuje battle panel</td></tr>
+                    <tr><td>Solo gradovi</td><td><code>solo-cities</code></td><td>Dinamički generisana dugmad gradova</td></tr>
+                    <tr><td>Stil kritikaa</td><td><code>style-grid</code></td><td>Blagi / Srednji / Brutalni</td></tr>
+                    <tr><td>Kritika dugme</td><td><code>btn-kritika</code></td><td>POST <code>/api/kritikauj</code></td></tr>
+                    <tr><td>Kompliment dugme</td><td><code>btn-compliment</code></td><td>POST <code>/api/pohvali</code></td></tr>
+                    <tr><td>Battle gradovi</td><td><code>battle-cities1</code>, <code>battle-cities2</code></td><td>Dva nezavisna izbora</td></tr>
+                    <tr><td>Debata dugme</td><td><code>btn-debata</code></td><td>POST <code>/api/debata</code></td></tr>
+                    <tr><td>Loading</td><td><code>loading</code></td><td>Spinner + timer sekundi</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>JavaScript — stanje aplikacije</h3>
+<pre><code>let currentMode = 'solo';
+let soloCity = 'Sarajevo';
+let soloStyle = 'srednji';
+let battleCity1 = 'Sarajevo';
+let battleCity2 = 'Mostar';</code></pre>
+        <p>Ove varijable drže trenutni izbor korisnika. Nema niza historije poruka — svaki klik šalje samo trenutni grad/stil.</p>
+
+        <h3>JavaScript — buildCityButtons()</h3>
+        <p>Pomoćna funkcija koja kreira dugmad za gradove i označava aktivni grad:</p>
+<pre><code>function buildCityButtons(container, cities, selected, onClick) {
+    container.innerHTML = '';
+    cities.forEach(grad =&gt; {
+        const btn = document.createElement('button');
+        btn.className = 'city-btn' + (grad === selected ? ' active' : '');
+        btn.textContent = grad;
+        btn.addEventListener('click', () =&gt; {
+            container.querySelectorAll('.city-btn').forEach(b =&gt; b.classList.remove('active'));
+            btn.classList.add('active');
+            onClick(grad);
+        });
+        container.appendChild(btn);
+    });
+}</code></pre>
+
+        <h3>JavaScript — Kritika (fetch /api/kritikauj)</h3>
+<pre><code>const res = await fetch('/api/kritikauj', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ grad: soloCity, stil: soloStyle })
+});
+const data = await res.json();
+kritikaBody.textContent = data.tekst;
+kritikaTemp.textContent = 'Temperatura: 1.0 | Model: ' + data.model;</code></pre>
+        <div class="alert-info"><strong>Bez historije!</strong> U JSON tijelu idu samo <code>grad</code> i <code>stil</code>.
+            Prethodni kritika u kartonu je samo vizualni prikaz — ne šalje se serveru.</div>
+
+        <h3>JavaScript — Debata (fetch /api/debata)</h3>
+<pre><code>if (battleCity1 === battleCity2) {
+    setStatus('Odaberite dva različita grada za bitku!', true);
+    return;
+}
+const res = await fetch('/api/debata', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ grad1: battleCity1, grad2: battleCity2 })
+});</code></pre>
+        <p>Frontend provjerava da gradovi nisu isti prije slanja. Backend ne radi tu validaciju eksplicitno.</p>
+
+        <h3>Prečica Ctrl+Enter</h3>
+        <p>Pritiskom <kbd>Ctrl</kbd>+<kbd>Enter</kbd> pokreće se "Kritikuj!" u solo modu ili "Započni bitku!" u battle modu.</p>
+
+        <h2 id="pokretanje">Korak 6 — Pokretanje i testiranje</h2>
+
+        <div class="step">
+            <span class="step-num">1</span>
+            <h3>Pokrenite server</h3>
+<pre><code>cd projekti/mini-debata
+.\venv\Scripts\Activate.ps1
+uvicorn main:app --reload --port 8014</code></pre>
+            <div class="expected-output">
+<pre><code>INFO:     Uvicorn running on http://127.0.0.1:8014 (Press CTRL+C to quit)
+INFO:     Application startup complete.</code></pre>
+            </div>
+        </div>
+
+        <div class="step">
+            <span class="step-num">2</span>
+            <h3>Test Solo moda u browseru</h3>
+            <p>Otvorite: <a href="http://localhost:8014" target="_blank">http://localhost:8014</a></p>
+            <table>
+                <thead><tr><th>#</th><th>Scenarij</th><th>Očekivano</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td>Odaberite <strong>Mostar</strong>, kliknite <strong>Kritikuj!</strong></td><td>Narandžasti karton s humorističnim tekstom</td></tr>
+                    <tr><td>2</td><td>Isti grad, kliknite <strong>Pohvali!</strong></td><td>Zeleni karton s poetičnim komplimentom — potpuno drugačiji ton</td></tr>
+                    <tr><td>3</td><td>Promijenite stil na <strong>Brutalni</strong>, ponovo Kritikuj!</td><td>Oštriji humor (ali s guardrailom u promptu)</td></tr>
+                    <tr><td>4</td><td>Provjerite red ispod kartona</td><td>Prikaz temperature i modela</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="step">
+            <span class="step-num">3</span>
+            <h3>Test Debata moda</h3>
+            <ol>
+                <li>Kliknite tab <strong>Debata Gradova</strong></li>
+                <li>Odaberite <strong>Sarajevo</strong> i <strong>Mostar</strong></li>
+                <li>Kliknite <strong>Započni bitku!</strong></li>
+                <li>Oba kritikaa se pojave istovremeno — paralelni pozivi</li>
+                <li>Status red spominje <code>asyncio.gather</code></li>
+            </ol>
+        </div>
+
+        <div class="step">
+            <span class="step-num">4</span>
+            <h3>Test s curl-om i Swaggerom</h3>
+            <p>Swagger: <a href="http://localhost:8014/docs" target="_blank">http://localhost:8014/docs</a> — isprobajte sva tri POST endpointa s <strong>Try it out</strong>.</p>
+        </div>
+
+        <div class="checkpoint"><strong>Završna kontrolna tačka:</strong> Aplikacija radi na portu 8014. Isprobali ste kritika,
+            kompliment i bitku. Vidjeli ste razliku promptova i brzinu paralelnog poziva.</div>
+
+        <h2 id="troubleshooting">Rješavanje problema</h2>
+        <table>
+            <thead><tr><th>Problem</th><th>Uzrok</th><th>Rješenje</th></tr></thead>
+            <tbody>
+                <tr><td><code>ModuleNotFoundError: fastapi</code></td><td>venv nije aktivan</td><td><code>.\venv\Scripts\Activate.ps1</code></td></tr>
+                <tr><td>AI ne odgovara / timeout</td><td>Nema API ključa ni Ollame</td><td>Provjerite .env; pokrenite <code>ollama serve</code></td></tr>
+                <tr><td><code>Address already in use</code></td><td>Port 8014 zauzet</td><td>Zatvorite drugi proces ili <code>--port 8015</code></td></tr>
+                <tr><td>Kritika na engleskom</td><td>Mali Ollama model ignorira jezik</td><td>Koristite DeepSeek ili pojačajte user prompt</td></tr>
+                <tr><td>Šale nisu smiješne</td><td>Llama 1B — slabiji humor</td><td>DeepSeek daje značajno bolje rezultate</td></tr>
+                <tr><td>Debata traje predugo</td><td>Ollama na CPU (~5–15 s po pozivu)</td><td>S gather i dalje čekate sporiji od dva poziva, ne zbir</td></tr>
+                <tr><td>Isti kritika svaki put</td><td>Temperatura preniska</td><td>Provjerite <code>temperature=1.0</code> u <code>kritikauj()</code></td></tr>
+                <tr><td>"Odaberite dva različita grada"</td><td>Isti grad u oba stupca</td><td>Frontend validacija — namjerno</td></tr>
+                <tr><td>Greška 500</td><td>LLM nedostupan</td><td>Pogledajte terminal uvicorn-a za detalj</td></tr>
+            </tbody>
+        </table>
+
+        <h2 id="eksperimenti">Eksperimenti</h2>
+        <p>Sada kada aplikacija radi, eksperimentišite da <em>vidite</em> zašto stvari rade kako rade.</p>
+
+        <div class="exp">
+            <div class="exp-label">Eksperiment 1</div>
+            <h3>Temperatura 0.3 vs 1.0</h3>
+            <ol>
+                <li>U <code>kritikauj()</code> promijenite <code>temperature=1.0</code> u <code>temperature=0.3</code></li>
+                <li>Sačuvajte — server se restartuje (<code>--reload</code>)</li>
+                <li>Kritikujte <strong>Sarajevo</strong> tri puta sa stilom <strong>brutalni</strong></li>
+                <li>Vratite <code>temperature=1.0</code> i ponovite tri puta</li>
+            </ol>
+            <ul>
+                <li>Na 0.3: gotovo identični, suhoparni odgovori</li>
+                <li>Na 1.0: različiti, kreativniji kritikaovi</li>
+            </ul>
+            <div class="tip"><strong>Zaključak:</strong> Za prevod koristite ~0.3. Za humor ~1.0. Nema univerzalne "najbolje" temperature.</div>
+        </div>
+
+        <div class="exp">
+            <div class="exp-label">Eksperiment 2</div>
+            <h3>Promijenite personu u kritika promptu</h3>
+<pre><code># ORIGINALNO:
+"Ti si stand-up komičar iz Bosne i Hercegovine."
+
+# PROMIJENITE U:
+"Ti si baka iz {req.grad} koja se žali na sve u svom gradu."
+
+# ILI:
+"Ti si AI robot koji pokušava razumjeti ljudski humor o gradovima BiH."</code></pre>
+            <p>Isti endpoint, isti grad — potpuno drugačiji stil humora.</p>
+        </div>
+
+        <div class="exp">
+            <div class="exp-label">Eksperiment 3</div>
+            <h3>Kritika vs kompliment — ista poruka u glavi</h3>
+            <p>Odaberite <strong>Brčko</strong>. Prvo Kritikuj!, zatim Pohvali! bez mijenjanja grada. Zapišite razliku u tonu.
+                Jedina promjena: koji endpoint i koji system prompt se koristi.</p>
+        </div>
+
+        <div class="exp">
+            <div class="exp-label">Eksperiment 4</div>
+            <h3>Bitke i rivalstvo</h3>
+            <p>Isprobajte:</p>
+            <ul>
+                <li><strong>Sarajevo vs Mostar</strong> — kulturni rivalitet</li>
+                <li><strong>Tuzla vs Zenica</strong> — industrijski gradovi</li>
+                <li><strong>Brčko vs bilo koji</strong> — AI često koristi reference na distrikt</li>
+            </ul>
+            <p>AI "zna" o odnosima gradova iz trening podataka — ne iz naše baze.</p>
+        </div>
+
+        <div class="exp">
+            <div class="exp-label">Eksperiment 5</div>
+            <h3>Uklonite guardrail iz prompta</h3>
+            <p>Zakomentirajte liniju o zabrani uvreda na nacionalnoj/vjerskoj osnovi. Pokrenite bitku
+                <strong>Sarajevo vs Banja Luka</strong>. Diskutujte: zašto je eksplicitna granica u promptu obavezna
+                čak i kad se model "ponaša". <strong>Vratite liniju nakon testa!</strong></p>
+        </div>
+
+        <div class="exp">
+            <div class="exp-label">Eksperiment 6 (napredno)</div>
+            <h3>Novi endpoint — rap debata</h3>
+            <p>Dodajte <code>/api/rap-debata</code> s promptom: <em>"Ti si reper iz grada {grad}. Napiši 4 rime
+                kojima disiš grad {grad_protiv}."</em> — vježba kopiranja patterna iz <code>debata()</code>.</p>
+        </div>
+
+        <h2 id="recnik">Rečnik pojmova</h2>
+        <table>
+            <thead><tr><th>Pojam</th><th>Objašnjenje</th></tr></thead>
+            <tbody>
+                <tr><td><strong>async / await</strong></td><td>Asinhrono čekanje LLM odgovora bez blokiranja servera</td></tr>
+                <tr><td><strong>asyncio.gather</strong></td><td>Pokreće više async zadataka paralelno i čeka sve</td></tr>
+                <tr><td><strong>Chat API</strong></td><td>LLM prima niz poruka (roles) i vraća jedan tekstualni odgovor</td></tr>
+                <tr><td><strong>guardrail</strong></td><td>Eksplicitna granica u promptu — npr. zabrana uvreda</td></tr>
+                <tr><td><strong>kritika</strong></td><td>Prijateljska, duhovita šala na račun nečega — ovdje grada</td></tr>
+                <tr><td><strong>stateless</strong></td><td>Svaki zahtjev je nezavisan — nema memorije prethodnih kritika</td></tr>
+                <tr><td><strong>system prompt</strong></td><td>Skrivena instrukcija koja definiše ulogu modela (komičar, pjesnik...)</td></tr>
+                <tr><td><strong>temperatura</strong></td><td>Parametar kreativnosti — viša = nepredvidljiviji tekst</td></tr>
+                <tr><td><strong>tuple</strong></td><td>Nepromjenjiv par vrijednosti, npr. <code>(client, model)</code></td></tr>
+            </tbody>
+        </table>
+
+        <h2 id="zakljucak">Šta smo naučili?</h2>
+
+        <table>
+            <thead><tr><th>Koncept</th><th>Šta znači</th><th>Gdje u kodu</th></tr></thead>
+            <tbody>
+                <tr><td><strong>Prompt engineering</strong></td><td>Ton i sadržaj kroz instrukciju</td><td><code>system_prompt</code> u <code>kritikauj()</code> vs <code>pohvali()</code></td></tr>
+                <tr><td><strong>Temperatura</strong></td><td>Kreativnost outputa</td><td><code>1.0</code> kritika, <code>0.9</code> kompliment</td></tr>
+                <tr><td><strong>Stil u promptu</strong></td><td>blagi/srednji/brutalni bez novog modela</td><td><code>req.stil</code> u f-stringu</td></tr>
+                <tr><td><strong>Paralelni pozivi</strong></td><td>Brža debata dva grada</td><td><code>asyncio.gather</code> u <code>debata()</code></td></tr>
+                <tr><td><strong>Slobodan tekst</strong></td><td>Bez JSON parsiranja od LLM-a</td><td><code>response.choices[0].message.content</code></td></tr>
+                <tr><td><strong>Guardrails</strong></td><td>Etičke granice u promptu</td><td>NIKAD uvredljive na nacionalnoj...</td></tr>
+                <tr><td><strong>Stateless frontend</strong></td><td>Svaki fetch šalje samo trenutni grad</td><td><code>JSON.stringify({ grad, stil })</code></td></tr>
+            </tbody>
+        </table>
+
+        <h3>Povezanost s drugim projektima</h3>
+        <div class="ascii-box">PROGRESIJA KURSA
+
+Šaljivi Asistent (8017)     AI Debata (8014)      Kviz Majstor
+─────────────────────       ─────────────────────       ─────────────
+✓ Chat API                  ✓ Chat API                  ✓ Chat API
+✓ System prompt / persona   ✓ Prompt = ton (kritika/hvala) ✓ System prompt
+✓ Temperatura               ✓ Temperatura (humor 1.0)   ✓ JSON output
+✓ Stateless                 ✓ asyncio.gather            ✓ Pydantic validacija
+✗ Paralelni pozivi          ✓ Guardrails u promptu      ✗ Paralelni pozivi</div>
+
+        <div class="concept"><strong>Sljedeći korak:</strong> Za strukturirani JSON output od LLM-a pogledajte
+            <a href="../dan2-kviz-majstor/uputstvo.html">Kviz Majstor uputstvo</a>. Za historiju razgovora —
+            <a href="../dan2-film-chat/uputstvo.html">Film Chat</a>.</div>
+
+        <div class="checkpoint">
+            <strong>Finalna kontrolna lista:</strong>
+            <ul class="checklist">
+                <li>Razumijem strukturu projekta i pokretanje na portu 8014</li>
+                <li>Znam razliku između <code>/api/kritikauj</code>, <code>/api/pohvali</code> i <code>/api/debata</code></li>
+                <li>Vidio/la sam isti grad — kritika vs kompliment — različit ton</li>
+                <li>Razumijem zašto je temperatura 1.0 za humor</li>
+                <li>Znam šta radi <code>asyncio.gather</code> u battle modu</li>
+                <li>Razumijem guardrails u system promptu</li>
+                <li>Isprobao/la barem jedan eksperiment s temperaturom ili personom</li>
+            </ul>
+        </div>
+
+    </div>
+
+<footer style="max-width:960px;margin:48px auto 24px;padding:16px;border-top:1px solid rgba(128,128,128,.35);text-align:center;font-size:.85rem;opacity:.8;">AI u praksi — Primjena LLM-ova i AI alata u IT-u · Pripremio: doc. dr. Erkan Islamović</footer>
+</body>
+
+</html>

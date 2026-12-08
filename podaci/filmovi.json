@@ -1,0 +1,770 @@
+[
+  {
+    "id": 1,
+    "naslov": "The Shawshank Redemption",
+    "naslov_bs": "Iskupljenje u Shawshanku",
+    "godina": 1994,
+    "zanr": [
+      "drama"
+    ],
+    "reziser": "Frank Darabont",
+    "glumci": [
+      "Tim Robbins",
+      "Morgan Freeman"
+    ],
+    "ocjena": 9.3,
+    "trajanje_min": 142,
+    "jezik": "engleski",
+    "opis": "Priča o bankaru nepravedno osuđenom na doživotnu kaznu u zatvoru Shawshank i njegovom dugogodišnjem prijateljstvu s drugim zatvorenikom."
+  },
+  {
+    "id": 2,
+    "naslov": "The Godfather",
+    "naslov_bs": "Kum",
+    "godina": 1972,
+    "zanr": [
+      "drama",
+      "kriminal"
+    ],
+    "reziser": "Francis Ford Coppola",
+    "glumci": [
+      "Marlon Brando",
+      "Al Pacino"
+    ],
+    "ocjena": 9.2,
+    "trajanje_min": 175,
+    "jezik": "engleski",
+    "opis": "Saga o porodici Corleone, jednoj od najmoćnijih mafijaških porodica u Americi, i transformaciji najmlađeg sina Michaela."
+  },
+  {
+    "id": 3,
+    "naslov": "Schindler's List",
+    "naslov_bs": "Schindlerova lista",
+    "godina": 1993,
+    "zanr": [
+      "drama",
+      "historijski"
+    ],
+    "reziser": "Steven Spielberg",
+    "glumci": [
+      "Liam Neeson",
+      "Ralph Fiennes"
+    ],
+    "ocjena": 9.0,
+    "trajanje_min": 195,
+    "jezik": "engleski",
+    "opis": "Istinita priča o Oskaru Schindleru, njemačkom industrijalcu koji je spasio živote više od hiljadu jevrejskih izbjeglica tokom Holokausta."
+  },
+  {
+    "id": 4,
+    "naslov": "The Dark Knight",
+    "naslov_bs": "Vitez tame",
+    "godina": 2008,
+    "zanr": [
+      "akcija",
+      "drama",
+      "kriminal"
+    ],
+    "reziser": "Christopher Nolan",
+    "glumci": [
+      "Christian Bale",
+      "Heath Ledger"
+    ],
+    "ocjena": 9.0,
+    "trajanje_min": 152,
+    "jezik": "engleski",
+    "opis": "Batman se suočava s Jokerom, genijalnim kriminalcem koji želi dokazati da je svaki čovjek korumpiran."
+  },
+  {
+    "id": 5,
+    "naslov": "Pulp Fiction",
+    "naslov_bs": "Petparačke priče",
+    "godina": 1994,
+    "zanr": [
+      "drama",
+      "kriminal"
+    ],
+    "reziser": "Quentin Tarantino",
+    "glumci": [
+      "John Travolta",
+      "Samuel L. Jackson"
+    ],
+    "ocjena": 8.9,
+    "trajanje_min": 154,
+    "jezik": "engleski",
+    "opis": "Isprepletene priče o gangsterima, bokseru i paru pljačkaša u Los Angelesu, ispričane nelinearnom naracijom."
+  },
+  {
+    "id": 6,
+    "naslov": "Forrest Gump",
+    "naslov_bs": "Forrest Gump",
+    "godina": 1994,
+    "zanr": [
+      "drama",
+      "komedija"
+    ],
+    "reziser": "Robert Zemeckis",
+    "glumci": [
+      "Tom Hanks",
+      "Robin Wright"
+    ],
+    "ocjena": 8.8,
+    "trajanje_min": 142,
+    "jezik": "engleski",
+    "opis": "Čovjek skromnih intelektualnih sposobnosti ali velikog srca nenamjerno postaje svjedok i učesnik ključnih događaja američke historije."
+  },
+  {
+    "id": 7,
+    "naslov": "Inception",
+    "naslov_bs": "Početak",
+    "godina": 2010,
+    "zanr": [
+      "akcija",
+      "naučna fantastika"
+    ],
+    "reziser": "Christopher Nolan",
+    "glumci": [
+      "Leonardo DiCaprio",
+      "Joseph Gordon-Levitt"
+    ],
+    "ocjena": 8.8,
+    "trajanje_min": 148,
+    "jezik": "engleski",
+    "opis": "Profesionalni lopov koji krade tajne iz podsvijesti tokom snova dobija zadatak da umjesto krađe zasadi ideju u nečiji um."
+  },
+  {
+    "id": 8,
+    "naslov": "The Matrix",
+    "naslov_bs": "Matriks",
+    "godina": 1999,
+    "zanr": [
+      "akcija",
+      "naučna fantastika"
+    ],
+    "reziser": "Lana Wachowski, Lilly Wachowski",
+    "glumci": [
+      "Keanu Reeves",
+      "Laurence Fishburne"
+    ],
+    "ocjena": 8.7,
+    "trajanje_min": 136,
+    "jezik": "engleski",
+    "opis": "Kompjuterski haker otkriva da je stvarnost koju poznaje zapravo simulacija koju su stvorile inteligentne mašine."
+  },
+  {
+    "id": 9,
+    "naslov": "Interstellar",
+    "naslov_bs": "Međuzvjezdani",
+    "godina": 2014,
+    "zanr": [
+      "naučna fantastika",
+      "drama"
+    ],
+    "reziser": "Christopher Nolan",
+    "glumci": [
+      "Matthew McConaughey",
+      "Anne Hathaway"
+    ],
+    "ocjena": 8.7,
+    "trajanje_min": 169,
+    "jezik": "engleski",
+    "opis": "Grupa astronauta putuje kroz crvotočinu u potrazi za novim domom za čovječanstvo dok se Zemlja suočava s ekološkom katastrofom."
+  },
+  {
+    "id": 10,
+    "naslov": "Gladiator",
+    "naslov_bs": "Gladijator",
+    "godina": 2000,
+    "zanr": [
+      "akcija",
+      "drama",
+      "historijski"
+    ],
+    "reziser": "Ridley Scott",
+    "glumci": [
+      "Russell Crowe",
+      "Joaquin Phoenix"
+    ],
+    "ocjena": 8.5,
+    "trajanje_min": 155,
+    "jezik": "engleski",
+    "opis": "Rimski general Maximus biva izdan i sveden na roba, ali se kroz gladijatorske arene bori za osvetu i pravdu."
+  },
+  {
+    "id": 11,
+    "naslov": "The Silence of the Lambs",
+    "naslov_bs": "Kad jaganjci utihnu",
+    "godina": 1991,
+    "zanr": [
+      "triler",
+      "drama"
+    ],
+    "reziser": "Jonathan Demme",
+    "glumci": [
+      "Jodie Foster",
+      "Anthony Hopkins"
+    ],
+    "ocjena": 8.6,
+    "trajanje_min": 118,
+    "jezik": "engleski",
+    "opis": "Mlada agentica FBI-a traži pomoć zatvorenog i briljantnog kanibala kako bi uhvatila drugog serijskog ubicu."
+  },
+  {
+    "id": 12,
+    "naslov": "Spirited Away",
+    "naslov_bs": "Avanture male Chihiro",
+    "godina": 2001,
+    "zanr": [
+      "animirani",
+      "fantazija"
+    ],
+    "reziser": "Hayao Miyazaki",
+    "glumci": [
+      "Rumi Hiiragi",
+      "Miyu Irino"
+    ],
+    "ocjena": 8.6,
+    "trajanje_min": 125,
+    "jezik": "japanski",
+    "opis": "Djevojčica Chihiro zaglavlja u svijetu duhova i mora pronaći način da oslobodi svoje roditelje pretvorene u svinje."
+  },
+  {
+    "id": 13,
+    "naslov": "Parasite",
+    "naslov_bs": "Parazit",
+    "godina": 2019,
+    "zanr": [
+      "drama",
+      "triler",
+      "komedija"
+    ],
+    "reziser": "Bong Joon-ho",
+    "glumci": [
+      "Song Kang-ho",
+      "Choi Woo-shik"
+    ],
+    "ocjena": 8.5,
+    "trajanje_min": 132,
+    "jezik": "korejski",
+    "opis": "Siromašna porodica Kim postupno se infiltrira u bogatu porodicu Park, ali njihova prevara ima nepredvidive posljedice."
+  },
+  {
+    "id": 14,
+    "naslov": "No Man's Land",
+    "naslov_bs": "Ničija zemlja",
+    "godina": 2001,
+    "zanr": [
+      "drama",
+      "ratni"
+    ],
+    "reziser": "Danis Tanović",
+    "glumci": [
+      "Branko Đurić",
+      "Rene Bitorajac"
+    ],
+    "ocjena": 7.9,
+    "trajanje_min": 98,
+    "jezik": "bosanski",
+    "opis": "Tokom rata u Bosni, dvojica vojnika suprotnih strana zaglave u rovu između linija fronta s trećim vojnikom koji leži na mini."
+  },
+  {
+    "id": 15,
+    "naslov": "Heat",
+    "naslov_bs": "Vrelina",
+    "godina": 1995,
+    "zanr": [
+      "drama",
+      "krim"
+    ],
+    "reziser": "Michael Mann",
+    "glumci": [
+      "Al Pacino",
+      "Robert De Niro"
+    ],
+    "ocjena": 8.3,
+    "trajanje_min": 170,
+    "jezik": "engleski",
+    "opis": "Profesionalni kriminalac i briljantni detektiv suparnici u Los Angelesu vode kompleksnu igru mačke i miša."
+  },
+  {
+    "id": 16,
+    "naslov": "Walter Defends Sarajevo",
+    "naslov_bs": "Valter brani Sarajevo",
+    "godina": 1972,
+    "zanr": [
+      "ratni",
+      "akcija"
+    ],
+    "reziser": "Hajrudin Krvavac",
+    "glumci": [
+      "Bata Živojinović",
+      "Rade Marković"
+    ],
+    "ocjena": 7.8,
+    "trajanje_min": 133,
+    "jezik": "bosanski",
+    "opis": "Kultni partizanski film o herojskom otporu u okupiranom Sarajevu tokom Drugog svjetskog rata i misterioznom vođi pokreta otpora."
+  },
+  {
+    "id": 17,
+    "naslov": "The Grand Budapest Hotel",
+    "naslov_bs": "Grand Budapest Hotel",
+    "godina": 2014,
+    "zanr": [
+      "komedija",
+      "drama"
+    ],
+    "reziser": "Wes Anderson",
+    "glumci": [
+      "Ralph Fiennes",
+      "Tony Revolori"
+    ],
+    "ocjena": 8.1,
+    "trajanje_min": 99,
+    "jezik": "engleski",
+    "opis": "Avanture legendarnog portira luksuznog evropskog hotela između dva svjetska rata i njegovog mladog štićenika."
+  },
+  {
+    "id": 18,
+    "naslov": "Goodfellas",
+    "naslov_bs": "Dobri momci",
+    "godina": 1990,
+    "zanr": [
+      "drama",
+      "kriminal"
+    ],
+    "reziser": "Martin Scorsese",
+    "glumci": [
+      "Robert De Niro",
+      "Ray Liotta"
+    ],
+    "ocjena": 8.7,
+    "trajanje_min": 146,
+    "jezik": "engleski",
+    "opis": "Istinita priča Henryja Hilla koji od djetinjstva želi biti gangster i uspijeva ući u svijet organizovanog kriminala."
+  },
+  {
+    "id": 19,
+    "naslov": "The Lord of the Rings: The Return of the King",
+    "naslov_bs": "Gospodar prstenova: Povratak kralja",
+    "godina": 2003,
+    "zanr": [
+      "fantazija",
+      "avantura"
+    ],
+    "reziser": "Peter Jackson",
+    "glumci": [
+      "Elijah Wood",
+      "Viggo Mortensen"
+    ],
+    "ocjena": 9.0,
+    "trajanje_min": 201,
+    "jezik": "engleski",
+    "opis": "Finalni dio trilogije u kojem Frodo mora uništiti Prsten moći dok se njegovi prijatelji pripremaju za posljednju bitku."
+  },
+  {
+    "id": 20,
+    "naslov": "Fight Club",
+    "naslov_bs": "Klub boraca",
+    "godina": 1999,
+    "zanr": [
+      "drama",
+      "triler"
+    ],
+    "reziser": "David Fincher",
+    "glumci": [
+      "Brad Pitt",
+      "Edward Norton"
+    ],
+    "ocjena": 8.8,
+    "trajanje_min": 139,
+    "jezik": "engleski",
+    "opis": "Nezadovoljni uredski radnik i karizmatični prodavač sapuna osnivaju tajni klub boraca koji prerasta u nešto mnogo veće."
+  },
+  {
+    "id": 21,
+    "naslov": "Se7en",
+    "naslov_bs": "Sedam",
+    "godina": 1995,
+    "zanr": [
+      "triler",
+      "kriminal"
+    ],
+    "reziser": "David Fincher",
+    "glumci": [
+      "Brad Pitt",
+      "Morgan Freeman"
+    ],
+    "ocjena": 8.6,
+    "trajanje_min": 127,
+    "jezik": "engleski",
+    "opis": "Dva detektiva istražuju seriju bizarnih ubistava inspirisanih sedam smrtnih grijeha."
+  },
+  {
+    "id": 22,
+    "naslov": "Toy Story",
+    "naslov_bs": "Priča o igračkama",
+    "godina": 1995,
+    "zanr": [
+      "animirani",
+      "komedija"
+    ],
+    "reziser": "John Lasseter",
+    "glumci": [
+      "Tom Hanks",
+      "Tim Allen"
+    ],
+    "ocjena": 8.3,
+    "trajanje_min": 81,
+    "jezik": "engleski",
+    "opis": "Igračke koje oživljavaju kad ljudi ne gledaju suočavaju se s ljubomorom kada se u sobi pojavi nova, popularnija igračka."
+  },
+  {
+    "id": 23,
+    "naslov": "The Pianist",
+    "naslov_bs": "Pijanist",
+    "godina": 2002,
+    "zanr": [
+      "drama",
+      "historijski"
+    ],
+    "reziser": "Roman Polanski",
+    "glumci": [
+      "Adrien Brody"
+    ],
+    "ocjena": 8.5,
+    "trajanje_min": 150,
+    "jezik": "engleski",
+    "opis": "Istinita priča o poljskom jevrejskom pijanistu koji preživljava Holokaust skrivajući se u ruševinama Varšave."
+  },
+  {
+    "id": 24,
+    "naslov": "Whiplash",
+    "naslov_bs": "Ritam ludila",
+    "godina": 2014,
+    "zanr": [
+      "drama",
+      "muzički"
+    ],
+    "reziser": "Damien Chazelle",
+    "glumci": [
+      "Miles Teller",
+      "J.K. Simmons"
+    ],
+    "ocjena": 8.5,
+    "trajanje_min": 106,
+    "jezik": "engleski",
+    "opis": "Mladi bubnjar na prestižnoj muzičkoj akademiji suočava se s brutalnim i opsesivnim dirigentom koji ga gura do krajnjih granica."
+  },
+  {
+    "id": 25,
+    "naslov": "The Departed",
+    "naslov_bs": "Pokojnici",
+    "godina": 2006,
+    "zanr": [
+      "drama",
+      "triler",
+      "kriminal"
+    ],
+    "reziser": "Martin Scorsese",
+    "glumci": [
+      "Leonardo DiCaprio",
+      "Matt Damon",
+      "Jack Nicholson"
+    ],
+    "ocjena": 8.5,
+    "trajanje_min": 151,
+    "jezik": "engleski",
+    "opis": "Policajac pod tajnim zadatkom u mafiji i mafijaški krot u policiji pokušavaju otkriti identitet jedan drugog."
+  },
+  {
+    "id": 26,
+    "naslov": "Back to the Future",
+    "naslov_bs": "Povratak u budućnost",
+    "godina": 1985,
+    "zanr": [
+      "komedija",
+      "naučna fantastika"
+    ],
+    "reziser": "Robert Zemeckis",
+    "glumci": [
+      "Michael J. Fox",
+      "Christopher Lloyd"
+    ],
+    "ocjena": 8.5,
+    "trajanje_min": 116,
+    "jezik": "engleski",
+    "opis": "Tinejdžer slučajno putuje kroz vrijeme u 1955. godinu i mora osigurati da se njegovi roditelji upoznaju i zaljube."
+  },
+  {
+    "id": 27,
+    "naslov": "WALL-E",
+    "naslov_bs": "WALL-E",
+    "godina": 2008,
+    "zanr": [
+      "animirani",
+      "naučna fantastika"
+    ],
+    "reziser": "Andrew Stanton",
+    "glumci": [
+      "Ben Burtt",
+      "Elissa Knight"
+    ],
+    "ocjena": 8.4,
+    "trajanje_min": 98,
+    "jezik": "engleski",
+    "opis": "Mali robot za čišćenje smeća, posljednji na napuštenoj Zemlji, zaljubljuje se u izviđačkog robota i kreće u svemirsku avanturu."
+  },
+  {
+    "id": 28,
+    "naslov": "Django Unchained",
+    "naslov_bs": "Oslobođeni Django",
+    "godina": 2012,
+    "zanr": [
+      "drama",
+      "vestern"
+    ],
+    "reziser": "Quentin Tarantino",
+    "glumci": [
+      "Jamie Foxx",
+      "Christoph Waltz",
+      "Leonardo DiCaprio"
+    ],
+    "ocjena": 8.4,
+    "trajanje_min": 165,
+    "jezik": "engleski",
+    "opis": "Oslobođeni rob udružuje se s njemačkim lovcem na glave kako bi spasio svoju ženu od brutalnog vlasnika plantaže."
+  },
+  {
+    "id": 29,
+    "naslov": "The Truman Show",
+    "naslov_bs": "Trumanov šou",
+    "godina": 1998,
+    "zanr": [
+      "drama",
+      "komedija"
+    ],
+    "reziser": "Peter Weir",
+    "glumci": [
+      "Jim Carrey",
+      "Ed Harris"
+    ],
+    "ocjena": 8.2,
+    "trajanje_min": 103,
+    "jezik": "engleski",
+    "opis": "Čovjek otkriva da je cijeli njegov život zapravo televizijski reality show koji se emituje uživo pred milionima gledalaca."
+  },
+  {
+    "id": 30,
+    "naslov": "Amélie",
+    "naslov_bs": "Amelija",
+    "godina": 2001,
+    "zanr": [
+      "komedija",
+      "romantika"
+    ],
+    "reziser": "Jean-Pierre Jeunet",
+    "glumci": [
+      "Audrey Tautou",
+      "Mathieu Kassovitz"
+    ],
+    "ocjena": 8.3,
+    "trajanje_min": 122,
+    "jezik": "francuski",
+    "opis": "Sramežljiva konobarica u Parizu odlučuje potajno poboljšati živote ljudi oko sebe, dok pronalazi vlastitu ljubav."
+  },
+  {
+    "id": 31,
+    "naslov": "Everything Everywhere All at Once",
+    "naslov_bs": "Sve svuda odjednom",
+    "godina": 2022,
+    "zanr": [
+      "akcija",
+      "komedija",
+      "naučna fantastika"
+    ],
+    "reziser": "Daniel Kwan, Daniel Scheinert",
+    "glumci": [
+      "Michelle Yeoh",
+      "Ke Huy Quan"
+    ],
+    "ocjena": 8.0,
+    "trajanje_min": 139,
+    "jezik": "engleski",
+    "opis": "Kineska imigrantica koja vodi perionica rublja otkriva da mora istovremeno spasiti svemir istražujući paralelne verzije sebe."
+  },
+  {
+    "id": 32,
+    "naslov": "Coco",
+    "naslov_bs": "Coco",
+    "godina": 2017,
+    "zanr": [
+      "animirani",
+      "fantazija",
+      "muzički"
+    ],
+    "reziser": "Lee Unkrich",
+    "glumci": [
+      "Anthony Gonzalez",
+      "Gael García Bernal"
+    ],
+    "ocjena": 8.4,
+    "trajanje_min": 105,
+    "jezik": "engleski",
+    "opis": "Meksički dječak koji sanja o tome da postane muzičar slučajno dospijeva u Zemlju mrtvih i otkriva tajnu svoje porodice."
+  },
+  {
+    "id": 33,
+    "naslov": "Blade Runner 2049",
+    "naslov_bs": "Blade Runner 2049",
+    "godina": 2017,
+    "zanr": [
+      "naučna fantastika",
+      "drama"
+    ],
+    "reziser": "Denis Villeneuve",
+    "glumci": [
+      "Ryan Gosling",
+      "Harrison Ford"
+    ],
+    "ocjena": 8.0,
+    "trajanje_min": 164,
+    "jezik": "engleski",
+    "opis": "Novi blade runner otkriva davno skrivenu tajnu koja prijeti da poremeti ono malo reda što je preostalo u društvu."
+  },
+  {
+    "id": 34,
+    "naslov": "The Shining",
+    "naslov_bs": "Isijavanje",
+    "godina": 1980,
+    "zanr": [
+      "horor",
+      "drama"
+    ],
+    "reziser": "Stanley Kubrick",
+    "glumci": [
+      "Jack Nicholson",
+      "Shelley Duvall"
+    ],
+    "ocjena": 8.4,
+    "trajanje_min": 146,
+    "jezik": "engleski",
+    "opis": "Pisac koji prihvata posao čuvara izolovanog planinskog hotela tokom zime polako tone u ludilo pod utjecajem natprirodnih sila."
+  },
+  {
+    "id": 35,
+    "naslov": "La Vita è Bella",
+    "naslov_bs": "Život je lijep",
+    "godina": 1997,
+    "zanr": [
+      "drama",
+      "komedija",
+      "ratni"
+    ],
+    "reziser": "Roberto Benigni",
+    "glumci": [
+      "Roberto Benigni",
+      "Nicoletta Braschi"
+    ],
+    "ocjena": 8.6,
+    "trajanje_min": 116,
+    "jezik": "italijanski",
+    "opis": "Jevrejski otac u koncentracionom logoru koristi humor i maštu da zaštiti svog sina od užasa Holokausta."
+  },
+  {
+    "id": 36,
+    "naslov": "Oppenheimer",
+    "naslov_bs": "Oppenheimer",
+    "godina": 2023,
+    "zanr": [
+      "drama",
+      "historijski"
+    ],
+    "reziser": "Christopher Nolan",
+    "glumci": [
+      "Cillian Murphy",
+      "Robert Downey Jr."
+    ],
+    "ocjena": 8.3,
+    "trajanje_min": 180,
+    "jezik": "engleski",
+    "opis": "Priča o J. Robertu Oppenheimeru i razvoju atomske bombe tokom Drugog svjetskog rata, te moralnim dilemama koje su uslijedile."
+  },
+  {
+    "id": 37,
+    "naslov": "Jurassic Park",
+    "naslov_bs": "Jurski park",
+    "godina": 1993,
+    "zanr": [
+      "akcija",
+      "naučna fantastika"
+    ],
+    "reziser": "Steven Spielberg",
+    "glumci": [
+      "Sam Neill",
+      "Laura Dern",
+      "Jeff Goldblum"
+    ],
+    "ocjena": 8.2,
+    "trajanje_min": 127,
+    "jezik": "engleski",
+    "opis": "Na udaljenom ostrvu naučnici su genetskim inženjeringom oživjeli dinosauruse, ali stvari krenu po zlu kada sistemi sigurnosti zakažu."
+  },
+  {
+    "id": 38,
+    "naslov": "The Green Mile",
+    "naslov_bs": "Zelena milja",
+    "godina": 1999,
+    "zanr": [
+      "drama",
+      "fantazija"
+    ],
+    "reziser": "Frank Darabont",
+    "glumci": [
+      "Tom Hanks",
+      "Michael Clarke Duncan"
+    ],
+    "ocjena": 8.6,
+    "trajanje_min": 189,
+    "jezik": "engleski",
+    "opis": "Čuvar na odjelu za osuđene na smrt otkriva da jedan od zatvorenika posjeduje natprirodnu moć iscjeljivanja."
+  },
+  {
+    "id": 39,
+    "naslov": "Dune",
+    "naslov_bs": "Dina",
+    "godina": 2021,
+    "zanr": [
+      "naučna fantastika",
+      "avantura"
+    ],
+    "reziser": "Denis Villeneuve",
+    "glumci": [
+      "Timothée Chalamet",
+      "Zendaya"
+    ],
+    "ocjena": 8.0,
+    "trajanje_min": 155,
+    "jezik": "engleski",
+    "opis": "Mladi nasljednik plemenite porodice preuzima upravljanje najopasnijom planetom u svemiru, jedinim izvorom najvrednije supstance u galaksiji."
+  },
+  {
+    "id": 40,
+    "naslov": "Titanic",
+    "naslov_bs": "Titanik",
+    "godina": 1997,
+    "zanr": [
+      "drama",
+      "romantika"
+    ],
+    "reziser": "James Cameron",
+    "glumci": [
+      "Leonardo DiCaprio",
+      "Kate Winslet"
+    ],
+    "ocjena": 7.9,
+    "trajanje_min": 194,
+    "jezik": "engleski",
+    "opis": "Ljubavna priča između mladića iz radničke klase i djevojke iz visokog društva na nesretnom prvom putovanju Titanika 1912. godine."
+  }
+]

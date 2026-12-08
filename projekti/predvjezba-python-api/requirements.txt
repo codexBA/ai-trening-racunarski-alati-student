@@ -1,0 +1,8 @@
+# fastapi = web framework — HTTP rute i automatski Swagger na /docs
+fastapi==0.115.0
+# uvicorn = ASGI server koji pokrece FastAPI aplikaciju
+uvicorn==0.30.0
+# httpie = konzolni klijent; naredba `http` nakon aktivacije venv-a
+httpie==3.2.4
+# python-dotenv = cita fajl .env u environment varijable procesa
+python-dotenv==1.0.0

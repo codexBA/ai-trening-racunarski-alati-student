@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dvije Istine i Jedna Laž — AI Igra</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --primary: #3b82f6;
+            --accent: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --border: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+        h1 { font-size: 2.2em; margin-bottom: 8px; text-align: center; }
+        .subtitle { color: var(--text-dim); margin-bottom: 30px; font-size: 1.1em; text-align: center; max-width: 600px; }
+        .game {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 30px;
+            width: 100%;
+            max-width: 750px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+        }
+        .score-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 12px 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .score-bar span { font-size: 1.0em; }
+        .score-value { color: var(--accent); font-weight: 700; font-size: 1.2em; }
+        .streak-value { color: var(--warning); font-weight: 700; font-size: 1.2em; }
+
+        /* City pills */
+        .city-section { margin-bottom: 25px; }
+        .city-label { color: var(--text-dim); font-size: 0.9em; margin-bottom: 10px; }
+        .city-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .city-btn {
+            padding: 8px 18px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: rgba(0,0,0,0.2);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .city-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .city-btn.active {
+            background: rgba(59,130,246,0.2);
+            border-color: var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Fact cards */
+        .facts-area { margin-bottom: 20px; min-height: 60px; }
+        .facts-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 120px;
+            color: var(--text-dim);
+            font-style: italic;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            border: 1px dashed var(--border);
+        }
+        .fact-card {
+            background: rgba(0,0,0,0.25);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .fact-card:hover { border-color: var(--text-dim); }
+        .fact-card.selected {
+            border-color: var(--warning);
+            background: rgba(245,158,11,0.08);
+        }
+        .fact-card.revealed-truth {
+            border-color: var(--accent);
+            background: rgba(16,185,129,0.08);
+            cursor: default;
+        }
+        .fact-card.revealed-lie {
+            border-color: var(--danger);
+            background: rgba(239,68,68,0.08);
+            cursor: default;
+        }
+        .fact-number {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            width: 28px;
+            height: 28px;
+            text-align: center;
+            line-height: 28px;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 0.85em;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        .fact-content { display: flex; align-items: flex-start; }
+        .fact-text { flex: 1; line-height: 1.6; font-size: 1.05em; }
+        .fact-badge {
+            display: none;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-left: 10px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .fact-card.revealed-truth .fact-badge {
+            display: inline-block;
+            background: rgba(16,185,129,0.2);
+            color: var(--accent);
+        }
+        .fact-card.revealed-lie .fact-badge {
+            display: inline-block;
+            background: rgba(239,68,68,0.2);
+            color: var(--danger);
+        }
+        .fact-explanation {
+            display: none;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            color: var(--text-dim);
+            font-size: 0.93em;
+            line-height: 1.5;
+        }
+        .fact-card.revealed-truth .fact-explanation,
+        .fact-card.revealed-lie .fact-explanation { display: block; }
+
+        /* Buttons */
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 5px;
+        }
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-family: inherit;
+        }
+        .btn-guess { background: var(--warning); color: #000; }
+        .btn-guess:hover { background: #d97706; }
+        .btn-new { background: var(--primary); color: white; }
+        .btn-new:hover { background: #2563eb; }
+        button:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; }
+
+        /* Result message */
+        .result-msg {
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.15em;
+            font-weight: 600;
+            display: none;
+        }
+        .result-msg.show { display: block; }
+        .result-msg.correct {
+            background: rgba(16,185,129,0.12);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+        }
+        .result-msg.wrong {
+            background: rgba(239,68,68,0.12);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        /* Model tag */
+        .model-tag {
+            text-align: center;
+            margin-top: 15px;
+            color: var(--text-dim);
+            font-size: 0.85em;
+        }
+        .model-tag code {
+            background: rgba(255,255,255,0.08);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: Consolas, 'Courier New', monospace;
+        }
+        .loading-indicator {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            background: rgba(59,130,246,0.1);
+            border: 1px solid rgba(59,130,246,0.3);
+            border-radius: 10px;
+        }
+        .loading-indicator.active { display: flex; }
+        .spinner {
+            width: 22px; height: 22px;
+            border: 3px solid #334155;
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { color: #3b82f6; font-weight: 500; }
+        .loading-timer { color: #94a3b8; font-size: 0.9em; font-variant-numeric: tabular-nums; }
+    </style>
+</head>
+<body>
+    <h1>Dvije Istine i Jedna Laz</h1>
+    <p class="subtitle">AI generise tri "cinjenice" o bosanskim gradovima — dvije su istinite, jedna je laz. Mozete li prepoznati laz?</p>
+
+    <div class="game">
+        <div class="score-bar">
+            <span>Runde: <strong id="rounds-played">0</strong></span>
+            <span>Tacno: <span class="score-value" id="correct-count">0</span></span>
+            <span>Niz: <span class="streak-value" id="streak-count">0</span></span>
+            <span>Bodovi: <span class="score-value" id="total-score">0</span></span>
+        </div>
+
+        <div class="city-section">
+            <div class="city-label">Odaberite grad:</div>
+            <div class="city-grid" id="city-grid"></div>
+        </div>
+
+        <div class="loading-indicator" id="loading">
+            <div class="spinner"></div>
+            <span class="loading-text" id="loading-text">AI generiše činjenice...</span>
+            <span class="loading-timer" id="loading-timer">0s</span>
+        </div>
+
+        <div class="facts-area" id="facts-area">
+            <div class="facts-placeholder" id="facts-placeholder">
+                Odaberite grad i kliknite "Nova runda" da AI generise cinjenice...
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn-new" id="btn-new">Nova runda</button>
+            <button class="btn-guess" id="btn-guess" disabled>Ovo je laz!</button>
+        </div>
+
+        <div class="result-msg" id="result-msg"></div>
+        <div class="model-tag" id="model-tag" style="display:none;">
+            Model: <code id="model-name"></code>
+        </div>
+    </div>
+
+    <script>
+        let loadingInterval = null;
+        function showLoading(text) {
+            const el = document.getElementById('loading');
+            document.getElementById('loading-text').textContent = text;
+            const timerEl = document.getElementById('loading-timer');
+            let seconds = 0;
+            timerEl.textContent = '0s';
+            el.classList.add('active');
+            loadingInterval = setInterval(() => { seconds++; timerEl.textContent = seconds + 's'; }, 1000);
+        }
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('active');
+            if (loadingInterval) { clearInterval(loadingInterval); loadingInterval = null; }
+        }
+
+        const GRADOVI = ["Sarajevo", "Tuzla", "Banja Luka", "Brcko", "Mostar", "Trebinje", "Bihac", "Zenica", "Stolac"];
+
+        let selectedCity = null;
+        let currentRundaId = null;
+        let selectedFact = null;
+        let roundsPlayed = 0;
+        let correctCount = 0;
+        let streak = 0;
+        let totalScore = 0;
+        let revealed = false;
+
+        // DOM elements
+        const cityGrid = document.getElementById('city-grid');
+        const factsArea = document.getElementById('facts-area');
+        const factsPlaceholder = document.getElementById('facts-placeholder');
+        const btnNew = document.getElementById('btn-new');
+        const btnGuess = document.getElementById('btn-guess');
+        const resultMsg = document.getElementById('result-msg');
+        const modelTag = document.getElementById('model-tag');
+        const modelName = document.getElementById('model-name');
+        const roundsEl = document.getElementById('rounds-played');
+        const correctEl = document.getElementById('correct-count');
+        const streakEl = document.getElementById('streak-count');
+        const scoreEl = document.getElementById('total-score');
+
+        // Build city buttons
+        GRADOVI.forEach(city => {
+            const btn = document.createElement('button');
+            btn.className = 'city-btn';
+            btn.textContent = city;
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.city-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedCity = city;
+            });
+            cityGrid.appendChild(btn);
+        });
+
+        // Select first city by default
+        cityGrid.children[0].click();
+
+        // New round
+        btnNew.addEventListener('click', async () => {
+            if (!selectedCity) return;
+
+            btnNew.disabled = true;
+            btnNew.textContent = 'AI razmislja...';
+            btnGuess.disabled = true;
+            resultMsg.classList.remove('show');
+            selectedFact = null;
+            revealed = false;
+            currentRundaId = null;
+
+            // Map display names to proper Bosnian names for the API
+            const cityMap = {
+                'Brcko': 'Brčko',
+                'Bihac': 'Bihać'
+            };
+            const apiCity = cityMap[selectedCity] || selectedCity;
+
+            factsArea.innerHTML = '<div class="facts-placeholder">AI generise cinjenice...</div>';
+            showLoading('AI generiše činjenice...');
+
+            try {
+                const res = await fetch('/api/nova-runda', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ grad: apiCity })
+                });
+
+                if (!res.ok) throw new Error(`Greska: ${res.status}`);
+                const data = await res.json();
+
+                currentRundaId = data.runda_id;
+                roundsPlayed++;
+                roundsEl.textContent = roundsPlayed;
+
+                modelName.textContent = data.model;
+                modelTag.style.display = 'block';
+
+                renderFacts(data.cinjenice);
+                btnGuess.disabled = true; // Enabled when user selects a fact
+            } catch (err) {
+                factsArea.innerHTML = `<div class="facts-placeholder" style="color:var(--danger);">Greska: ${err.message}</div>`;
+            } finally {
+                hideLoading();
+                btnNew.disabled = false;
+                btnNew.textContent = 'Nova runda';
+            }
+        });
+
+        function renderFacts(cinjenice) {
+            factsArea.innerHTML = '';
+            cinjenice.forEach((tekst, index) => {
+                const card = document.createElement('div');
+                card.className = 'fact-card';
+                card.dataset.index = index;
+                card.innerHTML = `
+                    <div class="fact-content">
+                        <span class="fact-number">${index + 1}</span>
+                        <span class="fact-text">${tekst}</span>
+                        <span class="fact-badge"></span>
+                    </div>
+                    <div class="fact-explanation"></div>
+                `;
+                card.addEventListener('click', () => {
+                    if (revealed) return;
+                    document.querySelectorAll('.fact-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    selectedFact = index;
+                    btnGuess.disabled = false;
+                });
+                factsArea.appendChild(card);
+            });
+        }
+
+        // Submit guess
+        btnGuess.addEventListener('click', async () => {
+            if (selectedFact === null || !currentRundaId || revealed) return;
+
+            btnGuess.disabled = true;
+            btnGuess.textContent = 'Provjeravam...';
+
+            try {
+                const res = await fetch('/api/pogodi', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ runda_id: currentRundaId, izbor: selectedFact })
+                });
+
+                if (!res.ok) throw new Error(`Greska: ${res.status}`);
+                const data = await res.json();
+
+                revealed = true;
+                totalScore += data.score_change;
+                scoreEl.textContent = totalScore;
+
+                if (data.tacno) {
+                    correctCount++;
+                    streak++;
+                    resultMsg.textContent = `Tacno! +${data.score_change} bodova`;
+                    resultMsg.className = 'result-msg show correct';
+                } else {
+                    streak = 0;
+                    resultMsg.textContent = `Pogresno! ${data.score_change} bodova. Laz je bila cinjenica #${data.laz_index + 1}.`;
+                    resultMsg.className = 'result-msg show wrong';
+                }
+
+                correctEl.textContent = correctCount;
+                streakEl.textContent = streak;
+
+                // Reveal all cards
+                const cards = document.querySelectorAll('.fact-card');
+                cards.forEach((card, i) => {
+                    card.classList.remove('selected');
+                    if (i === data.laz_index) {
+                        card.classList.add('revealed-lie');
+                        card.querySelector('.fact-badge').textContent = 'LAZ';
+                    } else {
+                        card.classList.add('revealed-truth');
+                        card.querySelector('.fact-badge').textContent = 'ISTINA';
+                    }
+                    card.querySelector('.fact-explanation').textContent = data.objasnjenja[i];
+                });
+
+                currentRundaId = null;
+            } catch (err) {
+                resultMsg.textContent = `Greska: ${err.message}`;
+                resultMsg.className = 'result-msg show wrong';
+            } finally {
+                btnGuess.textContent = 'Ovo je laz!';
+            }
+        });
+
+        // Keyboard shortcut: Ctrl+Enter to submit guess
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter' && !btnGuess.disabled) {
+                btnGuess.click();
+            }
+        });
+    </script>
+</body>
+</html>

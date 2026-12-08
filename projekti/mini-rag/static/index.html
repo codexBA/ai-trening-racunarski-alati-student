@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG — mini</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg:#0f172a; --surface:#1e293b; --text:#e2e8f0; --dim:#94a3b8; --border:#334155; --green:#34d399; --blue:#60a5fa; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Inter, sans-serif; background: var(--bg); color: var(--text); padding: 32px 16px 48px; }
+        .wrap { max-width: 760px; margin: 0 auto; }
+        .badge { display:inline-block; color:#6ee7b7; border:1px solid #047857; background:rgba(16,185,129,.12); border-radius:999px; padding:3px 10px; font-size:.78rem; font-weight:600; }
+        h1 { font-size: 1.7rem; margin: 10px 0 6px; }
+        .lead, .meta { color: var(--dim); margin-bottom: 14px; }
+        .box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; line-height: 1.55; }
+        .row { display:flex; gap:8px; flex-wrap:wrap; }
+        input { flex:1; min-width: 220px; background:var(--surface); color:#fff; border:1px solid var(--border); border-radius:10px; padding:12px 14px; font: inherit; }
+        button { background:#047857; color:#fff; border:0; border-radius:10px; padding:12px 16px; font-weight:700; cursor:pointer; }
+        button.sec { background:#334155; }
+        button:disabled { opacity:.55; cursor:wait; }
+        .chips { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 16px; }
+        .chips button { background:transparent; border:1px solid var(--border); color:var(--dim); font-weight:500; padding:6px 10px; }
+        .hit { border: 1px dashed #047857; border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
+        .score { color: var(--green); font-weight: 700; }
+        .words { color: var(--blue); font-family: "JetBrains Mono", monospace; font-size: .82rem; }
+        a { color:#6ee7b7; }
+        code { font-family: "JetBrains Mono", monospace; font-size: .86em; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="badge">Mini projekat · port 8023</div>
+    <h1>Najosnovniji RAG</h1>
+    <p class="lead">Pretraga traži najbliži vektor. Pronađeni tekst se zalijepi u poruku. Tek onda model piše. Vodič: <a href="/uputstvo">uputstvo</a>. Sirovi vektori: <a href="/api/baza">/api/baza</a>.</p>
+    <p class="meta" id="meta">Učitavam bazu...</p>
+
+    <div class="box">
+        <strong>Vektor</strong> je lista brojeva. Ovdje svaki broj broji jednu rijec.<br>
+        <strong>Vektorska baza</strong> je lista tih parova (tekst + vektor) u memoriji procesa.<br>
+        <strong>Pretraga</strong> je kosinus: 1 znaci iste rijeci u istom omjeru, 0 znaci nijednu zajednicku.
+    </div>
+
+    <div class="row">
+        <input id="q" value="Gdje je Stari most?">
+        <button id="search" class="sec">Samo pretraga</button>
+        <button id="send">Puni RAG</button>
+    </div>
+    <div class="chips">
+        <button type="button" data-q="Gdje je Stari most?">Stari most</button>
+        <button type="button" data-q="Koja rijeka tece kroz Mostar?">Neretva</button>
+        <button type="button" data-q="Gdje je skijanje?">Skijanje</button>
+        <button type="button" data-q="Koliko kosta kafa?">Nema u dokumentu</button>
+    </div>
+
+    <div class="box" id="hits">Pronađeni odlomci će stati ovdje.</div>
+    <div class="box" id="answer">Odgovor modela će stati ovdje. Dugme „Samo pretraga” model ne zove.</div>
+</div>
+<script>
+    const q = document.getElementById("q");
+    const hits = document.getElementById("hits");
+    const answer = document.getElementById("answer");
+    const searchBtn = document.getElementById("search");
+    const sendBtn = document.getElementById("send");
+
+    fetch("/api/baza").then((r) => r.json()).then((data) => {
+        document.getElementById("meta").textContent =
+            data.fajl + " · " + data.broj_zapisa + " zapisa · dimenzija vektora " + data.dimenzija + " · top " + data.top_k;
+    });
+
+    document.querySelectorAll("[data-q]").forEach((btn) => {
+        btn.onclick = () => { q.value = btn.dataset.q; searchBtn.click(); };
+    });
+
+    function esc(value) {
+        return String(value).replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]));
+    }
+
+    function draw(data) {
+        const known = (data.rijeci_upita || []).map((item) => esc(item.rijec) + "×" + item.broj).join(", ") || "nijedna";
+        const blocks = (data.pronadeno || []).map((hit) => {
+            const words = hit.rijeci.map((item) => esc(item.rijec) + "×" + item.broj).join(" ");
+            return '<div class="hit"><span class="score">sličnost ' + esc(hit.slicnost) + '</span><div>' +
+                esc(hit.tekst) + '</div><div class="words">' + words + '</div></div>';
+        }).join("");
+        hits.innerHTML = "<strong>Riječi pitanja koje baza poznaje:</strong> " + known + blocks;
+    }
+
+    async function run(full) {
+        const poruka = q.value.trim();
+        if (!poruka) return;
+        searchBtn.disabled = true;
+        sendBtn.disabled = true;
+        answer.textContent = full ? "Pretraga, pa poziv modelu..." : "Samo kosinus. Model se ne zove.";
+        try {
+            const response = full
+                ? await fetch("/api/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ poruka })
+                })
+                : await fetch("/api/pretraga?q=" + encodeURIComponent(poruka));
+            const data = await response.json();
+            if (!response.ok) {
+                answer.textContent = data.detail || "Greska";
+                return;
+            }
+            draw(data);
+            answer.textContent = full ? data.odgovor : "Pretraga je gotova. Generacije nema.";
+        } catch (err) {
+            answer.textContent = String(err);
+        } finally {
+            searchBtn.disabled = false;
+            sendBtn.disabled = false;
+        }
+    }
+
+    searchBtn.onclick = () => run(false);
+    sendBtn.onclick = () => run(true);
+</script>
+</body>
+</html>

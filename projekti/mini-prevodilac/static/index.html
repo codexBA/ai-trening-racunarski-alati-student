@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="bs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prevodilac</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --primary: #3b82f6;
+            --accent: #10b981;
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            font-size: 2.2em;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--text-dim);
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .translator {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 30px;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .lang-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        select {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            cursor: pointer;
+            min-width: 180px;
+        }
+
+        .swap-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.3em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s;
+        }
+
+        .swap-btn:hover {
+            transform: rotate(180deg);
+        }
+
+        .text-areas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            font-family: inherit;
+            font-size: 1.05em;
+            line-height: 1.6;
+            resize: vertical;
+            min-height: 180px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        textarea[readonly] {
+            background: rgba(0, 0, 0, 0.3);
+            cursor: default;
+        }
+
+        .translate-btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.15em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .translate-btn:hover {
+            background: #2563eb;
+        }
+
+        .translate-btn:disabled {
+            background: #475569;
+            cursor: not-allowed;
+        }
+
+        .status {
+            text-align: center;
+            margin-top: 15px;
+            color: var(--text-dim);
+            font-size: 0.95em;
+        }
+
+        .status.error {
+            color: #ef4444;
+        }
+
+        @media (max-width: 600px) {
+            .text-areas {
+                grid-template-columns: 1fr;
+            }
+
+            .lang-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h1>AI Prevodilac</h1>
+    <p class="subtitle">Prevedite tekst pomocu AI-a — BOS-HR-SR, engleski, njemacki, španski</p>
+
+    <div class="translator">
+        <div class="lang-row">
+            <select id="source-lang">
+                <option value="bs">BOS-HR-SR</option>
+                <option value="en">Engleski</option>
+                <option value="de">Njemacki</option>
+                <option value="es">Španski</option>
+            </select>
+            <button class="swap-btn" id="swap-btn" title="Zamijeni jezike">&#8646;</button>
+            <select id="target-lang">
+                <option value="en" selected>Engleski</option>
+                <option value="bs">BOS-HR-SR</option>
+                <option value="de">Njemacki</option>
+                <option value="es">Španski</option>
+            </select>
+        </div>
+
+        <div class="text-areas">
+            <textarea id="source-text" placeholder="Unesite tekst za prevod..."></textarea>
+            <textarea id="target-text" readonly placeholder="Prevod ce se pojaviti ovdje..."></textarea>
+        </div>
+
+        <button class="translate-btn" id="translate-btn">Prevedi</button>
+        <div class="status" id="status"></div>
+    </div>
+
+    <script>
+        const sourceText = document.getElementById('source-text');
+        const targetText = document.getElementById('target-text');
+        const sourceLang = document.getElementById('source-lang');
+        const targetLang = document.getElementById('target-lang');
+        const translateBtn = document.getElementById('translate-btn');
+        const swapBtn = document.getElementById('swap-btn');
+        const status = document.getElementById('status');
+
+        swapBtn.addEventListener('click', () => {
+            const tmpLang = sourceLang.value;
+            sourceLang.value = targetLang.value;
+            targetLang.value = tmpLang;
+
+            const tmpText = sourceText.value;
+            sourceText.value = targetText.value;
+            targetText.value = tmpText;
+        });
+
+        translateBtn.addEventListener('click', async () => {
+            const text = sourceText.value.trim();
+            if (!text) {
+                status.textContent = 'Unesite tekst za prevod.';
+                status.className = 'status error';
+                return;
+            }
+
+            translateBtn.disabled = true;
+            translateBtn.textContent = 'Prevodi...';
+            status.textContent = '';
+            status.className = 'status';
+            targetText.value = '';
+
+            try {
+                const res = await fetch('/api/prevedi', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        text: text,
+                        source_lang: sourceLang.value,
+                        target_lang: targetLang.value
+                    })
+                });
+
+                if (!res.ok) throw new Error(`Greska: ${res.status}`);
+
+                const data = await res.json();
+                targetText.value = data.translation;
+                status.textContent = `Model: ${data.model}`;
+                status.className = 'status';
+            } catch (err) {
+                status.textContent = `Greska: ${err.message}`;
+                status.className = 'status error';
+            } finally {
+                translateBtn.disabled = false;
+                translateBtn.textContent = 'Prevedi';
+            }
+        });
+
+        sourceText.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') translateBtn.click();
+        });
+    </script>
+</body>
+
+</html>
