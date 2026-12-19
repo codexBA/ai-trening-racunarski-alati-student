@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python uputstvo</title>
+    <style>
+        body { font-family: Segoe UI, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; line-height: 1.6; }
+        .container { max-width: 800px; margin: 0 auto; background: #1e293b; padding: 28px 32px; border-radius: 12px; }
+        h1 { font-size: 1.5rem; margin: 0 0 12px; }
+        h2 { font-size: 1.15rem; margin: 1.4em 0 0.4em; }
+        h3 { font-size: 1.02rem; margin: 1.1em 0 0.35em; color: #bfdbfe; }
+        p, li { margin: 0 0 10px; }
+        ul, ol { margin: 0 0 12px 22px; }
+        pre { background: #09090b; padding: 14px; border-radius: 8px; overflow-x: auto; }
+        code { font-family: Consolas, monospace; }
+        a { color: #93c5fd; }
+        table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 0.95em; }
+        th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #334155; vertical-align: top; }
+        th { color: #93c5fd; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Python uputstvo</h1>
+    <p>Kako Python radi, šta je virtualno okruženje (<code>venv</code>) i kako pokrenuti primjere iz ovog repozitorija. Komande su odvojene za Windows i za Mac.</p>
+    <p>Projekti su u folderu <code>projekti/</code>, numerisani od najjednostavnijeg (<code>1-…</code>) do najkompleksnijeg. Svaki folder ima svoje <code>uputstvo.html</code>.</p>
+
+    <h2>Šta je Python</h2>
+    <p>Python je programski jezik. Fajlovi imaju nastavak <code>.py</code>. Interpreter čita fajl i izvršava naredbe.</p>
+    <p>U ovom kursu Python:</p>
+    <ul>
+        <li>pokreće web server (FastAPI + Uvicorn)</li>
+        <li>čita <code>.env</code> (ključ, adresa Ollame, ime modela)</li>
+        <li>šalje poruku modelu i vraća odgovor</li>
+    </ul>
+    <p>Provjera da je Python instaliran. Treba Python <strong>3.11 ili noviji</strong>.</p>
+    <p>Windows (PowerShell):</p>
+    <pre><code>python --version</code></pre>
+    <p>Mac (Terminal):</p>
+    <pre><code>python3 --version</code></pre>
+
+    <h3>Instalacija — Windows</h3>
+    <ol>
+        <li>Preuzmite installer sa <a href="https://www.python.org/downloads/">python.org/downloads</a>.</li>
+        <li>Pokrenite ga.</li>
+        <li>Na prvom ekranu uključite <strong>Add python.exe to PATH</strong>.</li>
+        <li>Završite instalaciju, zatvorite i ponovo otvorite PowerShell.</li>
+        <li>Provjerite: <code>python --version</code>.</li>
+    </ol>
+    <p>Ako <code>python</code> ne radi, probajte <code>py --version</code>. Tada u naredbama ispod zamijenite <code>python</code> sa <code>py</code>.</p>
+
+    <h3>Instalacija — Mac</h3>
+    <ol>
+        <li>Preuzmite installer sa <a href="https://www.python.org/downloads/">python.org/downloads</a> (macOS).</li>
+        <li>Otvorite <code>.pkg</code> i pratite korake.</li>
+        <li>Zatvorite i ponovo otvorite Terminal.</li>
+        <li>Provjerite: <code>python3 --version</code>.</li>
+    </ol>
+    <p>Na Macu je uobičajena naredba <code>python3</code>. U primjerima ispod, na Macu koristite <code>python3</code> gdje Windows koristi <code>python</code>, dok venv nije aktivan.</p>
+    <p>Ako već imate Homebrew:</p>
+    <pre><code>brew install python</code></pre>
+
+    <h2>Šta je venv</h2>
+    <p><code>venv</code> (virtualno okruženje) je folder u kojem Python drži pakete samo za jedan projekat.</p>
+    <p>Bez venv-a svi projekti dijele iste biblioteke. Jedan projekat može tražiti stariju verziju, drugi noviju, i onda se lome. Sa venv-om svaki folder ima svoj skup paketa.</p>
+    <p>Folder venv-a ne commitujte. U ovim uputstvima zove se <code>.venv</code> ili <code>venv</code> — oba rade. Bitno je da ga napravite u folderu projekta iz kojeg pokrećete server.</p>
+    <p>Jednom napravljen venv ostaje na disku. Sljedeći put ga samo aktivirate.</p>
+
+    <h2>Windows — priprema i pokretanje</h2>
+    <p>Otvorite PowerShell. Uđite u folder projekta, na primjer:</p>
+    <pre><code>cd putanja\do\repozitorija
+cd projekti\1-predvjezba-python-api</code></pre>
+
+    <h3>1. Napravite venv</h3>
+    <pre><code>python -m venv .venv</code></pre>
+    <p>Nastaje folder <code>.venv</code>.</p>
+
+    <h3>2. Aktivirajte venv</h3>
+    <pre><code>.\.venv\Scripts\Activate.ps1</code></pre>
+    <p>U promptu se pojavi <code>(.venv)</code>.</p>
+    <p>Ako PowerShell javi da je pokretanje skripti zabranjeno:</p>
+    <pre><code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1</code></pre>
+    <p>Command Prompt (ako ne koristite PowerShell):</p>
+    <pre><code>.venv\Scripts\activate.bat</code></pre>
+
+    <h3>3. Instalirajte pakete</h3>
+    <pre><code>python -m pip install --upgrade pip
+pip install -r requirements.txt</code></pre>
+
+    <h3>4. Kopirajte .env</h3>
+    <p>Većina projekata čita <code>.env</code> u folderu iz kojeg pokrećete server.</p>
+    <pre><code>Copy-Item .env.example .env
+notepad .env</code></pre>
+    <p>Ako je <code>DEEPSEEK_API_KEY</code> popunjen pravim ključem, ide DeepSeek. Ako ključa nema, ili je ostavljen <code>sk-vas-kljuc-ovdje</code>, ide lokalna Ollama. <code>.env</code> ne commitujte. Promjena <code>.env</code> važi tek nakon restarta servera.</p>
+
+    <h3>5. Pokrenite aplikaciju</h3>
+    <p>Port piše u <code>uputstvo.html</code> tog foldera. Primjer:</p>
+    <pre><code>python -m uvicorn main:app --reload --port 8090</code></pre>
+    <p>Ostavite taj prozor otvoren. U browseru otvorite adresu iz uputstva, npr. <a href="http://127.0.0.1:8090">http://127.0.0.1:8090</a>.</p>
+    <p>Zaustavljanje: <code>Ctrl+C</code> u istom terminalu.</p>
+
+    <h3>6. Deaktivacija</h3>
+    <pre><code>deactivate</code></pre>
+    <p>Prompt više nema <code>(.venv)</code>.</p>
+
+    <h2>Mac — priprema i pokretanje</h2>
+    <p>Otvorite Terminal. Uđite u folder projekta, na primjer:</p>
+    <pre><code>cd putanja/do/repozitorija
+cd projekti/1-predvjezba-python-api</code></pre>
+
+    <h3>1. Napravite venv</h3>
+    <pre><code>python3 -m venv .venv</code></pre>
+
+    <h3>2. Aktivirajte venv</h3>
+    <pre><code>source .venv/bin/activate</code></pre>
+    <p>U promptu se pojavi <code>(.venv)</code>.</p>
+
+    <h3>3. Instalirajte pakete</h3>
+    <pre><code>python -m pip install --upgrade pip
+pip install -r requirements.txt</code></pre>
+    <p>Dok je venv aktivan, <code>python</code> na Macu pokazuje na Python iz tog okruženja.</p>
+
+    <h3>4. Kopirajte .env</h3>
+    <pre><code>cp .env.example .env
+open -e .env</code></pre>
+    <p>Ili otvorite <code>.env</code> u VS Code / Cursoru. Pravila za ključ su ista kao na Windowsu.</p>
+
+    <h3>5. Pokrenite aplikaciju</h3>
+    <pre><code>python -m uvicorn main:app --reload --port 8090</code></pre>
+    <p>Ostavite Terminal otvoren. U browseru otvorite adresu iz uputstva. Zaustavljanje: <code>Ctrl+C</code>.</p>
+
+    <h3>6. Deaktivacija</h3>
+    <pre><code>deactivate</code></pre>
+
+    <h2>Korijen repozitorija</h2>
+    <p>Prvi primjeri su u korijenu, prije foldera <code>projekti/</code>. Napravite venv u korijenu, aktivirajte ga, instalirajte <code>requirements.txt</code>, kopirajte <code>.env</code>.</p>
+    <p>Windows:</p>
+    <pre><code>python simple_chat.py</code></pre>
+    <p>ili šaljivi asistent:</p>
+    <pre><code>python -m uvicorn main:app --reload --port 8017</code></pre>
+    <p>Mac:</p>
+    <pre><code>python simple_chat.py</code></pre>
+    <p>ili:</p>
+    <pre><code>python -m uvicorn main:app --reload --port 8017</code></pre>
+    <p><code>simple_chat.py</code> i <code>main.py</code> dijele port 8017. Ugasite jedan prije drugog.</p>
+    <p>Swagger za <code>simple_chat.py</code>: <a href="http://127.0.0.1:8017/docs">http://127.0.0.1:8017/docs</a><br>
+    Stranica za <code>main.py</code>: <a href="http://127.0.0.1:8017">http://127.0.0.1:8017</a></p>
+
+    <h2>Česte greške</h2>
+    <table>
+        <thead><tr><th>Problem</th><th>Šta uraditi</th></tr></thead>
+        <tbody>
+            <tr><td><code>python</code> nije prepoznat (Windows)</td><td>Ponovo instalirajte Python i uključite Add python.exe to PATH. Otvorite novi terminal.</td></tr>
+            <tr><td><code>python</code> nije prepoznat (Mac)</td><td>Koristite <code>python3</code>.</td></tr>
+            <tr><td><code>ModuleNotFoundError</code></td><td>Venv nije aktivan, ili niste pokrenuli <code>pip install -r requirements.txt</code>.</td></tr>
+            <tr><td>PowerShell ne da <code>Activate.ps1</code></td><td><code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</code></td></tr>
+            <tr><td>Port zauzet</td><td>Ugasite drugi server na istom portu (<code>Ctrl+C</code>) ili promijenite <code>--port</code>.</td></tr>
+            <tr><td>Model ne odgovara</td><td>Provjerite <code>.env</code>. Ako nema DeepSeek ključa, Ollama mora raditi — vidi <a href="ollama-uputstvo.html">ollama-uputstvo.html</a>.</td></tr>
+        </tbody>
+    </table>
+    <p>Ollama: <a href="ollama-uputstvo.html">ollama-uputstvo.html</a>. Pregled projekata: <a href="../README.md">README.md</a>.</p>
+</div>
+</body>
+</html>

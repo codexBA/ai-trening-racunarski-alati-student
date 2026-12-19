@@ -1,0 +1,25 @@
+NAPOMENA: Ovaj tekst je generisan za potrebe AI treninga i ne predstavlja zvanični izvor informacija.
+
+Internet — Osnovni pojmovi za studente
+
+Ovaj tekst objašnjava internet jednostavnim jezikom. Nije vezan za jednu državu. Koristi se kao drugi opšti dokument u vježbama pretrage.
+
+Šta je internet
+
+Internet je mreža računara koji razmjenjuju podatke. Kad student otvori stranicu, preglednik šalje zahtjev serveru, a server vraća tekst, slike ili drugi sadržaj. Adresa stranice zove se URL. Ime sajta, npr. example.com, DNS pretvara u brojčanu adresu računara.
+
+Preglednik i pretraga
+
+Preglednik je program kao Chrome, Firefox ili Edge. On prikazuje stranice. Pretraživač je servis koji traži stranice po ključnim riječima. Student često miješa ta dva pojma: preglednik otvara stranicu, a pretraživač pomaže da se stranica pronađe.
+
+Lozinka i nalog
+
+Nalog na fakultetskom sistemu, mailu ili društvenoj mreži štiti se lozinkom. Lozinka treba da bude duga. Ista lozinka na više sajtova je rizik: ako jedan sajt procuri, ostali nalozi postaju dostupni. Dvofaktorska prijava traži još jedan dokaz, npr. kod na telefonu.
+
+Preuzimanje i autorska prava
+
+Materijal sa interneta nije automatski slobodan za kopiranje. Tekst, slika i video često imaju autora. Za seminarski rad treba navesti izvor. Preuzimanje programa sa nepoznatog sajta može donijeti štetan softver. Sigurnije je koristiti zvaničnu stranicu autora ili prodavnice aplikacija.
+
+Online nastava i fajlovi
+
+Predavanje može biti uživo ili snimljeno. Snimak štedi vrijeme, ali ne zamjenjuje pitanje kad nešto nije jasno. Zadatak se često predaje kao PDF ili kao arhiva. Prije slanja treba provjeriti ime fajla, rok i da li je dokument zaista konačna verzija.

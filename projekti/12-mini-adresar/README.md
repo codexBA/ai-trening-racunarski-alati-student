@@ -26,7 +26,7 @@ Vodič (teorija Poglavlja 4 + walkthrough koda): [uputstvo.html](uputstvo.html)
 ## Quick Start
 
 ```powershell
-cd projekti\mini-adresar
+cd projekti\12-mini-adresar
 copy .env.example .env
 python -m venv venv
 .\venv\Scripts\Activate.ps1
@@ -60,7 +60,7 @@ python cli/adresar_agent.py
 ## Struktura projekta
 
 ```
-mini-adresar/
+12-mini-adresar/
 ├── main.py              # FastAPI + TOOLS + run_tool_loop
 ├── sim_api.py           # Simulirani vanjski API rute
 ├── data_store.py        # JSON učitavanje i pretraga

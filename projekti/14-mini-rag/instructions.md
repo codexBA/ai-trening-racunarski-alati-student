@@ -1,4 +1,4 @@
-# Instructions — mini-rag
+# Instructions — 14-mini-rag
 
 - Jezik vodiča: bosanski. Imena u kodu: engleski.
 - Vektorska baza ostaje lista u memoriji u `vector_store.py`. Ne uvoditi Chroma, sentence-transformers ni NumPy u ovaj folder.

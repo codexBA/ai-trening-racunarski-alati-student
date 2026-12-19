@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Šaljivi asistent</title>
+    <style>
+        body { font-family: Segoe UI, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; line-height: 1.6; }
+        .container { max-width: 720px; margin: 0 auto; background: #1e293b; padding: 28px 32px; border-radius: 12px; }
+        h1 { font-size: 1.5rem; margin: 0 0 12px; }
+        h2 { font-size: 1.1rem; margin: 1.2em 0 0.4em; }
+        p { margin: 0 0 12px; }
+        pre { background: #09090b; padding: 14px; border-radius: 8px; overflow-x: auto; }
+        code { font-family: Consolas, monospace; }
+        a { color: #93c5fd; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Šaljivi asistent</h1>
+    <p>Chat s nekoliko persona (mrgodni djed, pirat, pjesnik, IT podrška, sportski komentator). System prompt mijenja stil odgovora, a temperatura kreativnost. Svaka poruka ide modelu sama: razgovor se ne pamti.</p>
+    <h2>Pokretanje</h2>
+    <p>U PowerShellu, iz ovog foldera:</p>
+    <pre><code>python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+python -m uvicorn main:app --reload --port 8017</code></pre>
+    <p>Otvori <a href="http://127.0.0.1:8017">http://127.0.0.1:8017</a>.</p>
+    <p>Isti chat iz terminala, dok server radi:</p>
+    <pre><code>python test_cli.py</code></pre>
+    <p>Python, venv i Mac komande: <a href="../../docs/python-uputstvo.html">python-uputstvo.html</a>. Ako nema DeepSeek ključa, treba Ollama: <a href="../../docs/ollama-uputstvo.html">ollama-uputstvo.html</a>.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG sa Chromom i embeddingom</title>
+    <style>
+        body { font-family: Segoe UI, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; line-height: 1.6; }
+        .container { max-width: 880px; margin: 0 auto; background: #1e293b; padding: 28px 32px; border-radius: 12px; }
+        h1 { font-size: 1.5rem; margin: 0 0 12px; }
+        h2 { font-size: 1.1rem; margin: 1.3em 0 0.4em; }
+        h3 { font-size: 1rem; margin: 1em 0 0.35em; color: #93c5fd; }
+        p, li { margin: 0 0 10px; }
+        ul, ol { margin: 0 0 12px 22px; }
+        pre { background: #09090b; padding: 14px; border-radius: 8px; overflow-x: auto; }
+        code { font-family: Consolas, monospace; }
+        a { color: #93c5fd; }
+        table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 0.95em; }
+        th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #334155; vertical-align: top; }
+        th { color: #93c5fd; }
+        .note { background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
+        .warn { background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>RAG sa Chromom i embeddingom</h1>
+    <p>Ovaj projekat radi isti RAG tok kao <code>16-rag-pdf</code>: nađe odlomke iz dokumenta, zalijepi ih u poruku modelu, pa model napiše odgovor samo iz tog teksta. Razlika je u tome <em>kako</em> se odlomci nalaze.</p>
+    <p>U <code>16-rag-pdf</code> pretraga broji iste riječi. Ovdje embedding model pretvori pitanje i odlomke u vektore, a Chroma baza vrati odlomke čije je <strong>značenje</strong> najsličnije pitanju. Zato pitanje može naći odlomak i kad nisu korištene iste riječi.</p>
+    <p>Na startu se čita <code>podaci/svakodnevni_zivot.txt</code>. PDF se učitava na stranici <code>/upload</code>. Poslije uploada pitanja idu samo iz tog PDF-a.</p>
+    <div class="note">PDF mora imati pravi tekst. Otvorite ga i pokušajte mišem označiti jednu rečenicu. Ako se slova mogu označiti, fajl je dobar. Ako je stranica samo slika (sken), ovaj primjer ne vidi slova. Tada treba OCR, a ovaj projekat OCR ne radi. Za vježbu je dovoljan PDF od 4–5 stranica, do 10 MB.</div>
+
+    <h2>Šta ovaj projekat demonstrira i zašto</h2>
+    <p>Cilj nije nova stranica, nego sljedeći korak poslije keyword RAG-a. Student treba da vidi tri stvari:</p>
+    <ol>
+        <li><strong>RAG i dalje ima tri koraka.</strong> Retrieval nađe odlomke, Augmentation ih stavi u prompt, Generation napiše odgovor. Chroma mijenja samo prvi korak.</li>
+        <li><strong>Embedding traži značenje.</strong> Pitanje „zašto ne koristiti istu šifru svuda“ može naći odlomak u kojem piše „Dobra lozinka je duga i nije ista na svim sajtovima“, iako riječi nisu iste.</li>
+        <li><strong>Chroma je baza za vektore.</strong> Ona ne piše odgovor. Čuva vektore odlomaka i na upit vrati najbliže. Jezički model i dalje samo čita kontekst i piše rečenice.</li>
+    </ol>
+    <p>Zašto je to bitno? U stvarnim aplikacijama korisnik rijetko pita tačno onim riječima koje stoje u dokumentu. Keyword pretraga tada često promaši. Embedding pretraga je zato uobičajeni sljedeći korak u RAG sistemima.</p>
+
+    <h2>Rječnik, ukratko</h2>
+    <table>
+        <thead><tr><th>Pojam</th><th>Šta znači u ovom projektu</th></tr></thead>
+        <tbody>
+            <tr><td>Odlomak (chunk)</td><td>Kraći pasus iz dokumenta. Cijeli PDF se ne šalje modelu odjednom.</td></tr>
+            <tr><td>Embedding</td><td>Lista brojeva koja opisuje značenje rečenice. Slične rečenice dobiju slične liste.</td></tr>
+            <tr><td>Vektor</td><td>Ta lista brojeva. Model <code>paraphrase-multilingual-MiniLM-L12-v2</code> pravi 384 broja po odlomku.</td></tr>
+            <tr><td>Chroma</td><td>Baza koja čuva vektore i vraća najbliže odlomke. Radi u Dockeru na portu 8000.</td></tr>
+            <tr><td>Kolekcija</td><td>Imenovana grupa zapisa u Chromi. Ovaj projekat koristi <code>rag_chroma_18</code>, da se ne pomiješa sa projektom 15.</td></tr>
+            <tr><td>Udaljenost</td><td>Broj koji Chroma vrati uz odlomak. <strong>Manja</strong> udaljenost znači sličnije značenje. To nije bod od 0 do 10.</td></tr>
+            <tr><td>top_k</td><td>Koliko odlomaka ide dalje. Ovdje je 3.</td></tr>
+            <tr><td>LLM</td><td>Jezički model (DeepSeek ili Ollama) koji piše konačni odgovor.</td></tr>
+        </tbody>
+    </table>
+
+    <h2>Poređenje sa ranijim projektima</h2>
+    <table>
+        <thead><tr><th>Projekat</th><th>Šta radi</th><th>Kako nalazi tekst</th><th>Ima li LLM</th></tr></thead>
+        <tbody>
+            <tr><td><code>14-mini-rag</code></td><td>RAG nad listom u memoriji</td><td>Brojanje riječi, bez neuronskog embeddinga</td><td>Da</td></tr>
+            <tr><td><code>15-chroma-pretraga</code></td><td>Samo pretraga</td><td>Chroma + embedding</td><td>Ne</td></tr>
+            <tr><td><code>16-rag-pdf</code></td><td>RAG nad jednim TXT ili PDF</td><td>Brojanje istih riječi</td><td>Da</td></tr>
+            <tr><td><code>17-rag-prosireni</code></td><td>RAG nad više fajlova</td><td>Keyword, sa izvorom</td><td>Da</td></tr>
+            <tr><td><code>18-rag-chroma</code></td><td>RAG nad jednim TXT ili PDF</td><td>Chroma + embedding</td><td>Da</td></tr>
+        </tbody>
+    </table>
+    <div class="note">Projekat 15 pokazuje Chroma pretragu bez modela. Projekat 16 pokazuje RAG sa keyword pretragom. Ovaj projekat spaja ta dva: Chroma retrieval, zatim odgovor modela. Zato ima smisla raditi 15 i 16 prije ovoga, ali uputstvo je napisano tako da se može pratiti i samostalno.</div>
+
+    <h2>Šta treba prije rada</h2>
+    <ol>
+        <li>Python 3 i venv. Ako niste sigurni: <a href="../../docs/python-uputstvo.html">docs/python-uputstvo.html</a>.</li>
+        <li>Docker Desktop, jer Chroma u ovom kursu radi u kontejneru. Bez Chroma server se neće pokrenuti.</li>
+        <li>Internet pri prvom pokretanju: <code>pip install</code> skida <code>sentence-transformers</code> i prateće biblioteke, a prvi start skida embedding model. To može potrajati nekoliko minuta.</li>
+        <li>Folder projekta: <code>projekti/18-rag-chroma</code>.</li>
+        <li>Fajl <code>.env</code> sa DeepSeek ključem, ili Ollama. Bez toga radi <strong>Samo pretraga</strong>, ali ne i puni odgovor modela.</li>
+        <li>PDF sa tekstom. Primjer: <code>podaci/digitalni_alati.pdf</code>.</li>
+    </ol>
+    <div class="warn">Ako Docker nije pokrenut, Python javi: <code>ChromaDB nije dostupan na localhost:8000</code>. Prvo pokrenite Chroma, pa tek onda Python server.</div>
+
+    <h2>Kako radi, korak po korak</h2>
+    <ol>
+        <li><strong>Učitavanje.</strong> <code>dokument.py</code> pročita trenutni fajl. TXT se čita kao tekst. Iz PDF-a <code>pypdf</code> izvuče tekst sa svih stranica.</li>
+        <li><strong>Dijeljenje.</strong> Tekst se siječe na odlomke po praznom redu. Kratki odlomci i <code>NAPOMENA:</code> se preskaču. Svaki odlomak je jedan zapis u Chromi.</li>
+        <li><strong>Indeksiranje.</strong> Pri startu servera <code>chroma_indeks.py</code> obriše staru kolekciju <code>rag_chroma_18</code>, napravi novu, za svaki odlomak izračuna embedding i pošalje tekst + vektor u Chroma.</li>
+        <li><strong>Retrieval.</strong> Kad student pošalje pitanje, isti embedding model pretvori pitanje u vektor. Chroma vrati tri najbliža odlomka i njihovu udaljenost.</li>
+        <li><strong>Augmentation.</strong> Ta tri odlomka uđu u prompt prije pitanja, pod naslovom <code>KONTEKST</code>.</li>
+        <li><strong>Generation.</strong> Model odgovara kratko, samo iz konteksta. Ako konteksta nema dovoljno: „U dokumentu nemam tu informaciju.“</li>
+    </ol>
+    <div class="note">Chroma skoro uvijek vrati neke odlomke, čak i kad pitanje nema veze sa dokumentom. Zato gledajte udaljenost i sam tekst odlomka. Ako odlomak ne govori o pitanju, model treba reći da tu informaciju nema. To je drugačije od projekta 16, gdje pretraga može vratiti praznu listu ako nema zajedničkih riječi.</div>
+
+    <h2>Šta se dešava pri uploadu PDF-a</h2>
+    <ol>
+        <li>Browser pošalje PDF na <code>POST /api/upload</code>.</li>
+        <li>Fajl se sačuva u <code>podaci/ucitani/</code>.</li>
+        <li><code>postavi_dokument</code> izvuče tekst i napravi nove odlomke u memoriji.</li>
+        <li><code>indeksiraj</code> obriše staru Chroma kolekciju i upiše nove odlomke. Brisanje je bitno: stari TXT odlomci ne smiju ostati i pojaviti se u pretrazi.</li>
+        <li>Isti <code>/api/pretraga</code> i <code>/api/chat</code> od tada gledaju novi PDF.</li>
+    </ol>
+    <p>Restart servera vraća podrazumijevani TXT i ponovo ga indeksira. Uploadovani fajl ostaje na disku, ali ga treba ponovo učitati ako želite nastaviti sa PDF-om.</p>
+
+    <h2>Bitni dijelovi koda</h2>
+    <p>U fajlovima stoje komentari. Ovdje je kratki vodič šta gledati i zašto je to napisano tako.</p>
+
+    <h3><code>dokument.py</code> — priprema teksta</h3>
+    <pre><code>DOKUMENT_PATH = ... / "podaci" / "svakodnevni_zivot.txt"
+DIJELOVI = podijeli_na_dijelove(ucitaj_dokument(DOKUMENT_PATH))</code></pre>
+    <p>Ovaj fajl ne radi pretragu. Samo čita dokument i pravi listu odlomaka. Embedding i Chroma rade bolje nad kraćim pasusima nego nad cijelim PDF-om. Kad pitate o lozinki, želite vratiti taj pasus, ne cijeli dokument.</p>
+    <pre><code>if putanja.suffix.lower() == ".pdf":
+    return ucitaj_pdf(putanja)</code></pre>
+    <p>PDF se ne čita kao običan tekstualni fajl. <code>pypdf</code> izvuče tekstualni sloj. Ako je PDF sken, <code>extract_text()</code> vrati prazno.</p>
+    <pre><code>def postavi_dokument(putanja):
+    ...
+    DIJELOVI = dijelovi</code></pre>
+    <p>Upload ovdje zamijeni odlomke u memoriji. Indeksiranje u Chroma radi <code>main.py</code>, odmah poslije ovog poziva.</p>
+
+    <h3><code>chroma_indeks.py</code> — embedding i Chroma</h3>
+    <pre><code>KOLEKCIJA_IME = "rag_chroma_18"
+EMBEDDING_MODEL = "paraphrase-multilingual-MiniLM-L12-v2"</code></pre>
+    <p>Ime kolekcije je posebno, da se ne pomiješa sa projektom 15 (<code>bih_resursi</code>). Model je multilingual: radi i za bosanski/hrvatski/srpski, ne samo za engleski.</p>
+    <pre><code>client = chromadb.HttpClient(host=host, port=port)
+client.heartbeat()</code></pre>
+    <p>Python se povezuje na Chroma u Dockeru. <code>heartbeat()</code> provjeri da li baza uopšte odgovara. Ako Docker nije pokrenut, dobijete jasnu grešku umjesto kasnijeg pada.</p>
+    <pre><code>client.delete_collection(KOLEKCIJA_IME)
+col.upsert(ids=ids, documents=dijelovi)</code></pre>
+    <p><code>upsert</code> lokalno napravi embedding za svaki odlomak, zatim tekst i vektor pošalje Chromi. Brisanje kolekcije prije upisa sprječava da stari odlomci ostanu kad novi dokument ima manje pasusa.</p>
+    <pre><code>rez = col.query(query_texts=[upit], n_results=n_results)
+"udaljenost": round(float(udaljenost), 4)</code></pre>
+    <p>Chroma sama pretvori upit u vektor (preko iste embedding funkcije) i vrati najbliže dokumente. Manja udaljenost = sličniji odlomak. Ako je kolekcija prazna, funkcija vrati praznu listu, jer <code>n_results</code> ne smije biti veći od broja zapisa.</p>
+
+    <h3><code>main.py</code> — RAG tok i rute</h3>
+    <pre><code>async def lifespan(app):
+    indeksiraj_trenutni_dokument()
+    yield</code></pre>
+    <p>Pri pokretanju servera odlomci se upišu u Chroma. Zato prvi start može potrajati: učitava se embedding model i računaju se vektori.</p>
+    <pre><code>pronadeni = pretrazi(pitanje, top_k=TOP_K)
+kontekst = "\n\n---\n\n".join(d["tekst"] for d in pronadeni)
+user_sadrzaj = f"KONTEKST:\n{kontekst}\n\nPITANJE: {pitanje}"</code></pre>
+    <p>Ovo je cijeli RAG u tri linije: nađi odlomke, zalijepi ih u poruku, pošalji modelu. System prompt kaže modelu da odgovara samo iz konteksta.</p>
+    <pre><code>POST /api/upload     # primi PDF, učitaj odlomke, ponovo indeksiraj Chroma
+GET  /api/pretraga   # samo retrieval, bez LLM-a
+POST /api/chat       # retrieval + odgovor modela</code></pre>
+    <p>Početna stranica i upload stranica zovu isti API. Zato upload ne treba poseban RAG kod. <code>/api/pretraga</code> radi i bez API ključa, ali treba Chroma. <code>/api/chat</code> treba i ključ ili Ollamu.</p>
+
+    <h3><code>cli/chat.py</code> — isti tok iz terminala</h3>
+    <p>CLI nema uvicorn <code>lifespan</code>, pa prije pretrage sam pozove <code>indeksiraj</code>. Zato i CLI treba pokrenutu Chroma bazu.</p>
+
+    <h2>Pokretanje, korak po korak</h2>
+    <h3>1. Chroma u Dockeru</h3>
+    <p>PowerShell, iz korijena repozitorija:</p>
+    <pre><code>cd docker\chroma
+docker compose up -d</code></pre>
+    <p>Provjera: otvorite <a href="http://localhost:8000/api/v2/heartbeat">http://localhost:8000/api/v2/heartbeat</a>. Treba da se vidi odgovor sa <code>heartbeat</code>. Ako taj link ne radi, probajte <a href="http://localhost:8000/api/v1/heartbeat">http://localhost:8000/api/v1/heartbeat</a>. Ako Docker Desktop nije pokrenut, prvo ga pokrenite i sačekajte da bude spreman.</p>
+
+    <h3>2. Python okruženje</h3>
+    <p>Novi PowerShell prozor, iz foldera <code>projekti\18-rag-chroma</code>:</p>
+    <pre><code>python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env</code></pre>
+    <p>Prvi <code>pip install</code> može dugo trajati, jer se skidaju Chroma klijent, PyTorch i embedding biblioteke. Sačekajte da se vrati prompt.</p>
+    <p>Otvorite <code>.env</code>. Za DeepSeek zalijepite ključ umjesto <code>sk-vas-kljuc-ovdje</code>. Za lokalni model stavite <code>LLM_PROVIDER=ollama</code> i pokrenite Ollamu. <code>CHROMA_HOST</code> i <code>CHROMA_PORT</code> ostavite kako jesu, osim ako ste mijenjali Docker.</p>
+
+    <h3>3. Server</h3>
+    <pre><code>python -m uvicorn main:app --reload --port 8008</code></pre>
+    <p>Ostavite taj prozor otvoren. Pri prvom startu u terminalu treba da piše da se indeksiraju odlomci, pa da je gotovo. Ako se prvi put skida embedding model, sačekajte.</p>
+    <p>U browseru:</p>
+    <ul>
+        <li>Početna: <a href="http://127.0.0.1:8008">http://127.0.0.1:8008</a></li>
+        <li>Upload PDF: <a href="http://127.0.0.1:8008/upload">http://127.0.0.1:8008/upload</a></li>
+        <li>Provjera dokumenta: <a href="http://127.0.0.1:8008/api/info">http://127.0.0.1:8008/api/info</a></li>
+        <li>Swagger: <a href="http://127.0.0.1:8008/docs">http://127.0.0.1:8008/docs</a></li>
+    </ul>
+    <p>Mac naredbe za Python i venv: <a href="../../docs/python-uputstvo.html">docs/python-uputstvo.html</a>. Docker na Macu: <code>cd docker/chroma</code>, zatim <code>docker compose up -d</code>. Ollama: <a href="../../docs/ollama-uputstvo.html">docs/ollama-uputstvo.html</a>.</p>
+
+    <h2>Provjera da sve radi, prije PDF-a</h2>
+    <ol>
+        <li>Otvorite <code>/api/info</code>. Očekivano: <code>svakodnevni_zivot.txt</code>, više od 10 odlomaka, <code>top_k</code> 3, <code>pretraga</code> = <code>chroma-embedding</code>.</li>
+        <li>Na početnoj ostavite pitanje „zašto ne koristiti istu šifru svuda“ i kliknite <strong>Samo pretraga</strong>. Treba da se pojave odlomci i broj <code>udaljenost</code>. Jedan od prvih odlomaka treba da govori o lozinki, iako pitanje koristi riječ „šifra“. Ovo radi i bez API ključa.</li>
+        <li>Uporedite sa projektom 16: tamo isto pitanje često ne nađe odlomak, jer u tekstu piše „lozinka“, a ne „šifra“.</li>
+        <li>Kliknite <strong>Pošalji (puni RAG)</strong>. Odgovor treba da kaže da lozinka ne treba biti ista na svim sajtovima. Ako piše da treba <code>DEEPSEEK_API_KEY</code>, <code>.env</code> nije popunjen ili server nije ponovo pokrenut poslije izmjene <code>.env</code>.</li>
+        <li>Pitajte „Šta radi univerzitetska biblioteka?“ i provjerite da odlomak govori o biblioteci.</li>
+    </ol>
+
+    <h2>Demonstracija PDF-a uploadom, korak po korak</h2>
+    <p>Ovo je najjednostavniji put. Ne treba mijenjati Python kod.</p>
+    <ol>
+        <li>Provjerite da PDF ima tekst koji se može označiti.</li>
+        <li>Otvorite <a href="http://127.0.0.1:8008/upload">http://127.0.0.1:8008/upload</a>.</li>
+        <li>Kliknite izbor fajla i uzmite <code>podaci/digitalni_alati.pdf</code> ili svoj PDF.</li>
+        <li>Kliknite <strong>Učitaj PDF</strong>. Indeksiranje može potrajati nekoliko sekundi. Treba da piše ime fajla i broj odlomaka veći od 0.</li>
+        <li>Otvorite <code>/api/info</code>. <code>dokument</code> treba da bude ime uploadovanog PDF-a.</li>
+        <li>Upišite pitanje. Za primjer iz repozitorija: „Kako sačuvati kopiju fajla?“ ili „Šta je backup?“</li>
+        <li>Kliknite <strong>Samo pretraga</strong>. Treba da se pojavi odlomak iz PDF-a, sa udaljenošću.</li>
+        <li>Kliknite <strong>Pošalji (puni RAG)</strong>. Odgovor treba da se slaže s tim odlomkom. Za ovo treba ključ ili Ollama.</li>
+        <li>Pitajte nešto čega nema u PDF-u, npr. „Koji je glavni grad Francuske?“ Model treba reći da tu informaciju nema. Chroma će i dalje vratiti neke odlomke iz PDF-a; to je očekivano. Bitno je da model ne izmisli odgovor.</li>
+    </ol>
+    <p>Uploadovani fajl se čuva u <code>podaci/ucitani/</code>. Novi upload zamjenjuje dokument i Chroma kolekciju. Restart servera vraća podrazumijevani TXT, dok ponovo ne uploadujete PDF.</p>
+    <p>Za svoj PDF otvorite dokument, pročitajte jedan pasus i pitajte svojim riječima, ne samo kopiranim rečenicama. Tako se vidi da embedding traži značenje.</p>
+
+    <h2>Drugi način: izmjena putanje u kodu</h2>
+    <p>Isti PDF može da se učita bez upload stranice. Kopirajte fajl u <code>podaci/</code>, pa u <code>dokument.py</code> stavite:</p>
+    <pre><code>DOKUMENT_PATH = (
+    Path(__file__).resolve().parent.parent.parent / "podaci" / "digitalni_alati.pdf"
+)</code></pre>
+    <p>Sačuvajte, ugasite server sa <code>Ctrl+C</code> i ponovo pokrenite. Pri startu će se PDF indeksirati u Chroma. <code>/api/info</code> treba da pokaže PDF. Ovaj način je koristan da se vidi gdje se bira izvorni fajl. Za brzu demonstraciju upload je kraći.</p>
+
+    <h2>Samostalan rad</h2>
+    <ol>
+        <li>Klonirajte ili otvorite repozitorij.</li>
+        <li>Pokrenite Chroma u Dockeru i provjerite heartbeat.</li>
+        <li>Uđite u <code>projekti\18-rag-chroma</code>, napravite venv, instalirajte pakete, kopirajte <code>.env</code>.</li>
+        <li>Pokrenite server i prođite TXT provjeru, uključujući pitanje o šifri / lozinki.</li>
+        <li>Na <code>/upload</code> učitajte svoj PDF od 4–5 stranica.</li>
+        <li>Postavite najmanje tri pitanja: jedno čiji odgovor jeste u PDF-u, jedno čega nema, i jedno parafrazom bez istih riječi.</li>
+        <li>Zapišite udaljenost prvog odlomka, da li je odlomak stvarno o pitanju, i da li je model ostao u kontekstu.</li>
+        <li>Ako ste ranije radili <code>16-rag-pdf</code>, postavite isto parafrazirano pitanje tamo i ovdje. Zapišite razliku.</li>
+    </ol>
+
+    <h2>Terminal</h2>
+    <p>CLI čita dokument koji je bio aktivan kad je CLI pokrenut i sam indeksira Chroma. Upload u browseru ne mijenja već pokrenut CLI. Za PDF iz terminala prvo stavite PDF u <code>dokument.py</code>, ili koristite browser.</p>
+    <pre><code>python cli/chat.py --pretraga "ista šifra svuda"
+python cli/chat.py --poruka "Šta radi univerzitetska biblioteka?"
+python cli/chat.py</code></pre>
+
+    <h2>Rute</h2>
+    <table>
+        <thead><tr><th>Metoda</th><th>Putanja</th><th>Šta radi</th></tr></thead>
+        <tbody>
+            <tr><td>GET</td><td><code>/</code></td><td>Početna stranica, TXT ili trenutni dokument</td></tr>
+            <tr><td>GET</td><td><code>/upload</code></td><td>Stranica za upload PDF-a i upit</td></tr>
+            <tr><td>GET</td><td><code>/api/info</code></td><td>Ime dokumenta, broj odlomaka, <code>top_k</code>, vrsta pretrage</td></tr>
+            <tr><td>POST</td><td><code>/api/upload</code></td><td>Prima PDF, učitava ga i ponovo indeksira Chroma</td></tr>
+            <tr><td>GET</td><td><code>/api/pretraga?q=...</code></td><td>Samo semantička pretraga</td></tr>
+            <tr><td>POST</td><td><code>/api/chat</code></td><td>Puni RAG: Chroma pretraga + odgovor modela</td></tr>
+        </tbody>
+    </table>
+
+    <h2>Ako ne radi</h2>
+    <ul>
+        <li><code>ChromaDB nije dostupan na localhost:8000</code> — pokrenite Docker Desktop, zatim <code>docker compose up -d</code> u <code>docker\chroma</code>. Provjerite heartbeat.</li>
+        <li>Server se ne diže, a u terminalu piše greška pri indeksiranju — Chroma nije spremna ili prvi download embedding modela nije uspio. Sačekajte internet i ponovo pokrenite.</li>
+        <li><code>U .env postavite DEEPSEEK_API_KEY</code> — kopirajte <code>.env.example</code> u <code>.env</code>, stavite pravi ključ i ponovo pokrenite server. Pretraga i dalje radi.</li>
+        <li><code>ModuleNotFoundError</code> za <code>chromadb</code>, <code>sentence_transformers</code>, <code>pypdf</code> ili upload — u aktivnom venv: <code>pip install -r requirements.txt</code>.</li>
+        <li>Upload kaže da nema odlomaka — PDF je sken ili tekst ne može da se izvuče.</li>
+        <li>Pretraga vraća odlomke koji nisu o pitanju — pogledajte udaljenost i tekst. Chroma uvijek vraća najbliže, čak i kad ništa nije zaista blizu. Model i dalje treba ostati u kontekstu.</li>
+        <li>Poslije restarta opet piše <code>svakodnevni_zivot.txt</code> — to je očekivano. Ponovo uploadujte PDF.</li>
+        <li>Port 8008 zauzet — ugasite drugi server ili promijenite <code>--port</code>.</li>
+        <li>Port 8000 zauzet — Chroma već radi, ili drugi program koristi taj port. Heartbeat pokazuje da li je to Chroma.</li>
+        <li>Izmijenili ste <code>dokument.py</code>, a vidi se stari fajl — ponovo pokrenite server, da se dokument ponovo indeksira.</li>
+        <li>Prvi start je spor — embedding model se učitava i odlomci se pretvaraju u vektore. Kasniji upiti su brži.</li>
+    </ul>
+    <p>Ovaj folder je posljednji u nizu RAG vježbi: keyword RAG (16), više dokumenata (17), zatim embedding RAG sa Chromom (18).</p>
+</div>
+</body>
+</html>

@@ -13,7 +13,7 @@ curl http://localhost:8000/api/v1/heartbeat
 ## Brzi start
 
 ```powershell
-cd projekti\dan7-chroma-pretraga
+cd projekti\15-chroma-pretraga
 copy .env.example .env
 python -m venv venv
 .\venv\Scripts\Activate.ps1

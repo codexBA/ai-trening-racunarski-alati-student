@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Prošireni — Multi-dokument</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; max-width: 700px; margin: 40px auto; padding: 0 16px; }
+        h1 { font-size: 1.4rem; }
+        p.meta { color: #94a3b8; font-size: 0.9rem; }
+        .box { background: #1e293b; padding: 12px; border-radius: 8px; margin: 12px 0; font-size: 0.9rem; line-height: 1.5; }
+        input[type="text"] { width: 100%; padding: 10px; box-sizing: border-box; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; }
+        button { margin-top: 10px; padding: 10px 18px; background: #3b82f6; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        button.sec { background: #475569; margin-left: 8px; }
+        button:disabled { opacity: 0.5; cursor: wait; }
+        #pronadeno { color: #a7f3d0; border: 1px dashed #10b981; display: none; }
+        #pronadeno .chunk { margin: 8px 0; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 6px; }
+        #pronadeno .bod { color: #6ee7b7; font-weight: 600; }
+        #pronadeno .izvor { color: #93c5fd; font-size: 0.85em; margin-left: 8px; }
+        #odgovor { margin-top: 16px; }
+        #info { font-size: 0.85rem; color: #94a3b8; }
+        .promjene { background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 8px; padding: 10px 14px; margin: 12px 0; font-size: 0.85rem; }
+        .promjene strong { color: #60a5fa; }
+    </style>
+</head>
+<body>
+    <h1>RAG Prošireni — Multi-dokument</h1>
+    <p class="meta">Retrieval → Augmentation → Generation · <span id="info">...</span></p>
+
+    <div class="promjene">
+        <strong>Proširenja u odnosu na 16-rag-pdf:</strong><br>
+        1. Pretražuje opšte <strong>.txt i .pdf</strong> fajlove iz podaci/ foldera<br>
+        2. Svaki rezultat prikazuje <strong>izvor</strong> (ime dokumenta)<br>
+        3. Bod je <strong>normaliziran</strong> (0.0–1.0 = procenat matchanih riječi)<br>
+        4. LLM navodi izvor u odgovoru
+    </div>
+
+    <div class="box">
+        <strong>R</strong> — Python pronađe odlomke iz <strong>svih</strong> dokumenata<br>
+        <strong>A</strong> — odlomci + imena izvora idu u prompt<br>
+        <strong>G</strong> — LLM odgovara iz konteksta i navodi izvor
+    </div>
+
+    <input type="text" id="q" placeholder="Zašto javni Wi-Fi nije isto što i kućna mreža?" value="Zašto javni Wi-Fi nije isto što i kućna mreža?">
+    <button id="send">Pošalji (puni RAG)</button>
+    <button class="sec" id="search">Samo pretraga (bez AI)</button>
+
+    <div class="box" id="pronadeno"></div>
+    <div class="box" id="odgovor">Odgovor će se pojaviti ovdje...</div>
+
+    <script>
+        const q = document.getElementById('q');
+        const pronadeno = document.getElementById('pronadeno');
+        const out = document.getElementById('odgovor');
+        const sendBtn = document.getElementById('send');
+        const searchBtn = document.getElementById('search');
+
+        fetch('/api/info').then(r => r.json()).then(d => {
+            document.getElementById('info').textContent =
+                d.dokumenti.join(', ') + ' · ' + d.broj_dijelova + ' odlomaka · top_k=' + d.top_k;
+        });
+
+        function prikaziPronadjene(lista) {
+            if (!lista || !lista.length) {
+                pronadeno.style.display = 'block';
+                pronadeno.innerHTML = '<em>Nema pronađenih odlomaka (bod=0).</em>';
+                return;
+            }
+            pronadeno.style.display = 'block';
+            pronadeno.innerHTML = '<strong>Pronađeno (' + lista.length + '):</strong>' +
+                lista.map(d =>
+                    '<div class="chunk"><span class="bod">' + Math.round(d.bod * 100) + '%</span>' +
+                    '<span class="izvor">[' + d.izvor + ']</span> ' +
+                    d.tekst.substring(0, 200) + (d.tekst.length > 200 ? '…' : '') + '</div>'
+                ).join('');
+        }
+
+        searchBtn.onclick = async () => {
+            const upit = q.value.trim();
+            if (!upit) return;
+            out.textContent = '(samo pretraga — bez LLM)';
+            searchBtn.disabled = true;
+            try {
+                const r = await fetch('/api/pretraga?q=' + encodeURIComponent(upit));
+                const d = await r.json();
+                if (!r.ok) { out.textContent = d.detail || 'Greška'; return; }
+                prikaziPronadjene(d.pronadeni_dijelovi);
+            } finally {
+                searchBtn.disabled = false;
+            }
+        };
+
+        sendBtn.onclick = async () => {
+            const upit = q.value.trim();
+            if (!upit) return;
+            out.textContent = 'Čekam LLM...';
+            sendBtn.disabled = true;
+            searchBtn.disabled = true;
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ poruka: upit, temperatura: 0.3 })
+                });
+                const d = await res.json();
+                if (!res.ok) { out.textContent = d.detail || 'Greška'; return; }
+                prikaziPronadjene(d.pronadeni_dijelovi);
+                out.textContent = d.odgovor;
+            } finally {
+                sendBtn.disabled = false;
+                searchBtn.disabled = false;
+            }
+        };
+    </script>
+</body>
+</html>

@@ -42,4 +42,4 @@ U `.env` stavite `DEEPSEEK_API_KEY`. Za ovaj mini projekat DeepSeek je pouzdanij
 | GET | `/api/vrijeme` | `current_time` bez modela |
 | POST | `/api/chat` | Model odluči, Python izvrši, model napiše rečenicu |
 
-Dalje od ovoga, kad alat zove drugi servis: `mini-adresar` i `dan4-prognoza`.
+Dalje od ovoga, kad alat zove drugi servis: `12-mini-adresar` i `dan4-prognoza`.

@@ -1,0 +1,11 @@
+# fastapi = Web framework — HTTP API endpointi
+fastapi==0.115.0
+# uvicorn = ASGI server
+uvicorn==0.30.0
+# openai = SDK za Ollama OpenAI-kompatibilan API
+openai>=1.84.0
+# httpx = Async HTTP klijent — provjera Ollama servera
+# python-dotenv = Čita .env fajl
+python-dotenv==1.0.0
+# psutil = Sistemske informacije (RAM) — preporuka modela
+psutil==6.0.0

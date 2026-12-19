@@ -1,0 +1,13 @@
+version: '3.9'
+services:
+  dan3-ollama:
+    build: .
+    container_name: ai-trening-dan3
+    ports:
+      - "8003:8003"
+    env_file:
+      - .env
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

@@ -9,19 +9,19 @@ Projekat demonstrira **function calling** s **dva odvojena servisa**:
 | **Adresar API** (`api/`) | **8020** | REST servis koji čita `data/korisnici.json` |
 | **AI Agent** (`agent/`) | **8021** | Chat UI, `/api/ask`, function calling petlja |
 
-Isti pedagogijski obrazac kao [`mini-adresar`](../mini-adresar/) (monolit sa sim-API-jem), ali s **pravim HTTP** između procesa — kao [`dan4-prognoza`](../dan4-prognoza/) + Open-Meteo.
+Isti pedagogijski obrazac kao [`12-mini-adresar`](../12-mini-adresar/) (monolit sa sim-API-jem), ali s **pravim HTTP** između procesa — kao [`dan4-prognoza`](../dan4-prognoza/) + Open-Meteo.
 
 ## Pedagoški cilj
 
 - Razumjeti razdvajanje agenta i backend API-ja
 - Definisati alate `lookup_person` i `list_people` s JSON schema
 - Pokrenuti dva uvicorn procesa (ili Docker Compose)
-- Usporediti monolit (`mini-adresar`) i split arhitekturu (`mini-adresar-api`)
+- Usporediti monolit (`12-mini-adresar`) i split arhitekturu (`13-mini-adresar-api`)
 
 ## Quick Start (ručno — dva terminala)
 
 ```powershell
-cd projekti\mini-adresar-api
+cd projekti\13-mini-adresar-api
 copy .env.example .env
 python -m venv venv
 .\venv\Scripts\Activate.ps1
@@ -45,7 +45,7 @@ Browser: **http://localhost:8021** | Uputstvo: **http://localhost:8021/uputstvo*
 ## Docker (opcionalno)
 
 ```powershell
-cd projekti\mini-adresar-api
+cd projekti\13-mini-adresar-api
 copy .env.example .env
 docker-compose up --build
 ```
@@ -89,7 +89,7 @@ Swagger: **http://localhost:8021/docs**
 ## Struktura projekta
 
 ```
-mini-adresar-api/
+13-mini-adresar-api/
 ├── agent/                 # AI asistent (port 8021)
 │   ├── main.py
 │   ├── tools/adresar.py   # httpx → adresar API
@@ -106,9 +106,9 @@ mini-adresar-api/
 └── uputstvo.html
 ```
 
-## Usporedba s mini-adresar
+## Usporedba s 12-mini-adresar
 
-| Aspekt | mini-adresar | mini-adresar-api |
+| Aspekt | 12-mini-adresar | 13-mini-adresar-api |
 |--------|--------------|------------------|
 | Procesi | 1 (monolit) | 2 (agent + API) |
 | Port | 8019 | 8020 + 8021 |
@@ -123,7 +123,7 @@ mini-adresar-api/
 
 ## Zaključci
 
-Nakon ovog projekta razumijete function calling s pravim mikroservisnim razdvajanjem. Za jednostavniji monolit vidi [`mini-adresar`](../mini-adresar/); za vanjski API vidi [`dan4-prognoza`](../dan4-prognoza/).
+Nakon ovog projekta razumijete function calling s pravim mikroservisnim razdvajanjem. Za jednostavniji monolit vidi [`12-mini-adresar`](../12-mini-adresar/); za vanjski API vidi [`dan4-prognoza`](../dan4-prognoza/).
 
 ---
 

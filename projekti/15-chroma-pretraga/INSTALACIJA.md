@@ -1,4 +1,4 @@
-# Instalacija — dan7-chroma-pretraga
+# Instalacija — 15-chroma-pretraga
 
 ## 1. ChromaDB (obavezno)
 
@@ -11,7 +11,7 @@ curl http://localhost:8000/api/v1/heartbeat
 ## 2. Python okruženje
 
 ```powershell
-cd projekti\dan7-chroma-pretraga
+cd projekti\15-chroma-pretraga
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt

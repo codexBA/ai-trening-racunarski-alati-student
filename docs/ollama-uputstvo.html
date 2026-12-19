@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ollama uputstvo</title>
+    <style>
+        body { font-family: Segoe UI, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; line-height: 1.6; }
+        .container { max-width: 800px; margin: 0 auto; background: #1e293b; padding: 28px 32px; border-radius: 12px; }
+        h1 { font-size: 1.5rem; margin: 0 0 12px; }
+        h2 { font-size: 1.15rem; margin: 1.4em 0 0.4em; }
+        h3 { font-size: 1.02rem; margin: 1.1em 0 0.35em; color: #bfdbfe; }
+        p, li { margin: 0 0 10px; }
+        ul, ol { margin: 0 0 12px 22px; }
+        pre { background: #09090b; padding: 14px; border-radius: 8px; overflow-x: auto; }
+        code { font-family: Consolas, monospace; }
+        a { color: #93c5fd; }
+        table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 0.95em; }
+        th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #334155; vertical-align: top; }
+        th { color: #93c5fd; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Ollama uputstvo</h1>
+    <p>Kako Ollama radi i kako je pokrenuti na Windows i na Mac računaru. Python i venv su u <a href="python-uputstvo.html">python-uputstvo.html</a>.</p>
+
+    <h2>Šta je Ollama</h2>
+    <p>Ollama je program koji pokreće jezički model na vašem računaru. Model se preuzme jednom. Poslije toga chat može raditi bez slanja teksta na tuđi server.</p>
+    <p>Ollama nije Python paket. To je poseban program. Kad radi, sluša na adresi:</p>
+    <pre><code>http://localhost:11434</code></pre>
+    <p>Python aplikacije iz ovog kursa zovu tu adresu. U <code>.env</code> to piše kao:</p>
+    <pre><code>OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_MODEL_SMALL=llama3.2:1b</code></pre>
+    <p>Isti Python kod može zvati i DeepSeek u oblaku. Ako je <code>DEEPSEEK_API_KEY</code> popunjen pravim ključem, ide DeepSeek. Ako ključa nema, ide Ollama. Za Ollamu ne treba DeepSeek ključ, ali Ollama mora biti pokrenuta i model preuzet.</p>
+    <p>Mali lokalni model (<code>llama3.2:1b</code>) je dovoljan za vježbe. Sporiji je od DeepSeeka i ponekad miješa jezik. Kod function callinga često ne vrati poziv alata — za te vježbe DeepSeek je pouzdaniji.</p>
+
+    <h2>Windows — instalacija i pokretanje</h2>
+    <h3>1. Instalirajte Ollamu</h3>
+    <ol>
+        <li>Preuzmite installer sa <a href="https://ollama.com/download/windows">ollama.com/download/windows</a>.</li>
+        <li>Pokrenite <code>OllamaSetup.exe</code> i završite instalaciju.</li>
+        <li>Ollama ostaje u system trayu (ikona pored sata). Ako nije pokrenuta, otvorite je iz Start menija.</li>
+    </ol>
+    <p>Zatvorite i ponovo otvorite PowerShell, pa provjerite:</p>
+    <pre><code>ollama --version</code></pre>
+
+    <h3>2. Preuzmite model</h3>
+    <p>Prvi put traje duže, jer se skida fajl modela:</p>
+    <pre><code>ollama pull llama3.2:1b</code></pre>
+    <p>Lista preuzetih modela:</p>
+    <pre><code>ollama list</code></pre>
+
+    <h3>3. Probni razgovor</h3>
+    <pre><code>ollama run llama3.2:1b</code></pre>
+    <p>Upišite pitanje. Izlaz: <code>/bye</code>.</p>
+
+    <h3>4. Provjera da server radi</h3>
+    <p>U browseru otvorite <a href="http://localhost:11434">http://localhost:11434</a> — treba pisati da Ollama radi. Ili u PowerShellu: <code>ollama list</code>.</p>
+    <p>Ako <code>ollama</code> nije prepoznat, instalacija nije završena ili terminal nije ponovo otvoren.</p>
+
+    <h3>5. Pokrenite Python projekat</h3>
+    <p>Ollama ostaje uključena. U drugom terminalu pripremite venv i pokrenite aplikaciju, kako piše u <a href="python-uputstvo.html">python-uputstvo.html</a> i u <code>uputstvo.html</code> tog projekta.</p>
+    <p>Primjer, folder <code>projekti\10-ollama</code>:</p>
+    <pre><code>cd projekti\10-ollama
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+python -m uvicorn main:app --reload --port 8003</code></pre>
+    <p>Otvori <a href="http://127.0.0.1:8003">http://127.0.0.1:8003</a>.</p>
+
+    <h2>Mac — instalacija i pokretanje</h2>
+    <h3>1. Instalirajte Ollamu</h3>
+    <ol>
+        <li>Preuzmite installer sa <a href="https://ollama.com/download/mac">ollama.com/download/mac</a>.</li>
+        <li>Otvorite preuzeti fajl i prevucite Ollamu u Applications, ili pratite korake installera.</li>
+        <li>Pokrenite Ollama iz Applications. Ikona se pojavi u menu baru.</li>
+    </ol>
+    <p>Zatvorite i ponovo otvorite Terminal, pa provjerite:</p>
+    <pre><code>ollama --version</code></pre>
+    <p>Ako <code>ollama</code> nije prepoznat, a aplikacija je instalirana, zatvorite Terminal i otvorite ga ponovo. Po potrebi pokrenite Ollama aplikaciju ručno.</p>
+
+    <h3>2. Preuzmite model</h3>
+    <pre><code>ollama pull llama3.2:1b</code></pre>
+    <p>Lista preuzetih modela:</p>
+    <pre><code>ollama list</code></pre>
+
+    <h3>3. Probni razgovor</h3>
+    <pre><code>ollama run llama3.2:1b</code></pre>
+    <p>Izlaz: <code>/bye</code>.</p>
+
+    <h3>4. Provjera da server radi</h3>
+    <p>U browseru: <a href="http://localhost:11434">http://localhost:11434</a>. Ili: <code>ollama list</code>.</p>
+
+    <h3>5. Pokrenite Python projekat</h3>
+    <p>Ollama ostaje uključena. U drugom Terminalu:</p>
+    <pre><code>cd projekti/10-ollama
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+python -m uvicorn main:app --reload --port 8003</code></pre>
+    <p>Otvori <a href="http://127.0.0.1:8003">http://127.0.0.1:8003</a>.</p>
+
+    <h2>Docker (opciono)</h2>
+    <p>Ollama može i u Dockeru, bez desktop instalacije. Treba Docker Desktop. Iz korijena repozitorija:</p>
+    <p>Windows:</p>
+    <pre><code>cd docker\ollama
+docker compose up -d
+docker exec ai-trening-ollama ollama pull llama3.2:1b</code></pre>
+    <p>Mac:</p>
+    <pre><code>cd docker/ollama
+docker compose up -d
+docker exec ai-trening-ollama ollama pull llama3.2:1b</code></pre>
+    <p>Ako već imate desktop Ollamu, Docker nije potreban. Ne pokrećite oboje odjednom na istom portu 11434.</p>
+    <p>Ako Ollama radi u Dockeru, a Python aplikacija na računaru, <code>OLLAMA_BASE_URL</code> ostaje <code>http://localhost:11434</code>. Ako je aplikacija u Dockeru, a Ollama na sistemu, u <code>.env</code> tog kontejnera stavite <code>http://host.docker.internal:11434</code>.</p>
+
+    <h2>Koji projekti trebaju Ollamu</h2>
+    <ul>
+        <li>Svi chat primjeri, ako u <code>.env</code> nema pravog DeepSeek ključa.</li>
+        <li>Folder <code>projekti/10-ollama</code> — chat ide uvijek na lokalni model. DeepSeek ključ tamo treba samo za usporedbu.</li>
+    </ul>
+    <p>Chroma pretraga (<code>projekti/15-chroma-pretraga</code>) ne koristi Ollamu. Tamo treba Docker i Chroma.</p>
+
+    <h2>Česte greške</h2>
+    <table>
+        <thead><tr><th>Problem</th><th>Šta uraditi</th></tr></thead>
+        <tbody>
+            <tr><td>Aplikacija javlja da model nije dostupan</td><td>Pokrenite Ollama aplikaciju. Provjerite <a href="http://localhost:11434">http://localhost:11434</a>.</td></tr>
+            <tr><td><code>model not found</code></td><td><code>ollama pull llama3.2:1b</code> (ili <code>docker exec …</code> ako je Ollama u Dockeru).</td></tr>
+            <tr><td><code>ollama</code> nije prepoznat</td><td>Završite instalaciju i otvorite novi terminal.</td></tr>
+            <tr><td>Port 11434 zauzet</td><td>Već radi desktop Ollama ili Docker kontejner. Ostavite samo jedan.</td></tr>
+            <tr><td>Odgovor je spor</td><td>Normalno za mali računar bez jake grafičke kartice. Koristite <code>llama3.2:1b</code>.</td></tr>
+            <tr><td>Function calling ne radi</td><td>Mali lokalni model često ne pozove alat. Stavite DeepSeek ključ u <code>.env</code>.</td></tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

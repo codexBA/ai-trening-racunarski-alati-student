@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Poglavlje 3 — Ollama Lokalni LLM</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="day-badge">Poglavlje 3</div>
+      <h1>Ollama — lokalni LLM server</h1>
+      <p class="subtitle">Vaši podaci ne napuštaju računar. Chat, usporedba cloud vs lokalno, streaming.</p>
+    </header>
+
+    <section class="section" id="status-section">
+      <h2 class="section-title">Status servera</h2>
+      <div class="status-grid" id="status-grid">
+        <div class="status-item"><div class="status-label">Ollama</div><div class="status-value" id="st-ollama">...</div></div>
+        <div class="status-item"><div class="status-label">Slobodni RAM</div><div class="status-value" id="st-ram">...</div></div>
+        <div class="status-item"><div class="status-label">Preporučeni model</div><div class="status-value" id="st-model">...</div></div>
+      </div>
+      <div class="model-list" id="st-models"></div>
+      <button class="btn btn-secondary" id="btn-refresh-status">Osvježi status</button>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Chat (Ollama lokalno)</h2>
+      <div class="chat-input-row" style="margin-bottom:0.75rem">
+        <label>Model: <select id="chat-model"></select></label>
+      </div>
+      <div id="chat-messages" class="chat-messages"></div>
+      <div class="chat-input-row">
+        <input type="text" id="chat-input" placeholder="Npr: Objasni mi šta je Ollama jednom rečenicom..." />
+        <button class="btn btn-primary" id="btn-send">Pošalji</button>
+        <button class="btn btn-secondary" id="btn-clear">Obriši</button>
+      </div>
+      <div id="chat-meta" class="chat-meta"></div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Usporedba: DeepSeek (cloud) vs Ollama (lokalno)</h2>
+      <textarea id="compare-prompt" rows="2" placeholder="Isti prompt za oba modela...">Objasni razliku između cloud i lokalnog LLM-a za fakultet koji čuva podatke studenata.</textarea>
+      <div style="margin-top:0.75rem">
+        <button class="btn btn-primary" id="btn-compare">Usporedi</button>
+      </div>
+      <div class="compare-grid" style="margin-top:1rem">
+        <div class="compare-panel"><h4>DeepSeek (cloud)</h4><div id="cmp-deepseek">—</div><div class="compare-meta" id="cmp-ds-meta"></div></div>
+        <div class="compare-panel"><h4>Ollama (lokalno)</h4><div id="cmp-ollama">—</div><div class="compare-meta" id="cmp-ol-meta"></div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Streaming demo</h2>
+      <input type="text" id="stream-prompt" placeholder="Prompt za streaming..." value="Napiši kratku pjesmu o Sarajevu (4 stiha)." />
+      <div style="margin-top:0.75rem">
+        <button class="btn btn-primary" id="btn-stream">Pokreni stream</button>
+      </div>
+      <pre id="stream-output" class="stream-output" style="margin-top:1rem"></pre>
+    </section>
+
+    <footer style="text-align:center; padding:20px; margin-top:40px; border-top:1px solid #30363d; color:#8b949e; font-size:0.85rem;">
+      <p>Poglavlje 3 — Ollama | AI u praksi &mdash; Primjena LLM-ova i AI alata u IT-u</p>
+      <p>Pripremio: <strong>doc. dr. Erkan Islamović</strong> | <a href="../../docs/dan3.html" style="color:#60a5fa">Dokumentacija</a></p>
+    </footer>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
